@@ -6073,3 +6073,11 @@ preferir, a alternativa é manter só a EMENDA no ativo e migrar o resto.
 
 Auditor O5 exit 0 (191 rows · 88 seções). ⛔ Zero `.py`/`.html`/`.css`; zero banco; zero status
 alterado.
+
+### MAN-PLANEJADOR-ELENCO-REG — planejador de elenco registrado como [[C2]] (11/12/2026, Opus 5.5) · docs-only
+
+- **Decisão do owner:** o planejador de elenco (horizonte de contratos + simulação de aquisições)
+  **evolui o cap projector, sem página nova**, usa só dados do Manager e é simulação pura sem
+  schema; cenários salvos e composição por posição ficaram fora. 10 questões abertas para a F1,
+  nenhuma arbitrada. Sem absorção nem duplicata ([[C1]] sobrepõe parcialmente; destino dele é a
+  questão 7). 195→196 rows · 92→93 seções; auditor O5 exit 0.
