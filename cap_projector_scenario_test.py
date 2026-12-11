@@ -1,0 +1,263 @@
+"""
+cap_projector_scenario_test.py — o cenário do cap projector é do TIME EXIBIDO (UX30).
+
+Decisão do owner (11/12/2026, MAN-C2-REFINE, decisão 6 — fatia 0 do C2): trocar de time pelo
+seletor começa de um cenário limpo, com o mesmo resultado de uma chegada direta àquele time.
+O bug medido (F1 do UX28 e F1 do C2): `scenario` (rookies) e `keepState` (keep/corte) eram
+estado de módulo que o `loadTeam` não limpava — o `/budget` do time B recebia os rookies
+escolhidos para o A. A troca rápida A → B → A ainda podia terminar mostrando B, porque a carga
+do time não tinha guarda de ordem.
+
+Estratégia (nunca "passa calado"):
+- **node disponível:** o `<script>` REAL do template roda no `vm` do node, com DOM falso e um
+  `fetch` que registra cada pedido. Os casos conferem o corpo enviado ao `/budget` e os números
+  da barra contra uma chegada direta (contexto novo). ⭐ **Controle positivo embutido:** o mesmo
+  roteiro roda sobre uma cópia do template com o fix removido e PRECISA falhar — prova que o
+  instrumento enxerga o defeito antes de o verde valer.
+- **sempre:** camada estática — o `loadTeam` chama o reset, o reset zera os dois estados, e a
+  carga tem guarda de ordem.
+
+O servidor (`/budget`, `compose_budget`, `draft_budget`) não é exercitado aqui: o defeito era
+QUAL cenário a tela enviava, não o cálculo.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+TEMPLATE = BASE_DIR / "templates" / "cap_projector.html"
+NODE = shutil.which("node")
+
+_SCRIPT_RE = re.compile(r"\{% block scripts %\}\s*<script>(.*?)</script>", re.S)
+
+
+def _script_of(template_text: str) -> str:
+    m = _SCRIPT_RE.search(template_text)
+    if not m:
+        raise AssertionError("bloco <script> do cap_projector não encontrado")
+    js = m.group(1)
+    js = js.replace("{{ mode | tojson }}", '"projetado"')
+    js = re.sub(r"\{\{.*?\}\}", "0", js)
+    js = re.sub(r"\{%.*?%\}", "", js)
+    return js
+
+
+# Roteiro no node. Times de mentira: A = jogadores 1,2 ; B = 3,4,5. O /budget de mentira
+# devolve números que dependem SÓ do corpo enviado — dois corpos iguais ⇒ barra igual.
+_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const SCRIPT = fs.readFileSync(process.argv[2], 'utf8');
+
+const TEAMS = {
+  A: [{id: 1, salary: 10}, {id: 2, salary: 20}],
+  B: [{id: 3, salary: 5}, {id: 4, salary: 6}, {id: 5, salary: 7}],
+};
+const ROOKIES = [
+  {sleeper_player_id: 'r1', name: 'R1', position: 'WR', espn_ref_value: 30, projected_salary: 36},
+  {sleeper_player_id: 'r2', name: 'R2', position: 'RB', espn_ref_value: 10, projected_salary: 12},
+];
+const SAL = {r1: 36, r2: 12};
+
+function player(p) {
+  return {...p, name: 'P' + p.id, position: 'WR', nfl_team: 'X', contract_display: 'Ano 1/4',
+          contract_year: 1, next_salary: p.salary, espn_ref_value: 0, espn_prov: false,
+          acquisition_type: 'auction_draft', needs_review: false};
+}
+
+function makeEnv(initialTeam) {
+  const els = {};
+  const el = (id) => els[id] || (els[id] = {
+    id, innerHTML: '', textContent: '', className: '', style: {}, value: '',
+    addEventListener() {},
+  });
+  el('proj-team').value = initialTeam;
+  const requests = [];
+  const held = {};   // url -> [resolve fns] (cargas seguradas para o caso de corrida)
+  const hold = new Set();
+  function respond(url, opts) {
+    if (url === '/api/cap_projector/rookies') return {rookies: ROOKIES};
+    const m = url.match(/^\/api\/cap_projector\/([^/]+)(\/budget)?$/);
+    const team = decodeURIComponent(m[1]);
+    if (!m[2]) return {team: {name: team}, players: TEAMS[team].map(player),
+                       espn_status: null};
+    const body = JSON.parse(opts.body);
+    const sal = TEAMS[team].filter(p => body.kept_ids.includes(p.id))
+                           .reduce((s, p) => s + p.salary, 0)
+              + body.rookie_sids.reduce((s, r) => s + SAL[r], 0);
+    const n = body.kept_ids.length + body.rookie_sids.length;
+    const spots = Math.max(0, 22 - n);
+    return {team, cap_pct: sal / 2, shortfall: 0,
+            scenario_count: body.rookie_sids.length,
+            scenario_salary_total: body.rookie_sids.reduce((s, r) => s + SAL[r], 0),
+            roster: {active: n, ir: 0, limit: 22, cut_needed: Math.max(0, n - 22)},
+            budget: {keeper_salaries: sal, raw_budget: 200 - sal, empty_spots: spots,
+                     usable_draft_budget: 200 - sal - Math.max(0, spots - 1),
+                     min_required_for_spots: Math.max(0, spots - 1), salary_cap: 200,
+                     over_cap: sal > 200, insufficient_budget: false,
+                     cannot_fill_roster: false}};
+  }
+  const ctx = {
+    console, Math, JSON, Set, Promise, parseInt, encodeURIComponent, decodeURIComponent,
+    document: {getElementById: el},
+    renderPlayerPhoto: () => '', renderPlayerNameLink: (p) => p.name,
+    formatLocalDT: () => '',
+    fetch(url, opts) {
+      requests.push({url, body: opts && opts.body ? JSON.parse(opts.body) : null});
+      const data = respond(url, opts);
+      const res = {json: () => Promise.resolve(data)};
+      if (hold.has(url)) {
+        return new Promise(r => { (held[url] = held[url] || []).push(() => r(res)); });
+      }
+      return Promise.resolve(res);
+    },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(SCRIPT, ctx);
+  const run = (code) => vm.runInContext(code, ctx);
+  const budgets = (team) => requests.filter(q => q.url === `/api/cap_projector/${team}/budget`);
+  const bar = () => ['proj-total', 'proj-remaining', 'proj-usable', 'proj-spots', 'proj-roster',
+                     'rk-count', 'rk-cost'].map(k => el(k).textContent).join('|');
+  return {run, requests, budgets, bar, el, hold, held};
+}
+
+const flush = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setImmediate(r)); };
+const lastBody = (env, team) => { const b = env.budgets(team); return b.length ? b[b.length - 1].body : null; };
+
+(async () => {
+  const out = {};
+
+  // Referências: chegada direta (contexto novo) a A e a B.
+  const directA = makeEnv('A'); await flush();
+  const directB = makeEnv('B'); await flush();
+  out.direct = {A: {body: lastBody(directA, 'A'), bar: directA.bar()},
+                B: {body: lastBody(directB, 'B'), bar: directB.bar()}};
+
+  // Caso 4 da validação — sem trocar de time o cenário funciona.
+  const env = makeEnv('A'); await flush();
+  env.run("toggleRookie('r1'); toggleRookie('r2'); toggleKeep(1);"); await flush();
+  out.sameTeam = {body: lastBody(env, 'A'), bar: env.bar()};
+
+  // Caso 1 — trocar para B.
+  env.run("loadTeam('B')"); await flush();
+  out.toB = {body: lastBody(env, 'B'), bar: env.bar(),
+             boardHasRemove: env.el('rk-valued-wrap').innerHTML.includes('Remover'),
+             scenarioSize: env.run('scenario.size')};
+
+  // Casos 2 e 3 — voltar a A: sem rookies e sem o corte marcado antes.
+  env.run("loadTeam('A')"); await flush();
+  out.backToA = {body: lastBody(env, 'A'), bar: env.bar(),
+                 rowCut: env.el('proj-table-wrap').innerHTML.includes('row-cut')};
+
+  // Caso da corrida — A → B → A com a carga de B chegando por último.
+  const race = makeEnv('A'); await flush();
+  race.run("toggleRookie('r1');"); await flush();
+  race.hold.add('/api/cap_projector/B');
+  race.run("loadTeam('B')");
+  race.run("loadTeam('A')"); await flush();
+  (race.held['/api/cap_projector/B'] || []).forEach(f => f()); await flush();
+  out.race = {team: race.run('teamData && teamData.team.name'), bar: race.bar(),
+              lastBudgetUrl: race.requests.filter(q => q.url.endsWith('/budget')).pop().url};
+
+  console.log(JSON.stringify(out));
+})().catch(e => { console.error(e && e.stack || e); process.exit(3); });
+"""
+
+
+def _run(template_text: str) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "script.js").write_text(_script_of(template_text), encoding="utf-8")
+        (tmp / "harness.js").write_text(_HARNESS, encoding="utf-8")
+        r = subprocess.run([NODE, str(tmp / "harness.js"), str(tmp / "script.js")],
+                           capture_output=True, text=True, encoding="utf-8", timeout=60)
+    if r.returncode != 0:
+        raise AssertionError(f"harness node falhou (rc={r.returncode}):\n{r.stderr}")
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def _violations(out: dict) -> list:
+    """Lista os critérios da validação que o resultado viola (vazia = comportamento correto)."""
+    v = []
+    d = out["direct"]
+    if out["sameTeam"]["body"] != {"kept_ids": [2], "rookie_sids": ["r1", "r2"],
+                                   "projected": True}:
+        v.append(f"sem troca: cenário não aplicado ({out['sameTeam']['body']})")
+    if out["toB"]["body"] != d["B"]["body"]:
+        v.append(f"troca p/ B: corpo {out['toB']['body']} ≠ chegada direta {d['B']['body']}")
+    if out["toB"]["bar"] != d["B"]["bar"]:
+        v.append(f"troca p/ B: barra {out['toB']['bar']} ≠ chegada direta {d['B']['bar']}")
+    if out["toB"]["scenarioSize"] != 0 or out["toB"]["boardHasRemove"]:
+        v.append("troca p/ B: board ainda mostra rookies no cenário")
+    if out["backToA"]["body"] != d["A"]["body"] or out["backToA"]["bar"] != d["A"]["bar"]:
+        v.append(f"volta a A: {out['backToA']['body']} ≠ chegada direta {d['A']['body']}")
+    if out["backToA"]["rowCut"]:
+        v.append("volta a A: o corte marcado antes da troca sobreviveu")
+    if out["race"]["team"] != "A" or out["race"]["bar"] != d["A"]["bar"]:
+        v.append(f"corrida A→B→A: tela terminou em {out['race']['team']} "
+                 f"({out['race']['bar']}) em vez de A ({d['A']['bar']})")
+    return v
+
+
+def _without_fix(text: str) -> str:
+    """O template com o fix do UX30 removido — base do controle positivo."""
+    mutated = text.replace("  resetScenario();\n  const seq = ++loadSeq;", "  const seq = ++loadSeq;")
+    mutated = mutated.replace("      if (seq !== loadSeq) return;", "")
+    assert mutated != text, "controle positivo não conseguiu remover o fix — o teste está cego"
+    return mutated
+
+
+class TestCenarioDoTime(unittest.TestCase):
+
+    @unittest.skipUnless(NODE, "node ausente: camada comportamental NÃO rodou (só a estática)")
+    def test_troca_de_time_comeca_limpa(self):
+        v = _violations(_run(TEMPLATE.read_text(encoding="utf-8")))
+        self.assertEqual(v, [], "\n".join(v))
+
+    @unittest.skipUnless(NODE, "node ausente: controle positivo NÃO rodou")
+    def test_controle_positivo_sem_fix_falha(self):
+        v = _violations(_run(_without_fix(TEMPLATE.read_text(encoding="utf-8"))))
+        joined = "\n".join(v)
+        self.assertTrue(any("troca p/ B" in x for x in v), joined)
+        self.assertTrue(any("volta a A" in x for x in v), joined)
+        self.assertTrue(any("corrida" in x for x in v), joined)
+
+
+class TestGuardaEstatica(unittest.TestCase):
+    """Roda sempre — a única camada quando o node falta."""
+
+    def setUp(self):
+        self.js = _script_of(TEMPLATE.read_text(encoding="utf-8"))
+
+    def _body(self, name):
+        m = re.search(r"function %s\(.*?\)\s*\{(.*?)\n\}" % name, self.js, re.S)
+        self.assertIsNotNone(m, f"função {name} não encontrada")
+        return m.group(1)
+
+    def test_load_team_reinicia_o_cenario(self):
+        self.assertIn("resetScenario();", self._body("loadTeam"))
+
+    def test_reset_zera_rookies_e_keep_corte(self):
+        body = self._body("resetScenario")
+        self.assertIn("scenario.clear()", body)
+        self.assertIn("keepState = {}", body)
+        self.assertIn("scenarioSeq++", body)
+
+    def test_carga_do_time_tem_guarda_de_ordem(self):
+        self.assertIn("if (seq !== loadSeq) return;", self._body("loadTeam"))
+
+    def test_carga_inicial_depois_das_declaracoes(self):
+        # o reset toca `scenario` de forma síncrona: chamar loadTeam antes do `const scenario`
+        # cairia na zona morta temporal (ReferenceError na carga da página).
+        decl = self.js.index("const scenario = new Set()")
+        call = self.js.index("loadTeam(document.getElementById('proj-team').value)")
+        self.assertGreater(call, decl)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

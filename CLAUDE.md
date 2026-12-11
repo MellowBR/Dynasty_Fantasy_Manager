@@ -85,6 +85,10 @@ python player_search_test.py
 # Run estágio da sheet na auditoria (OFF26-22 — 25 testes; camada de LEITURA, não o núcleo)
 python keeper_audit_stage_test.py
 
+# Run cenário do cap projector é do time exibido (UX30 — 6 testes; o <script> real roda no
+# node com DOM/fetch falsos + controle positivo embutido; camada estática roda sem node)
+python cap_projector_scenario_test.py
+
 # Seed users (after first deploy)
 python seed_users.py --csv data/users.csv
 python seed_users.py --email user@gmail.com --name "Name" --team-id 1 --admin
@@ -463,6 +467,7 @@ fantasy_manager/
                                     #   do cache F13 SEM rede; página nunca baixa o pool)
   nfl_context_test.py               # O2 B1: núcleo puro do contexto NFL (19)
   player_search_test.py             # M10: busca de jogador — endpoint + guardas de identidade (27)
+  cap_projector_scenario_test.py    # UX30: troca de time no projector começa de cenário limpo (6)
   late_drop_test.py                 # OFF26-10: urna do late drop + keeper sheet via sync (47)
   poka_yoke_test.py                 # OFF26-23: gates da ordem rollover→import→passo 5 (15)
   template_js_test.py               # OFF26-23-FIX: JS inline de todo template parseia (3)

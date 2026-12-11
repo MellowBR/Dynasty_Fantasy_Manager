@@ -111,12 +111,32 @@ const SEASON_PROJ = {{ target_season }};
 const MODE = {{ mode | tojson }};
 let teamData = null;
 let keepState = {};
+// UX30: guarda de ordem da carga do time — na troca rápida A → B → A, a resposta que
+// chega por último pode ser a de B; só a carga mais recente pode virar `teamData`.
+let loadSeq = 0;
+
+// UX30 (fatia 0 do C2, decisão do owner 11/12/2026): o cenário pertence ao TIME EXIBIDO.
+// Trocar de time começa de um cenário limpo, igual a uma chegada direta: zera os rookies
+// do cenário e o keep/corte, e avança o `scenarioSeq` para descartar uma resposta do
+// /budget do time anterior ainda em voo. A busca e o filtro do board (rkSearch/rkPos)
+// ficam: são navegação na lista global, não simulação. O board é redesenhado só para
+// tirar o destaque das linhas; a listagem não muda.
+function resetScenario() {
+  scenario.clear();
+  keepState = {};
+  scenarioSeq++;
+  renderValuedList();
+  renderMassList();
+}
 
 function loadTeam(name) {
+  resetScenario();
+  const seq = ++loadSeq;
   document.getElementById('proj-table-wrap').innerHTML = '<div class="loading-msg">Carregando...</div>';
   fetch('/api/cap_projector/' + encodeURIComponent(name))
     .then(r => r.json())
     .then(data => {
+      if (seq !== loadSeq) return;   // carga obsoleta (troca de time mais nova em voo)
       if (data.error) {
         document.getElementById('proj-table-wrap').innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
         return;
@@ -295,8 +315,6 @@ function renderEspnBanner(status) {
   }
 }
 
-loadTeam(document.getElementById('proj-team').value);
-
 // ── DP1/DP2: planejamento de rookie draft ───────────────────────────────────
 // O cenário (Set de sids) é parte do MESMO POST do refreshScenario acima — não há
 // mais rota /simulate nem segundo cálculo de budget. Toggle de rookie só atualiza o
@@ -416,6 +434,11 @@ function toggleRookie(sid) {
   refreshScenario();
 }
 
+// UX30: a carga inicial do time vem DEPOIS das declarações do board — o `loadTeam` agora
+// toca `scenario`/`rookieList` de forma síncrona (resetScenario), e chamá-lo antes do
+// `const scenario` cairia na zona morta temporal (ReferenceError). As duas cargas são
+// assíncronas; a ordem efetiva das respostas não muda.
+loadTeam(document.getElementById('proj-team').value);
 loadRookies();
 </script>
 {% endblock %}

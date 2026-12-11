@@ -6111,3 +6111,17 @@ alterado.
   [[UX31]]. *Motivo:* as duas réguas de vaga discordam e a decisão é de liga.
 - **Previsão da tabela ESPN:** sem registro no ecossistema; o registro fica com o owner.
 - 196→197 rows; seções 93→93 (F16 entra, C1 migra ao archive pela regra O3); auditor O5 exit 0.
+
+### MAN-UX30 — fatia 0 do C2: o cenário do cap projector é do time exibido (11/12/2026, Opus 5.5) · código + teste + docs
+
+- **Decisões do owner na análise prévia:** zerar `scenario` e `keepState` e avançar o
+  `scenarioSeq`; a busca e o filtro do board ficam (*motivo:* são navegação na lista global, não
+  simulação); o board é redesenhado no reset; a guarda de ordem da carga do time entra agora
+  (opção a; *motivo:* mesmo sintoma, e sem ela a troca rápida não fica igual a uma chegada
+  direta).
+- **Achado de implementação:** a chamada inicial `loadTeam` vinha antes do `const scenario`
+  (zona morta temporal com o reset síncrono) e foi movida para o fim do script.
+- **Validação:** suíte nova `cap_projector_scenario_test.py` (6) com controle positivo embutido,
+  que também reproduz os três defeitos no template anterior ao fix; ponta a ponta Playwright em
+  cópia do banco com os 4 casos + corrida idênticos à chegada direta; 19 suítes verdes; gate
+  visual O7 exit 0 (a sonda não cobre o projector). [[UX30]] → ⚠️ até o smoke de produção.
