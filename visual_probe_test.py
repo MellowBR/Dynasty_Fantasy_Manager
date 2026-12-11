@@ -168,6 +168,20 @@ class TestConfig(unittest.TestCase):
         ruim = [{"nome": "x", "rota": "/x", "geometria": [], "anatomia": None, "nota": "n"}]
         self.assertTrue(core.validar_config(pages=ruim))
 
+    def test_pagina_servida_sem_espera_e_rejeitada(self):
+        """C2 fatia 1: página montada por fetch sem seletor de espera seria medida
+        antes dos fetches — página vazia não transborda nada (verde sem prova)."""
+        ruim = [{"nome": "x", "rota": "/x", "servidor": True, "geometria": [".a"],
+                 "anatomia": None, "nota": "n"}]
+        self.assertTrue(any("espera" in p for p in core.validar_config(pages=ruim)))
+
+    def test_planejador_coberto_no_servidor_efemero(self):
+        """C2 fatia 1 (D5): o planejador entra na sonda, servido, com 390px coberta."""
+        p = next(p for p in core.PAGES if p["nome"] == "planejador")
+        self.assertEqual(p["rota"], "/cap_projector")
+        self.assertTrue(p["servidor"] and p["espera"])
+        self.assertIn(390, [w["px"] for w in core.WIDTHS])
+
     def test_defeito_conhecido_exige_nota(self):
         ruim = [{k: v for k, v in UX16.items() if k != "nota"}]
         self.assertTrue(any("nota" in p for p in core.validar_config(conhecidos=ruim)))

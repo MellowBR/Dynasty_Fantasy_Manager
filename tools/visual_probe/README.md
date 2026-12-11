@@ -40,10 +40,17 @@ nascida de um defeito que a anterior **aprovou**:
   (célula vazia × preenchida × trocada divergem de propósito).
 - **Geometria** em superfície densa de instância única. A **navbar vive no `base.html`**,
   então é medida em toda página, de brinde.
-- **Fora de alcance do modelo atual:** páginas cujo conteúdo principal é montado por
-  `fetch` — `/cap_projector` (3 fetches) e `/trades` (9). O serviço é `file://` sobre
-  HTML salvo; cobri-las exige servidor efêmero. Medido, não suposto — e registrado aqui
-  em vez de silenciado.
+- **Páginas montadas por `fetch`** não medem em `file://` (o HTML salvo não tem quem
+  responda aos fetches). Elas entram com `servidor: True` + `espera: <seletor>`: o driver
+  sobe um **servidor efêmero** (mesma cópia do banco, porta livre, só quando uma dessas
+  páginas está na seleção), injeta o cookie de sessão e só mede depois que o seletor de
+  espera fica visível. Sem `espera` a configuração é recusada (página vazia não
+  transborda — seria verde sem prova). O `--css` também vale para elas (a folha é
+  servida por rota interceptada).
+  - **Coberta:** o **planejador de elenco** (`/cap_projector`, C2 fatia 1, 11/12/2026).
+    Controle positivo medido: com o CSS anterior à fatia, 390px acusa
+    `overflow_documento` (a tabela transbordava a página); com o atual, verde.
+  - **Fora:** `/trades` (9 fetches) — não pedido; mesma receita quando for.
 
 `--list` imprime a cobertura vigente e a justificativa de cada largura.
 

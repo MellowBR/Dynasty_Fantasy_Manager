@@ -2,7 +2,9 @@
 cli.py — driver da sonda de validação visual (O7). Toda a decisão vive em `core.py`.
 
 Perfil de execução (o que torna o gate barato o bastante para ser cumprido):
-  · **sem app de pé**  — usa o test client do Flask para renderizar o HTML;
+  · **sem app de pé**  — usa o test client do Flask para renderizar o HTML; a exceção é
+                         página montada por `fetch` (`servidor: True` em core.PAGES), que
+                         é medida num servidor EFÊMERO sobre a mesma cópia do banco;
   · **sem login real** — injeta o cookie de sessão de um usuário do banco (zero OAuth);
   · **sem rede**       — `run_sync` é neutralizado antes do boot;
   · **sem estado**     — o banco é COPIADO para um diretório temporário, e é ele que o
@@ -88,6 +90,8 @@ def _salvar_paginas(client, tmp: Path, team_id: int, css: str | None, paginas) -
     shutil.copyfile(css or (BASE_DIR / "static" / "style.css"), tmp / "style.css")
     arquivos = {}
     for p in paginas:
+        if p.get("servidor"):
+            continue                    # medida ao vivo no servidor efêmero (_medir)
         rota = p["rota"].format(team_id=team_id)
         r = client.get(rota)
         if r.status_code != 200:
@@ -102,7 +106,21 @@ def _salvar_paginas(client, tmp: Path, team_id: int, css: str | None, paginas) -
     return arquivos
 
 
-def _medir(arquivos, paginas, larguras, tmp: Path) -> list:
+def _servidor_efemero(app):
+    """C2 fatia 1: servidor local para página montada por fetch. Mesma cópia do banco
+    do resto da sonda; porta livre escolhida pelo SO; só sobe se alguma página
+    `servidor: True` estiver na seleção. Devolve (servidor, url_base)."""
+    import logging
+    import threading
+    from werkzeug.serving import make_server
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)   # sem log por requisição
+    srv = make_server("127.0.0.1", 0, app, threaded=True)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_port}"
+
+
+def _medir(arquivos, paginas, larguras, tmp: Path, servido=None) -> list:
+    """`servido` = (url_base, cookie_de_sessao) quando há página `servidor: True`."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -118,11 +136,30 @@ def _medir(arquivos, paginas, larguras, tmp: Path) -> list:
         except Exception as e:                                   # browser ausente
             print(f"⛔ falha ao abrir o Chromium: {e}\n   rode `playwright install chromium`")
             raise SystemExit(2)
-        pagina = navegador.new_page()
+        contexto = navegador.new_context()
+        if servido:
+            url_base, cookie = servido
+            contexto.add_cookies([{"name": "session", "value": cookie, "url": url_base}])
+            # a folha da página servida também é a de `tmp/style.css` — é o que mantém o
+            # `--css` (controle positivo) valendo para ela igual às páginas em file://.
+            contexto.route("**/static/style.css",
+                           lambda rota: rota.fulfill(path=str(tmp / "style.css"),
+                                                     content_type="text/css"))
+        pagina = contexto.new_page()
         for w in larguras:
             pagina.set_viewport_size({"width": w["px"], "height": 1400})
             for p in paginas:
-                pagina.goto("file:///" + str(arquivos[p["nome"]]).replace("\\", "/"))
+                if p.get("servidor"):
+                    pagina.goto(servido[0] + p["rota"])
+                    pagina.wait_for_load_state("networkidle")
+                    try:
+                        pagina.wait_for_selector(p["espera"], state="visible", timeout=15000)
+                    except Exception:
+                        print(f"⛔ {p['rota']}: `{p['espera']}` não apareceu — os fetches "
+                              f"não responderam; sem conteúdo não há medição")
+                        raise SystemExit(2)
+                else:
+                    pagina.goto("file:///" + str(arquivos[p["nome"]]).replace("\\", "/"))
                 pagina.wait_for_timeout(120)
                 achados = []
                 for a in pagina.evaluate(core.JS_GEOMETRIA, p["geometria"]):
@@ -184,10 +221,15 @@ def main(argv=None) -> int:
 
     inicio = time.time()
     tmp = Path(tempfile.mkdtemp(prefix="visual_probe_"))
+    srv = None
     try:
-        _, client, team_id = _preparar_app(tmp)
+        app, client, team_id = _preparar_app(tmp)
         arquivos = _salvar_paginas(client, tmp, team_id, args.css, paginas)
-        medicoes = _medir(arquivos, paginas, larguras, tmp)
+        servido = None
+        if any(p.get("servidor") for p in paginas):
+            srv, url_base = _servidor_efemero(app)
+            servido = (url_base, client.get_cookie("session").value)
+        medicoes = _medir(arquivos, paginas, larguras, tmp, servido)
         achados = [a for m in medicoes for a in m["achados"]]
         classificado = core.classificar(achados)
         print(core.formatar({"medicoes": medicoes, "classificado": classificado,
@@ -196,6 +238,8 @@ def main(argv=None) -> int:
             print(f"\n  artefatos: {tmp}")
         return core.exit_code(classificado)
     finally:
+        if srv is not None:
+            srv.shutdown()
         if not args.keep:
             shutil.rmtree(tmp, ignore_errors=True)
 

@@ -67,8 +67,15 @@ const SAL = {r1: 36, r2: 12};
 function player(p) {
   return {...p, name: 'P' + p.id, position: 'WR', nfl_team: 'X', contract_display: 'Ano 1/4',
           contract_year: 1, next_salary: p.salary, espn_ref_value: 0, espn_prov: false,
-          acquisition_type: 'auction_draft', needs_review: false};
+          acquisition_type: 'auction_draft', needs_review: false,
+          // C2 fatia 1: o payload do GET traz o horizonte pronto do servidor
+          horizon: [2027, 2028, 2029].map(s => ({season: s, vencido: false, contract_year: 2,
+                     piso: p.salary, hipotese: p.salary, igual: true})),
+          last_year: false, delta: 0};
 }
+const HZ_META = {seasons: [2027, 2028, 2029],
+                 fontes: [2027, 2028, 2029].map(s => ({season: s, tipo: 'tabela_atual_repetida',
+                          espn_season: 2026, status: 'final', imported_at: null}))};
 
 function makeEnv(initialTeam) {
   const els = {};
@@ -85,14 +92,14 @@ function makeEnv(initialTeam) {
     const m = url.match(/^\/api\/cap_projector\/([^/]+)(\/budget)?$/);
     const team = decodeURIComponent(m[1]);
     if (!m[2]) return {team: {name: team}, players: TEAMS[team].map(player),
-                       espn_status: null};
+                       espn_status: null, horizon_meta: HZ_META};
     const body = JSON.parse(opts.body);
     const sal = TEAMS[team].filter(p => body.kept_ids.includes(p.id))
                            .reduce((s, p) => s + p.salary, 0)
               + body.rookie_sids.reduce((s, r) => s + SAL[r], 0);
     const n = body.kept_ids.length + body.rookie_sids.length;
     const spots = Math.max(0, 22 - n);
-    return {team, cap_pct: sal / 2, shortfall: 0,
+    return {team, cap_pct: sal / 2, shortfall: 0, horizon_totals: [],
             scenario_count: body.rookie_sids.length,
             scenario_salary_total: body.rookie_sids.reduce((s, r) => s + SAL[r], 0),
             roster: {active: n, ir: 0, limit: 22, cut_needed: Math.max(0, n - 22)},
@@ -186,7 +193,7 @@ def _violations(out: dict) -> list:
     v = []
     d = out["direct"]
     if out["sameTeam"]["body"] != {"kept_ids": [2], "rookie_sids": ["r1", "r2"],
-                                   "projected": True}:
+                                   "projected": True, "horizon": True}:
         v.append(f"sem troca: cenário não aplicado ({out['sameTeam']['body']})")
     if out["toB"]["body"] != d["B"]["body"]:
         v.append(f"troca p/ B: corpo {out['toB']['body']} ≠ chegada direta {d['B']['body']}")

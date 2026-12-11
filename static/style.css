@@ -646,6 +646,22 @@ code {
 .data-table tbody tr:hover { background: var(--bg3); }
 .data-table tbody tr:last-child td { border-bottom: none; }
 
+/* C2 fatia 1: rolagem horizontal PRÓPRIA da tabela — a tabela larga rola dentro do
+   contêiner em vez de transbordar o documento (medido a 390px no planejador). */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* C2 fatia 1: células do horizonte de contratos (planejador de elenco). */
+.hz-table td.hz-col, .hz-table th.hz-col { white-space: nowrap; }
+.hz-piso    { display: block; font-weight: 700; color: var(--green); }
+.hz-hip     { display: block; font-size: .72rem; color: var(--yellow); }
+.hz-ano     { display: block; font-size: .68rem; color: var(--text-dim); }
+.hz-vencido { font-size: .72rem; color: var(--text-dim); font-style: italic; }
+.hz-table tfoot tr.hz-total td { border-top: 1px solid var(--border2); font-weight: 600; font-size: .75rem; }
+.hz-table tfoot tr.hz-total td:first-child { text-align: right; color: var(--text-dim); }
+.hz-legend { margin: .75rem 0 0; font-size: .75rem; color: var(--text-dim); line-height: 1.5; }
+.hz-legend p { margin: .3rem 0; }
+.hz-legend .hz-piso, .hz-legend .hz-hip, .hz-legend .hz-ano { display: inline; }
+
 .row-current { background: rgba(59,130,246,.07); }
 .row-renewal { background: rgba(245,158,11,.07); }
 .row-cut     { opacity: .4; }

@@ -6125,3 +6125,35 @@ alterado.
   que também reproduz os três defeitos no template anterior ao fix; ponta a ponta Playwright em
   cópia do banco com os 4 casos + corrida idênticos à chegada direta; 19 suítes verdes; gate
   visual O7 exit 0 (a sonda não cobre o projector). [[UX30]] → ⚠️ até o smoke de produção.
+
+### MAN-C2-F2A — fatia 1 do C2: horizonte de contratos no planejador (11/12/2026, Opus 5.5) · código + testes + docs
+
+- **D1-A — vencimento pelo sinal do motor.** A cadeia de `apply_season_rollover` para no ano 1
+  devolvido pelo motor, o mesmo sinal que o rollover real usa para contar renovações. O valor da
+  renovação é descartado no servidor. Piso = a mesma cadeia com ESPN zero; folha pela régua única;
+  módulo puro próprio (`contract_horizon.py`). *Motivo:* uma definição só de "vencido", a do
+  motor, e o piso sai sem regra própria.
+- **D2-ii — a 1ª coluna do horizonte substitui "Sal `<alvo>`"; Δ e tag vêm do servidor.**
+  *Motivo:* eram as duas contas do cliente. ⚠️ A barra fixa segue na projeção de uma temporada e
+  pode divergir do horizonte nos casos do [[F16]] (documentado na seção do C2).
+- **D3-b — `horizon_totals` opt-in no `/budget`.** `/league` e `/team` sem custo e sem mudança de
+  resposta, com teste. Aviso na tela: rookies do cenário fora do horizonte. *Motivo:* o `/budget`
+  já recebe o cenário keep/corte.
+- **D4-b com ajuste — número único é sempre piso ("mín $X").** A hipótese aparece só quando
+  difere, e a legenda explica a coincidência sob a tabela atual repetida. *Motivo:* duas colunas
+  iguais em toda célula seriam ruído, e um número sem rótulo seria lido como previsão.
+- **D5/D6:** a página entra na sonda O7 (servidor efêmero, 390 px coberta); o nome passa a
+  "Planejador de elenco" em 5 lugares visíveis (mais o tooltip do `/team`), com as URLs iguais.
+- **Premissas:** a hipótese lê `espn_ref_value`, a coluna do rollover, e a fonte exibida é o
+  último import de qualquer season (`latest_espn_import(None)`; a guarda do [[OFF26-25]] recusou
+  a consulta inline). Barra e folha comprometida são rotuladas como grandezas diferentes. O
+  registro do [[UX30]] e a lista de suítes do `CLAUDE.md` foram corrigidos (34 arquivos; 15 não
+  tinham rodado no UX30, todos verdes depois).
+- **Checklist:** a guarda de cliente libera a ordenação numérica, com um caso no teste. O
+  transbordo de 390 px vinha da tabela do projector e foi corrigido pelo contêiner de rolagem
+  (antes 639/390, depois 390/390).
+- **Validação:** Odunze, Harvey e Hibner conferem; 23/21/16 jogadores e $129/$86/$70 nas duas
+  leituras, por consulta independente; a coluna 2027 é igual ao rollover nos 12 times; nenhum
+  valor de renovação na saída; o corte do Odunze tira $29. Suíte nova `contract_horizon_test.py`
+  (19, com controle positivo); 35 suítes / 954 testes verdes; O7 exit 0, e `--css` do HEAD acusa o
+  transbordo. Fatia 1 ⚠️ até o smoke de produção; o C2 segue 🔲.

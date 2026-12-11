@@ -856,14 +856,21 @@ class ESPNImportLog(db.Model):
         }
 
 
-def latest_espn_import(season: int):
+def latest_espn_import(season):
     """Import ESPN mais RECENTE registrado para `season` — qualquer status, ou None.
 
     É a LEITURA; quem julga é o `espn_final_import` abaixo. Existe separada porque o
     preview do rollover precisa exibir o candidato mesmo quando ele NÃO satisfaz o gate
-    (o operador tem que ver com o que a mutação rodaria)."""
-    return (ESPNImportLog.query.filter_by(season=season)
-            .order_by(ESPNImportLog.imported_at.desc()).first())
+    (o operador tem que ver com o que a mutação rodaria).
+
+    `season=None` (passado EXPLICITAMENTE — o parâmetro não tem default) = o último import
+    de QUALQUER season. É o que descreve a coluna `espn_ref_value`, que todo import
+    materializa (limite declarado em `espn_final_import`); consumidor: a fonte exibida no
+    horizonte do planejador de elenco (C2 fatia 1)."""
+    q = ESPNImportLog.query
+    if season is not None:
+        q = q.filter_by(season=season)
+    return q.order_by(ESPNImportLog.imported_at.desc()).first()
 
 
 def espn_final_import(season: int):

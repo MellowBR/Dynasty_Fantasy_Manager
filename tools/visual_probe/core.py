@@ -58,10 +58,12 @@ WIDTHS = [
 # ▸ GEOMETRIA (colisão / transbordo / overflow) em **superfície densa de instância
 #   única**. A navbar mora no `base.html`, então entra de brinde em TODA página.
 #
-# ▸ Fora de alcance do modelo de serviço atual (`file://` sobre HTML salvo): páginas
-#   cujo conteúdo principal é montado por `fetch` — `/cap_projector` (3 fetches) e
-#   `/trades` (9). Medido, não suposto. Cobri-las exige servidor efêmero — decisão
-#   registrada como próximo passo, não silenciada.
+# ▸ Página cujo conteúdo principal é montado por `fetch` não mede em `file://` (o HTML
+#   salvo não tem servidor para responder). Ela entra com `servidor: True`: o driver
+#   sobe um SERVIDOR EFÊMERO (mesma cópia do banco, porta livre, só leitura de rede
+#   local) só quando uma página dessas está na seleção, e espera o seletor `espera`
+#   ficar visível — prova de que os fetches responderam. Hoje: o planejador de elenco
+#   (C2 fatia 1, 11/12/2026). `/trades` (9 fetches) segue fora, por não ter sido pedido.
 
 PAGES = [
     {
@@ -99,6 +101,18 @@ PAGES = [
         "nota": "UX20: a matriz virou colunas lineares por round. As linhas divergem "
                 "LEGITIMAMENTE (com × sem 'via', com × sem alvo de trade) — anatomia "
                 "aqui daria falso positivo. Só geometria, como antes.",
+    },
+    {
+        "nome": "planejador",
+        "rota": "/cap_projector",
+        "servidor": True,
+        "espera": "#hz-legend",
+        "geometria": [".page-header", "#proj-cap-bar", ".toolbar", "#hz-legend"],
+        "anatomia": None,
+        "nota": "C2 fatia 1: conteúdo montado por fetch → servidor efêmero. A tabela do "
+                "horizonte fica fora da geometria (<table> alinha por construção) mas "
+                "ENTRA no overflow do documento: a 390px ela transbordava a página antes "
+                "do contêiner de rolagem.",
     },
 ]
 
@@ -310,6 +324,10 @@ def validar_config(pages=None, widths=None, conhecidos=None) -> list:
                 problemas.append(f"página {p.get('nome', '?')} sem `{campo}`")
         if not p.get("geometria"):
             problemas.append(f"página {p.get('nome')} sem seletor de geometria")
+        if p.get("servidor") and not p.get("espera"):
+            # sem seletor de espera, a medição poderia ocorrer antes dos fetches — e
+            # uma página vazia não transborda nada: seria verde sem prova.
+            problemas.append(f"página {p.get('nome')} servida sem seletor `espera`")
         if p.get("anatomia") and not {"grupo", "linhas"} <= set(p["anatomia"]):
             problemas.append(f"anatomia incompleta em {p.get('nome')}")
     larguras = [w["px"] for w in widths]
