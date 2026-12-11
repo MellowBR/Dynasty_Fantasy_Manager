@@ -6081,3 +6081,11 @@ alterado.
   schema; cenários salvos e composição por posição ficaram fora. 10 questões abertas para a F1,
   nenhuma arbitrada. Sem absorção nem duplicata ([[C1]] sobrepõe parcialmente; destino dele é a
   questão 7). 195→196 rows · 92→93 seções; auditor O5 exit 0.
+
+### MAN-C2-F1 — diagnose read-only do planejador de elenco (11/12/2026, Opus 5.5) · docs-only
+
+- **Achado que fixa a base do horizonte:** encadear `apply_season_rollover` (a função do rollover
+  real), ⛔ nunca `full_contract_table`/`compute_salary_for_year`, que reconstroem do ano 1 e erram
+  sem histórico (195/282). A renovação pode reduzir salário, então "piso certo" só vale dentro do
+  contrato. Opções e fatiamento (0 [[UX30]] → 1 horizonte → 2 aquisições) aguardam o owner; [[C2]]
+  segue 🔲. 196 rows · 93 seções inalteradas; auditor O5 exit 0.

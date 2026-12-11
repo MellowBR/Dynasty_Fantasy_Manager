@@ -1,12 +1,12 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 11/12/2026-pt2 (sessão **MAN-C2-F1**, **read-only + docs: zero código, zero template, zero CSS, zero banco; banco local lido em `mode=ro`**). Diagnose do **[[C2]]** gravada como sub-bloco F1 (o item segue 🔲). Escopo do owner mantido; caem 5 premissas: o piso só vale dentro do contrato (a renovação reduz, Odunze $29→$16); a única função multi-temporada do motor (`full_contract_table`) reconstrói do ano 1 e erra em 195/282 sem histórico, então a base é encadear `apply_season_rollover`; `project_next_salary` diverge do rollover sem ESPN na renovação (alcance 0 hoje); zero jogadores em ano 4 no banco; a régua vivo × morto só decide re-add e pede `waiver_clear_days` ao vivo. O projector já simula um canal (rookies) e já projeta 2027 com ESPN 2026. 10 questões respondidas, exemplo do Cangaceiros (16+5+2=23 ✓), tabela de réplicas, opções H1–H4/T/L/W, destino do [[C1]] e fatiamento 0 ([[UX30]]) → 1 horizonte → 2 aquisições, com [[UX31]] como gate da contagem de vaga. 196 rows · 93 seções inalteradas; auditor exit 0.)
 > Atualizado em: 11/12/2026 (sessão **MAN-PLANEJADOR-ELENCO-REG**, **docs-only — zero código, zero template, zero CSS, zero banco**). Nasce **[[C2]] 🔲 Média** — planejador de elenco no cap projector (horizonte de contratos + simulação de aquisições), com as três decisões de escopo do owner (evoluir o projector sem página nova; só dados do Manager; simulação pura sem schema) e 10 questões abertas para a F1, ⛔ nenhuma arbitrada. Análise prévia: `C2` é o próximo livre da família no Status Rápido (sombra histórica `C2` no `manager_devplan.md:140`, como a do `C1`); nenhuma absorção nem duplicata — [[C1]] sobrepõe parcialmente (questão 7), [[Q1]]/[[UX24]] são vizinhos; [[UX31]], [[OFF26-19]], [[OFF26-20]] e [[L4]] anotados como leitura obrigatória da F1. Cross-refs recíprocos mínimos em [[C1]], [[Q1]], [[UX24]], [[UX28]], [[UX29]], [[UX30]]. 195→196 rows · 92→93 seções; auditor exit 0.)
 > Atualizado em: 19/11/2026 (sessão **MAN-OFF26-42-CLOSE**, **docs-only: zero código do app, zero banco, nada executado pelo Code**). Registro da **liberação em produção** do [[OFF26-42]] feita pelo owner: deploy `45774c4` conferido; ensaio na cópia às 15:03 UTC (0 contratos · 2 manter · 3 pendências · 14 drops, todos CONFERE; 2º sync com zero escrita; vivo intacto); backup 950.272 B; chave `REGUA_POR_TRANSACAO=1`; sync às 15:10 UTC com o `--compare` reproduzindo o conjunto; smoke OK. Guarda (d) e chave ratificadas. **Reparo de dados 5 de 5:** o Gordon foi aplicado às 18:42 UTC, depois do aviso à liga; na verificação final os 5 estão em $1 · ano 1 · 2026 · free_agent e a folha da liga em 2314. O item **segue ⚠️**, com a pendência ÚNICA de retirar a chave depois de um ciclo de waiver sem ocorrência. Os ensaios rodaram dentro do Render sobre cópia (SSH indisponível desde 18/11). Keenan Allen já está anexado ao [[OFF26-34]]. **`CLAUDE.md` atualizado a pedido do owner** (passo 8b por transações, corte 09/09, marcadores de decisão, chave, suíte `off26_42_tx_test.py` e ferramenta de ensaio). Nascem **[[OFF26-45]]** 🔲 Média (a fila de arbitragem só cresce: 33 abertas, 4 superadas, critério da janela é decisão de liga), **[[OFF26-46]]** 🔲 Baixa (timeline do McLaurin fora de ordem) e **[[OFF26-47]]** 🔲 Baixa (8 `unknown` × 0 em revisão; consulta só de leitura na seção). A metade "nome do time" da observação da timeline foi anexada ao **[[S4]]**.)
 > Atualizado em: 18/11/2026-pt4 (sessão **MAN-OFF26-42**, código + testes + docs. ⛔ **Zero escrita em banco real, nada executado no Render**; Sleeper só GET). **A porta do [[OFF26-42]] está fechada no código:** o passo 8b decide re-add pelas **transações** da varredura, não mais pela transição observada, o que fecha o modo A pela detecção e o modo B pelo desenho. A decisão continua só em `decide_readd`. A escolha dos adds é a função pura `contract_regua.plan_chain`, com a regra da cadeia do owner (pendência só depois do último caso 3; pendência aberta só bloqueia sem caso 3 posterior). Também: corte **D1 09/09/2026**, marcador **D2** `[regua:manter:tx:<id>]` com leitura da frase legada, **D3 amplo** com deduplicação por (jogador, tipo, ref), ESPN e `is_final` restaurados no caso 3 do executor (sync e arbitragem) e resultado do 8b no **SyncLog**. ⭐ **Dois acréscimos a ratificar:** (1) a **guarda (d)**, sem a qual o add de um arremate do FA auction de 2027 seria reescrito a $1; (2) a **liberação pela env `REGUA_POR_TRANSACAO=1`**, porque o push já é deploy e o 1º sync real não pode vir antes do ensaio aprovado. **Conjunto declarado do 1º sync em prod** (5 consultas read-only do owner): **0 contratos · 2 manter · 3 pendências · 14 drops**. Ferramenta `tools/regua_sync_ensaio.py` (`--sync` em cópia, `--compare` só leitura), com a mecânica ensaiada localmente (guardas, 22 casos 3 com o ESPN idêntico, 2º sync com zero escrita). `off26_42_tx_test.py` com 29 testes; os 38 da régua sem alteração; 33 suítes verdes. Premissa "preservar a marca de dropado" refutada e aceita. Deriva anotada: o `CLAUDE.md` descreve o 8b antigo (não corrigido, porque a redação é do owner). [[OFF26-42]] segue **⚠️**; auditor exit 0; ⛔ zero `.html`/`.css` no diff.)
 > Atualizado em: 18/11/2026-pt3 (sessão **MAN-OFF26-42-PROD-REG**, **docs-only — zero código, zero banco, nada executado pelo Code**). Registro da execução do owner no Render. **Ensaio** em cópias do backup de 18:16: 5/5, 2ª aplicação com zero escrita, parcial sem o Gordon, ESPN idêntico, vivo e backup inalterados. **Produção**: backup `pre_off26_42_fix_apply.db` (946.176 B, 20:12 UTC), `--check` 4/4 com 0 bloqueados e 7/7, `--apply` às 20:13 UTC com **4 no devido** (McLaurin, K. Mitchell, Dell, K. Williams). Folha **t8 168→156**, **t4 245→239**, **liga 2332→2314**. Smoke OK (McLaurin $1, Ano 1/4, IR, proj. 2027 $16). Deploy conferido (`d85e782`, SHA do runner `3aec2d2d…`). [[OFF26-42]] segue **⚠️** com **duas pendências**: o Gordon (aguarda aviso ao dono do time 12) e o fechamento da porta no sync. Observação de campo sem diagnose: Keenan Allen "Startup Auction" Ano 1/4 $5 no time 8, anotada como possível ocorrência do [[OFF26-34]]. Auditor exit 0; ⛔ zero `.py`/`.html`/`.css` no diff.)
-> Atualizado em: 18/11/2026-pt2 (sessão **MAN-OFF26-42-FIX**, runner + testes + docs. ⛔ **Zero código do app, zero escrita em banco real, nada executado no Render**; Sleeper só GET. Nasce **`off26_42_fix.py`**, o reparo one-shot dos **5 contratos mortos** que sobreviveram ao re-add (McLaurin, K. Mitchell, Dell, K. Williams, Gordon), pela porta canônica `record_acquisition` com a marca `tx:<add>` (o formato do caso 3 do sync). Executa as 3 decisões do owner: (1) restaurar `(raw, adjusted, is_final)` do store pelo mesmo helper; (2) Gordon com o time atual, add e trade na nota, `--exclude 12495` para aplicar os 4 sem ele; (3) guarda obrigatória de pendência aberta. ⚠️ **Análise pré-execução:** `app.py` roda `create_app()` no import, contra `DYNASTY_DB`, que no Render é o banco vivo, e o molde caía nessa env sem `--db`. O runner não importa `app.py`, não tem fallback e confere o arquivo aberto por `PRAGMA database_list`. A rota C12 caiu (SSH do Render fecha após autenticar), então o ensaio vai para uma cópia dentro do Render, executada pelo owner. ⭐ **A verificação pós-escrita pegou um caso real no ensaio de mecânica** (`is_my_team` alterado pela porta com a coluna atrasada) e virou guarda. Nova armadilha **(3) no [[OFF26-39]]**: `is_final` rebaixado pela porta, com o mesmo efeito no caso 3 do sync. 31 testes novos; regressão verde (salary_engine 62, contract_regua 38, cap_regua 14, off26_37_a_fix 40); [[OFF26-42]] segue ⚠️; auditor exit 0; ⛔ zero `.html`/`.css` no diff.)
-> 📁 Entradas anteriores em **`improvements_sessions.md`** (110 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
+> 📁 Entradas anteriores em **`improvements_sessions.md`** (111 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
 
@@ -106,7 +106,7 @@
 | L3 | Projeção de cap por time na `/league` **e no `/team/<id>`** (agregado da season seguinte via valorização × ESPN, antes só no cap_projector time a time) — MAN-L3-F1/MAN-L3/MAN-L3-FIX-F1/MAN-L3-FIX/MAN-L3-FIX-UX/**MAN-L3-FIX-UX2** | A definir | ✅ 13/08/2026 (**smoke visual do owner aprovado** na `/league` e no `/team/<id>`; prod no hash `7883cd9`, [[PROC1]] por artefato servido. Arco de 6 sessões num dia: composição extraída p/ helper único (`compose_budget`, refactor puro provado por medição) → card reorientado a planejamento (3 zonas) → 2 fixes de layout. **Detalhe no archive**, incl. as **3 gerações do instrumento de validação** e as lições que originaram o [[O7]]. Resíduos: [[L4]] · [[UX16]] · [[UX17]]) |
 | N1 | Redesign navbar: estrutura com dropdowns + acesso rápido aos times | Média | ✅ 23/04/2026 |
 | C1 | Cap projector: modo "drop programado" para simular liberações de cap | Média | 🔲 |
-| C2 | **Planejador de elenco no cap projector: horizonte de contratos + simulação de aquisições** — pedido do owner (11/12): como folha e contratos evoluem nas temporadas seguintes (certo × hipotético separados na tela: ano de contrato, vencimento e piso são fato; valorização acima do piso e renovação dependem de ESPN futuro) e o que acontece com elenco e cap ao adquirir um jogador por trade, leilão ou waiver/FA, consumindo as decisões canônicas das portas reais. Decidido: evoluir o cap projector (sem página nova), só dados do Manager, simulação pura sem schema. 10 questões abertas para a F1 (hipótese de ESPN, renovação, reuso do simulador de trades, réplicas, fase, destino do [[C1]], [[UX30]] antes, fatiamento, nome) — ⛔ nenhuma arbitrada — MAN-PLANEJADOR-ELENCO-REG | Média | 🔲 |
+| C2 | **Planejador de elenco no cap projector: horizonte de contratos + simulação de aquisições** — pedido do owner (11/12): como folha e contratos evoluem nas temporadas seguintes (certo × hipotético separados na tela: ano de contrato, vencimento e piso são fato; valorização acima do piso e renovação dependem de ESPN futuro) e o que acontece com elenco e cap ao adquirir um jogador por trade, leilão ou waiver/FA, consumindo as decisões canônicas das portas reais. Decidido: evoluir o cap projector (sem página nova), só dados do Manager, simulação pura sem schema. 10 questões abertas para a F1 (hipótese de ESPN, renovação, reuso do simulador de trades, réplicas, fase, destino do [[C1]], [[UX30]] antes, fatiamento, nome) — ⛔ nenhuma arbitrada — MAN-PLANEJADOR-ELENCO-REG. **F1 feita (11/12, MAN-C2-F1):** horizonte deve encadear `apply_season_rollover` (⛔ não `full_contract_table`, que reconstrói do ano 1 e erra em 195/282); renovação pode REDUZIR salário; zero jogadores em ano 4 hoje; opções H1–H4/T/L/W e fatiamento 0→1→2 aguardam o owner | Média | 🔲 |
 | M8-PERM | Lottery: simulação aberta a owners + bloqueio server-side pós-oficial | Média | ✅ 23/04/2026 |
 | T2-FIX | Picks Rd2+ sem dynasty value no preview/proposta de trade | Média | ✅ 24/04/2026 |
 | T2-FIX-2 | Réplica JS pickFcSid em trades.html (fix estrutural — `/api/picks` pré-resolve dynasty_value) | Alta | ✅ 24/04/2026 |
@@ -5170,6 +5170,225 @@ Baixa · [[UX30]] 🔲 Baixa · [[Q1]] 🔲 Média. **Nenhuma absorção nem dup
   `manager_devplan.md:140` usa o rótulo `C2` para a subcamada histórica "init_data.py" da Camada C
   (deploy, 02/04/2026) — **mesma sombra que o `C1` do backlog já convive** (`devplan:139`); o
   Status Rápido é o namespace de referência.
+
+#### F1 (MAN-C2-F1, 11/12/2026 — read-only; banco local em `mode=ro`, motor chamado direto, nada escrito)
+
+**Veredito de escopo:** nada invalida as três decisões do owner. Cinco premissas caem ou ficam
+parciais, e elas mudam o desenho: **qual função do motor serve de base para o horizonte**, o que
+conta como "certo" e o que a simulação de waiver consegue decidir sem rede. ⛔ Nenhum desenho-alvo
+foi arbitrado.
+
+##### 1. Premissas do registro e do prompt contraditas pelo código
+
+| # | Premissa | O que o código e o banco mostram | Parecer |
+|---|---|---|---|
+| P1 | "O piso do salário é certo, a valorização nunca reduz salário" | Vale **dentro** do contrato (`valorization_rule` = `MAX`, [salary_engine.py:84-91](salary_engine.py#L84-L91)). Na **renovação** o salário volta para `floor(ESPN_adj)` ([salary_engine.py:208-211](salary_engine.py#L208-L211)) e **pode cair**: Odunze $29 → $16 em 2028 com a ESPN de hoje. No ano de renovação, e no ano 2 de waiver/FA, o único piso certo é **$1** | **Premissa parcialmente falsa** |
+| P2 | "O motor projeta várias temporadas" (questão 1) | A única função multi-temporada é `compute_salary_for_year`/`full_contract_table` ([salary_engine.py:104-173](salary_engine.py#L104-L173)), e ela **reconstrói a partir do valor do ano 1**, não do salário gravado. **195 de 282** jogadores rosterados não têm `SalaryHistory` de ano 1 no banco local. RJ Harvey: a reconstrução dá $1 no ano 2, mas o real é $7. É a mesma armadilha que o T4 do [[OFF26-20]] mediu na coluna PROJ (26/248 superestimados) | **Premissa falsa para o horizonte.** A base viável é encadear `apply_season_rollover` (pura, não muta, [salary_engine.py:197-220](salary_engine.py#L197-L220)), que **é a função do rollover real** |
+| P3 | `project_next_salary` e o rollover são a mesma conta | **Divergem sem ESPN:** com `espn_ref_value` 0/None, `project_next_salary` devolve o salário atual ([salary_engine.py:185-186](salary_engine.py#L185-L186)), mas `apply_season_rollover` renova a **$1**. Medido: ano 4 a $29 sem ESPN dá projeção $29 e rollover $1. **Alcance hoje: 0** (não há ano 4, e nenhum ano 3 tem ESPN 0 com salário > $1). Para o horizonte, encadear `project_next_salary` herdaria a divergência na renovação | **Achado novo** (registro como item é decisão do owner) |
+| P4 | Exemplo com "um jogador no ano 4" | **Zero jogadores em ano 4** no banco: ano 1 = 108, ano 2 = 82, ano 3 = 92. Os contratos mais antigos começaram em 2024, então os primeiros vencimentos são no fim de **2027** e as primeiras renovações em **2028** | **Premissa falsa.** O exemplo usa o ano 3 mais próximo do vencimento |
+| P5 | "Waiver/FA depende da régua vivo × morto" | Só para o **re-add** de quem já teve contrato (76 `Player` dropados). Para quem nunca esteve rosterado, a régua não decide nada: é sempre ano 1 a $1 (`year1_salary`). E a régua **pura** (`decide_readd`) pede a janela `waiver_clear_days`, que **só existe ao vivo na API** (nenhum cache: [contract_regua.py:99-103](contract_regua.py#L99-L103), `off26_42_fix.py:260`) | **Premissa parcial.** Decidir vivo × morto numa simulação exige rede no caminho de página ou uma simplificação |
+| P6 | "O app já tem um simulador de trades puro" | `_compute_cap_impact` ([trades.py:148-232](routes/trades.py#L148-L232)) lê ORM (`Team.total_salary`) e o cache de valor dynasty. Só calcula a **folha corrente** antes e depois. Não conta vagas, não projeta temporadas e traz valor dynasty, que a decisão 3 exclui | **Premissa parcial.** Ver questão 3 |
+
+**Comportamentos que o cap projector já tem e o registro não menciona:**
+
+| Comportamento | Onde | Parecer |
+|---|---|---|
+| **Board de rookies (DP1/DP2/DP3):** é a simulação de aquisição por **um canal** (rookie draft), com `rookie_sids` no mesmo POST `/budget` | [salary.py:219-240](routes/salary.py#L219-L240), [cap_projector.html:300-417](templates/cap_projector.html#L300-L417) | **Premissa falsa por omissão:** a simulação de aquisições **já existe** para um canal. O C2 a **estende**, e o rookie é o molde (estado no cliente, cálculo no `/budget`) |
+| Modo corrente × projetado e alvo por fase (UX23/D9) | [models.py:552-575](models.py#L552-L575), [salary.py:50-56](routes/salary.py#L50-L56) | **Deslocamento:** o horizonte precisa se ancorar nisso (questão 6) |
+| Banner de status ESPN + selo PROV (UX26) | [salary.py:118-156](routes/salary.py#L118-L156) | Já é um marcador "certo × hipotético" para **uma** temporada; candidato a ser reaproveitado |
+| Contagem ativo/IR + "cortar ≥N" (UX25-b), Bid Máximo, vagas e alertas (UX18) | [salary.py:242-261](routes/salary.py#L242-L261) | Já é a contagem de vaga da simulação. Carrega a divergência do [[UX31]] |
+| Colunas "Sal `<alvo>`" e Δ (só no modo projetado) | [cap_projector.html:147-178](templates/cap_projector.html#L147-L178) | **Risco de perda não intencional** se o horizonte as substituir sem dizer |
+| Tag "ANO 4", "Manter/Cortar todos", ordenação por posição | [cap_projector.html:160](templates/cap_projector.html#L160) | Mantidos. A tag é réplica em JS (ver réplicas) |
+| ⭐ **Hoje o projector já projeta 2027 com a ESPN de 2026** | Estado local: `rollover_done=true` + 54 `fa_auction` 2026 ⇒ alvo **2027** (projetado). O store só tem a season **2026** (288 linhas, 201 finais); `latest_espn_import(2027)` = nada, então o banner diz "Valores ESPN não importados — projeções baseadas em dados anteriores" | **A hipótese "ESPN atual constante" já está em produção** para uma temporada, com aviso. O C2 decide se a estende |
+| `budget` do GET `/api/cap_projector/<time>` (base corrente) | [salary.py:144](routes/salary.py#L144) | Payload **morto**: o JS só usa o POST `/budget`. Fica como nota, não como achado |
+
+##### 2. As 10 questões
+
+1. **Horizonte: quantas temporadas e com quais insumos?** O encadeamento `apply_season_rollover`
+   não tem limite. O insumo por temporada é **uma** tabela ESPN, a da temporada de destino (o
+   rollover para `s+1` usa a ESPN importada em agosto de `s+1`, `new_espn_adj`). Hoje o store só
+   tem 2026, então **toda** temporada ≥ 2027 é hipótese acima do piso. Três temporadas à frente
+   cobrem o fim de **todo** contrato vigente (ano 1 em 2026 vence em 2029). **Certo:** ano de
+   contrato por temporada, temporada de vencimento e piso = salário atual enquanto o contrato não
+   vence. **Hipótese:** valor acima do piso, ano 2 de waiver/FA (`0,8×ESPN`) e a renovação inteira.
+   Opções de ESPN futura: ver §5.
+2. **Renovação pós-ano 4.** No **regulamento** é opção do owner: "6.9 … o owner em questão **pode**
+   renovar o contrato automaticamente por mais 4 anos", com valor = ESPN do ano seguinte. No
+   **código** é incondicional: o rollover renova todo não-dropado em ano 4
+   ([offseason.py:757-767](routes/offseason.py#L757-L767)). A escolha existe **operacionalmente**:
+   em 2026 o rollover rodou em 17/08 e os cortes em 20/08, então o owner "recusa" cortando depois
+   de ver o salário renovado. Efeito no horizonte: no ano de vencimento o planejador pode mostrar
+   a renovação como **cenário** (renovar a $X hipotético × liberar $Y), o que conversa com o
+   keep/corte já existente.
+3. **Trade.** O simulador entrega só a folha corrente dos dois lados. Faltam vagas, temporadas
+   seguintes e o filtro sem valor dynasty. Como a trade **carrega o contrato** (regulamento 6.7),
+   receber um jogador no planejador não precisa de regra nova: é pôr o `Player` real no cenário e
+   encadear o contrato **dele**. O lado que sai já é o toggle keep/corte. Opções em §5.
+4. **Canais e decisões canônicas (todas puras, nenhuma escreve):**
+
+   | Canal | Decisão canônica | Chamável sem escrita? | Insumo que falta na simulação |
+   |---|---|---|---|
+   | Trade | Nenhuma: o contrato viaja (6.7) | Sim, é o estado gravado do `Player` | — |
+   | Leilão | `year1_salary("auction_draft", lance, espn)` = lance ([salary_engine.py:70-81](salary_engine.py#L70-L81)) | Sim | Lance (input do owner). ESPN do jogador para o ano 2 em diante |
+   | Rookie | `year1_salary("rookie_draft", 0, espn)` | Sim, já em uso no `/budget` | — |
+   | Waiver/FA sem contrato prévio | `year1_salary` → $1. Ano 2 via `waiver_year2_salary` | Sim | ESPN do ano 2 (hipótese) |
+   | Waiver/FA re-add (contrato prévio) | `contract_regua.decide_readd` (pura, sem banco) | Sim, **mas** pede `add`/`drop` com `ts` e `window_ms` | `waiver_clear_days` **só ao vivo na API**. A data do drop existe em `PlayerHistory` (275 eventos `drop`) |
+
+   ⛔ `record_acquisition` é a porta de **escrita** ([models.py:382](models.py#L382)): a simulação
+   não pode chamá-la. Ela compõe `year1_salary` com a escrita, então a simulação chama
+   `year1_salary` direto, como o board de rookies já faz.
+5. **Réplicas:** ver §4. Resumo: **a projeção de uma temporada é fonte única**
+   (`project_next_salary`). **Há duas réguas de vaga** (a do [[UX31]]) e **duas funções de
+   projeção que não concordam** (P2 e P3). O item **não pode nascer sobre `full_contract_table`**.
+6. **Fase.** A base do horizonte é sempre o **salário gravado = `current_season`**. Pré-rollover,
+   a primeira coluna projetada é `current+1`. Pós-rollover com o leilão pendente (modo corrente),
+   o gravado já é a temporada-alvo e o horizonte começa em `current+1`. Pós-leilão (o estado de
+   hoje), o alvo volta a `current+1`. O `planning_target_season` é **autossustentável** (evidência
+   de `fa_auction`) e **não** sofre o [[L4]]. ⚠️ Mas o [[L4]] mantém **fechada** a projeção da
+   `/league` e do `/team/<id>` (`rollover_done` nunca volta a `"false"`): hoje o projector mostra
+   2027 e o Hub não mostra projeção nenhuma. Se o horizonte aparecer fora do projector, herda o L4.
+7. **[[C1]].** O "drop programado" está **coberto** pelo keep/corte do F10/[[DP2]] (toggle por
+   jogador, nada persiste, budget recalculado no backend). O segundo caso de uso do C1, "cap para
+   receber um jogador numa trade", é exatamente a aquisição por trade do C2. Opções em §5.
+8. **[[UX30]].** Confirmado no código: `scenario` (Set de rookies) é estado de módulo e o
+   `loadTeam` não o limpa ([cap_projector.html:115-131](templates/cap_projector.html#L115-L131),
+   [:305](templates/cap_projector.html#L305)). O `keepState` é por `player.id` e **não** vaza
+   entre times (cada jogador é de um time só). O C2 acrescenta **mais** estado de cenário do mesmo
+   tipo, então cada aquisição simulada herdaria o vazamento. **Parecer: o UX30 entra antes** (ou
+   como fatia 0 da F2), e a pergunta em aberto dele (cenário do usuário ou do time) precisa de
+   resposta antes, porque define a regra que o estado novo vai seguir.
+9. **Fatiamento:** ver §6.
+10. **Nome: onde "Cap Projector" aparece.** Navbar desktop ([base.html:33](templates/base.html#L33))
+    e mobile ([base.html:135](templates/base.html#L135)), `<title>` e `<h1>`
+    ([cap_projector.html:2](templates/cap_projector.html#L2), [:9](templates/cap_projector.html#L9)),
+    card do import ESPN ([espn_import.html:80](templates/espn_import.html#L80)) e comentários
+    ([cuts.html:43](templates/cuts.html#L43), [team_detail.html:50](templates/team_detail.html#L50)).
+    URLs: `/cap_projector` e `/api/cap_projector/*`. Renomear o texto custa 5 sítios visíveis.
+    Mudar a URL é outra decisão, porque o [[UX28]] vai apontar o Hub para ela.
+
+##### 3. Exemplo trabalhado — Cangaceiros da Colina (team_id 5)
+
+**Elenco no banco local:** 23 jogadores (2 em IR: Randall e Stribling), folha **$129**. Por ano de
+contrato: **ano 1 = 16 · ano 2 = 5 · ano 3 = 2 · ano 4 = 0 → 23 = total do elenco ✓.** Valores
+gerados pelo `salary_engine` chamado direto (script de leitura no scratchpad, não commitado),
+encadeando `apply_season_rollover(p, new_espn_adj=E)`. ESPN = `espn_ref_value` gravado (tabela 2026,
+já ajustada ×1,2).
+
+| Jogador | Hoje (2026) | Vence | Hipótese | 2027 | 2028 | 2029 |
+|---|---|---|---|---|---|---|
+| **Rome Odunze** (WR, `auction_draft`, ESPN 16) | $29 · ano 3/4 | fim de 2027 | A — ESPN constante | $29 · ano 4 | **$16 · renov. ano 1** | $16 · ano 2 |
+| | | | B — só piso (ESPN 0) | $29 · ano 4 | $1 · renov. ano 1 | $1 · ano 2 |
+| | | | C — ESPN ×2 (sensibilidade) | $29 · ano 4 | $32 · renov. ano 1 | $32 · ano 2 |
+| **Matt Hibner** (TE, `free_agent`, ESPN 0) | $1 · ano 1/4 | fim de 2029 | A = B = C | $1 · ano 2 (`0,8×ESPN`) | $1 · ano 3 | $1 · ano 4 |
+| **RJ Harvey** (RB, `rookie_draft`, ESPN 1) | $7 · ano 2/4 | fim de 2028 | A — ESPN constante | $7 · ano 3 | $7 · ano 4 | $1 · renov. ano 1 |
+| | | | B — só piso | $7 · ano 3 | $7 · ano 4 | $1 · renov. ano 1 |
+| | | | C — ESPN ×2 | $7 · ano 3 | $7 · ano 4 | $2 · renov. ano 1 |
+
+**Certo × hipotético nas três linhas:** são certos o ano de contrato de cada temporada, a temporada
+de vencimento e o piso **dentro** do contrato (Odunze ≥ $29 em 2027; Harvey ≥ $7 em 2027 e 2028).
+São hipótese todo valor de renovação (Odunze 2028: de $1 a $32 conforme a ESPN) e o ano 2 do Hibner
+(`0,8 × ESPN 2027`, piso $1). Conferência: `project_next_salary` dá $29, $1 e $7, igual à coluna
+2027 da hipótese A. `compute_salary_for_year` reconstruindo do ano 1 dá **$1** para Harvey no ano
+2 (real: $7), o que demonstra a P2.
+
+⚠️ **O [[UX31]] aparece no próprio exemplo:** o time tem 23 jogadores com 2 em IR. O `draft_budget`
+dá `empty_spots = max(0, 22 − 23) = 0` e a contagem do `/budget` dá **21/22 ativos**, ou seja,
+**1 vaga**. A pergunta "cabe mais um jogador?" tem duas respostas para este time hoje.
+
+##### 4. Réplicas (busca pelo formato de saída)
+
+Padrões buscados em `*.py` e `*.html` (sem testes, `tools/` nem runners one-shot): `0.5*`, `0.8*`,
+`*1.2`, `/1.2`, `contract_year >=|== 4|CONTRACT_LENGTH`, `contract_year + 1`, `MAX_ROSTER`,
+`SALARY_CAP -`, `200 -`, `/200`, `empty_spots`, `cut_needed`, `is_on_ir`.
+
+| Lógica | Sítios | Classe |
+|---|---|---|
+| Salário da próxima temporada | `project_next_salary` (fonte única: projector, `/budget`, `compose_budget`, PROJ do roster via `Player.projected_next_salary`) | **Nenhuma réplica** |
+| Salário de várias temporadas | `compute_salary_for_year`/`full_contract_table` (só a calculadora `/api/salary/calculate`, [salary.py:82-103](routes/salary.py#L82-L103), com ano 1 informado pelo usuário) × `apply_season_rollover` (rollover real + preview admin, [admin.py:218](routes/admin.py#L218)) | **Duas funções que discordam a partir do estado gravado** (P2) |
+| Próxima temporada sem ESPN | `project_next_salary` × `apply_season_rollover` | **Divergência na renovação** (P3), alcance 0 hoje |
+| Salário de ano 1 por canal | `year1_salary` (fonte única, inclusive em `record_acquisition`). `routes/auction.py:7` importa `_floor` sem usar | **Nenhuma réplica** |
+| Vencimento/renovação ("ano 4") | `Player.is_renewal_candidate` ([models.py:175](models.py#L175)), `admin.py:229` (com a constante) e **JS** `p.contract_year >= 4` ([cap_projector.html:160](templates/cap_projector.html#L160), literal) | **Réplica em JS com literal** |
+| Constantes de cap | `SALARY_CAP`/`MAX_ROSTER`/`CONTRACT_LENGTH` definidas em `salary_engine.py` **e** `models.py` (`models.py:12,19`). Literal `$200` em [base.html:89](templates/base.html#L89) e [trades.html:380](templates/trades.html#L380) | **Réplica de constante** (exibição) |
+| Vagas (contagem) | `draft_budget.empty_spots` = 22 − **todos** (IR conta) × `cut_needed` = **ativos** − 22 (IR fora), escrito duas vezes: [league.py:70-72](routes/league.py#L70-L72) e [salary.py:246-259](routes/salary.py#L246-L259) | **Duas réguas** (o [[UX31]]) **+ réplica inline** da segunda |
+| Budget / bid | `draft_budget` via `compose_budget` (fonte única, F10/L3) | **Nenhuma réplica** |
+| Cap restante | `SALARY_CAP − folha` inline em `league.py` (×4), `roster.py:118`, `trades.py:212`, `Team.cap_remaining` | Subtração de exibição: réplica trivial, não regra |
+| Cap depois da trade | `trades.py:165-213` (folha ± salários, `over_cap` inline) × `draft_budget.over_cap` | **Segunda definição de `over_cap`** (mesmo predicado `> 200`) |
+| Contrato por canal (vivo × morto) | `decide_readd` (única, guarda AST na suíte) | **Nenhuma réplica** |
+
+##### 5. Opções com trade-offs (⛔ decisão do owner)
+
+**ESPN futura (questão 1):**
+
+| Opção | Mostra | Prós | Contras |
+|---|---|---|---|
+| H1 Só piso | Mínimo garantido | 100% fato | Renovação e ano 2 de waiver viram **$1**, número sem sentido e otimista demais |
+| H2 ESPN atual constante | Estimativa central | É o que o projector **já faz** para uma temporada. Uma coluna só | Engana nos extremos (veterano em queda, rookie em alta). Precisa de selo forte de hipótese |
+| H3 Piso + constante lado a lado | Faixa [certo, estimativa] | Separa certo × hipotético por construção (pedido da DISCUSSÃO) | Dobra as colunas. A renovação mostra $1 ao lado de $16 |
+| H4 ESPN editável por jogador | Cenário do owner | Mais fiel à intenção | Mais estado de cenário (o [[UX30]] piora). Sem persistência, perde-se no reload |
+
+*Parecer:* **H3 com a renovação destacada**: certo na cor normal, estimativa com selo, e a
+renovação marcada como "decisão do owner" (questão 2). H2 sozinha repete o que já existe sem
+corrigir a leitura de previsão.
+
+**Trade (questão 3):** (T-a) só um link para `/trades` com `team_a`/`team_b` pré-selecionados (M14):
+custo mínimo, sem efeito futuro. (T-b) o planejador aceita "receber jogador X" de qualquer time como
+membro do cenário, encadeando o contrato **dele**; o lado que sai é o keep/corte; zero valor
+dynasty; link para `/trades` para propor. (T-c) estender o `_compute_cap_impact` com horizonte: mexe
+no simulador e traz valor dynasty para o planejador, o que conflita com a decisão 3.
+*Parecer:* T-b + link.
+
+**Leilão:** (L-a) slot genérico "lance $X numa posição", sem jogador: horizonte só com piso (H1)
+para o ano 2+. (L-b) escolher jogador entre os FAs da liga (76 dropados no banco) ou do pool do
+cache F13 (leitura sem rede, padrão O2): dá ESPN para H2/H3. *Parecer:* L-a primeiro, L-b depois.
+
+**Waiver/FA:** (W-a) só "sem contrato prévio" (ano 1 $1 → ano 2 `0,8×ESPN`). (W-b) para dropado com
+contrato, mostrar **os dois desfechos** lado a lado ("vivo: mantém $X ano Y" × "morto: ano 1 $1")
+sem decidir, sem rede e sem réplica da régua. (W-c) chamar `decide_readd` com o drop do
+`PlayerHistory` e um add sintético "agora": exige ler `waiver_clear_days` **ao vivo** no caminho de
+página (contra o padrão O2) ou criar um cache dessa setting (escrita nova). *Parecer:* W-a + W-b.
+
+**Destino do [[C1]]:** (a) fechar por absorção (cortes = F10/DP2 ✅; receber jogador = C2). (b)
+manter como item só da metade "trade" e fechar quando a fatia de trade do C2 entrar. (c) manter
+como está. *Parecer:* (a). A redação do C1 é anterior ao F10 e descreve o que já existe.
+
+##### 6. Fatiamento proposto (⛔ decisão do owner)
+
+| Fatia | Conteúdo | Depende de |
+|---|---|---|
+| **0** | [[UX30]]: regra de reset de cenário ao trocar de time | Resposta à pergunta do UX30 (usuário × time) |
+| **1 — Horizonte** | Tabela por jogador × 3 temporadas, encadeando `apply_season_rollover` no backend (nova função **pura** no motor ou helper ao lado; ⛔ nunca `full_contract_table`), certo × hipotético conforme a hipótese escolhida, renovação marcada, folha por temporada. A tag "ANO 4" passa a vir do servidor (fim da réplica JS) | Hipótese de ESPN (H1–H4). Decisão sobre a divergência P3 |
+| **2 — Aquisições** | Trade (T-b), leilão (L-a), waiver/FA (W-a/W-b) no **mesmo** POST `/budget`, no molde dos `rookie_sids`, alimentando o horizonte da fatia 1 | Fatia 1. Fatia 0 |
+| **Gate da contagem de vaga** | "Cabe mais um?" depende de qual régua vale | [[UX31]] / [[OFF26-12]] (decisão de liga). Sem ela, a fatia 2 exibe **as duas** contagens ou só a folha |
+| [[UX28]] (chegada por time) | Independente; recomendável **antes** da fatia 2, porque simular aquisição para outro time só faz sentido com chegada por URL | — |
+
+Horizonte primeiro, porque as aquisições precisam dele para mostrar o efeito nas temporadas
+seguintes. Duas F2, não uma.
+
+##### 7. Efeito dos itens de leitura obrigatória
+
+- **[[UX31]] 🔲 (suspenso por decisão de liga):** bloqueia uma resposta única para "cabe mais um
+  jogador?" na fatia 2. No time do exemplo as réguas já discordam (0 × 1 vaga).
+- **[[OFF26-19]] 🔲:** `renewal_candidates` exclui IR ([roster.py:120](routes/roster.py#L120)), mas o
+  rollover renova IR. O horizonte tem de marcar a renovação **pelo motor**, nunca por essa lista,
+  senão o jogador em IR no ano 4 some do planejamento, que é o mesmo dano do item.
+- **[[OFF26-20]] ⚠️:** `fa_waiver` já está em `_WAIVER_TYPES` ([salary_engine.py:51](salary_engine.py#L51)),
+  então o ano 2 de waiver sai certo no horizonte (21 `fa_waiver` rosterados). O ⚠️ é do smoke,
+  não do código. `fa_auction` (21) segue a valorização, o que está coerente.
+- **[[L4]] 🔲:** não afeta o projector (`planning_target_season` não lê o gate do L3), mas afeta
+  qualquer exibição do horizonte na `/league` ou no `/team/<id>`, que hoje estão com a projeção
+  fechada.
+
+##### 8. Decisões que dependem do owner
+
+1. Hipótese de ESPN futura (H1–H4).
+2. Como a renovação aparece: automática (o código) × cenário de decisão (o regulamento 6.9).
+3. Registrar ou não a divergência P3 (`project_next_salary` × rollover sem ESPN) como item próprio.
+4. Canal de trade (T-a/T-b/T-c), de leilão (L-a/L-b) e de waiver (W-a/W-b/W-c).
+5. Destino do [[C1]].
+6. Resposta do [[UX30]] (cenário do usuário × do time) e se ele entra como fatia 0.
+7. Fatiamento e ordem, incluindo o [[UX28]] antes da fatia 2.
+8. Nome da tela e se a URL muda.
+9. Comportamento da fatia 2 enquanto o [[UX31]] estiver suspenso.
 
 ---
 
