@@ -863,14 +863,27 @@ def latest_espn_import(season):
     preview do rollover precisa exibir o candidato mesmo quando ele NÃO satisfaz o gate
     (o operador tem que ver com o que a mutação rodaria).
 
-    `season=None` (passado EXPLICITAMENTE — o parâmetro não tem default) = o último import
-    de QUALQUER season. É o que descreve a coluna `espn_ref_value`, que todo import
-    materializa (limite declarado em `espn_final_import`); consumidor: a fonte exibida no
-    horizonte do planejador de elenco (C2 fatia 1)."""
-    q = ESPNImportLog.query
-    if season is not None:
-        q = q.filter_by(season=season)
-    return q.order_by(ESPNImportLog.imported_at.desc()).first()
+    ⛔ **Estrita por season** (MAN-C2-F2A-FIX, 11/12/2026): `season=None` NÃO é curinga —
+    devolve None (falha fechada). Na fatia 1 do C2 o nulo chegou a significar "qualquer
+    season", e o `espn_final_import`, que repassa a season para cá, passaria a aceitar o
+    import final de outro ano. Quem precisa do último import de qualquer season usa
+    `latest_espn_import_any_season`, que tem identidade própria."""
+    if season is None:
+        return None
+    return (ESPNImportLog.query.filter_by(season=season)
+            .order_by(ESPNImportLog.imported_at.desc()).first())
+
+
+def latest_espn_import_any_season():
+    """Último import ESPN registrado, de QUALQUER season — qualquer status, ou None.
+
+    Descreve a coluna `espn_ref_value`, que todo import materializa (limite declarado em
+    `espn_final_import`). Consumidor ÚNICO: a fonte exibida no horizonte do planejador de
+    elenco (C2 fatia 1, `routes/salary._horizon_meta`).
+
+    ⛔ Nenhum gate ou predicado usa esta leitura — o gate do rollover prova a season ALVO
+    (`espn_final_import`). Guarda em `espn_gate_test.py`."""
+    return ESPNImportLog.query.order_by(ESPNImportLog.imported_at.desc()).first()
 
 
 def espn_final_import(season: int):
@@ -894,7 +907,13 @@ def espn_final_import(season: int):
 
     ⛔ Não recriar esta consulta inline. Consumidores: gate do passo 4 + recusa do
     `do_rollover` (routes/offseason.py), preview do rollover (routes/admin.py), selo PROV
-    da `/league` e do `/team/<id>` (routes/league.py)."""
+    da `/league` e do `/team/<id>` (routes/league.py).
+
+    ⛔ Season nula → None (falha fechada), checado AQUI, de propósito redundante com a
+    leitura estrita: o gate não depende do comportamento da leitura para ser estrito
+    (MAN-C2-F2A-FIX)."""
+    if season is None:
+        return None
     log = latest_espn_import(season)
     return log if (log is not None and log.status == "final") else None
 

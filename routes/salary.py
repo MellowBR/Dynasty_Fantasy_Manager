@@ -187,8 +187,10 @@ def _horizon_meta(seasons):
     trocável, fonte identificada na tela). Hoje há uma só: a tabela ATUAL repetida. Como a
     coluna `espn_ref_value` é materializada por qualquer import (limite declarado do
     [[OFF26-25]]), a fonte descreve o ÚLTIMO import registrado, de qualquer season."""
-    from models import latest_espn_import
-    last = latest_espn_import(None)     # OFF26-25: leitura pelo helper, nunca inline
+    # OFF26-25: leitura pelo helper, nunca inline. Leitura PRÓPRIA (MAN-C2-F2A-FIX): a
+    # leitura por season é estrita e nulo não é curinga.
+    from models import latest_espn_import_any_season
+    last = latest_espn_import_any_season()
     fonte = {
         "tipo": "tabela_atual_repetida",
         "espn_season": last.season if last else None,

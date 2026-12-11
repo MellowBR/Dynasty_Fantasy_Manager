@@ -6157,3 +6157,22 @@ alterado.
   valor de renovação na saída; o corte do Odunze tira $29. Suíte nova `contract_horizon_test.py`
   (19, com controle positivo); 35 suítes / 954 testes verdes; O7 exit 0, e `--css` do HEAD acusa o
   transbordo. Fatia 1 ⚠️ até o smoke de produção; o C2 segue 🔲.
+
+### MAN-C2-F2A-FIX — leitura estrita por season do import ESPN restaurada (11/12/2026, Opus 5.5) · código + testes + docs
+
+- **Causa:** a fatia 1 do C2 deu a `latest_espn_import(None)` o sentido de "qualquer season",
+  para a fonte do horizonte. O gate `espn_final_import` ([[OFF26-25]]) repassa a season a essa
+  leitura, então com season nula aceitaria o `final` de qualquer ano. Confirmado contra o
+  `8169237`; o alcance era zero (todo chamador soma 1).
+- **Decisão (owner aprovou os itens 1 a 8):** a leitura por season volta a ser estrita (nula →
+  None). O "último de qualquer season" ganha identidade própria,
+  `latest_espn_import_any_season()`, com um consumidor só (fonte do planejador). O gate checa
+  season nula por conta própria, em redundância intencional. *Motivo:* um nulo-curinga numa
+  leitura que o gate compartilha transforma erro de chamada em aprovação silenciosa; o gate
+  prova o import mais recente da season alvo e nada além (decisão de 14/08/2026).
+- **Guardas:** nenhum chamador em `routes/` passa `None` às leituras por season; a leitura sem
+  season fica fora do gate, do rollover, do preview e do selo PROV; a guarda AST de season
+  literal cobre a leitura nova.
+- **Validação:** `espn_gate_test.py` 33 → 38, os 33 antigos sem edição; ⭐ os testes de season
+  nula falham contra o `models.py` do `8169237`; fonte do planejador idêntica numa cópia do
+  banco; 35 suítes / 959 testes verdes. Sem schema, dados ou template.

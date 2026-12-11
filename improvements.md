@@ -1,12 +1,12 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 11/12/2026-pt6 (sessão **MAN-C2-F2A-FIX**, **código + testes + docs; sem schema, dados ou template**). Sub-fix da fatia 1 do **[[C2]]**: `latest_espn_import(None)` como "qualquer season" abria o gate do rollover (`espn_final_import` repassa a season; alcance zero). A leitura por season volta a ser estrita (nula → None); o "último import de qualquer season" ganha leitura própria `latest_espn_import_any_season()`, só para a fonte do horizonte; o gate checa nula por conta própria (redundância intencional). 5 testes novos no `espn_gate_test.py` (33 → 38, os 33 sem edição), com controle positivo contra o `8169237`; fonte do planejador idêntica; 35 suítes / 959 testes verdes. 197 rows; 93 seções; auditor exit 0.)
 > Atualizado em: 11/12/2026-pt5 (sessão **MAN-C2-F2A**, **código + testes + docs; banco local só lido, verificações em cópia**). Fatia 1 do **[[C2]]** ⚠️ (o item segue 🔲): horizonte de contratos no planejador. Módulo puro novo `contract_horizon.py` encadeia `apply_season_rollover`, para no sinal de renovação do motor (valor descartado no servidor), piso = mesma cadeia com ESPN zero, folha comprometida pela régua única. GET do projector com `horizon`/`last_year`/`delta`/`horizon_meta`; `horizon_totals` opt-in no `/budget` (`/league` e `/team` intocados, com teste). Template: 1ª coluna do horizonte substitui "Sal `<alvo>`", Δ e tag do servidor, "mín $X" sempre como piso, rodapé comprometido, legenda com fonte; contêiner de rolagem corrige o transbordo a 390 px. Nome "Planejador de elenco" (URLs iguais). `latest_espn_import(None)` para a fonte (a guarda do [[OFF26-25]] recusou a consulta inline). Sonda O7 ganha servidor efêmero e cobre a página. Suíte nova `contract_horizon_test.py` (19); 35 suítes / 954 testes verdes; O7 exit 0 com controle positivo. Registro do [[UX30]] corrigido (19 de 34 suítes). 197 rows (104 ✅ · 71 🔲 · 22 ⚠️); 93 seções; auditor exit 0.)
 > Atualizado em: 11/12/2026-pt4 (sessão **MAN-UX30**, **código (1 template) + teste novo + docs; zero servidor, zero banco real**). Fatia 0 do **[[C2]]**: **[[UX30]] → ⚠️**. `resetScenario()` no início do `loadTeam` zera rookies e keep/corte, avança o `scenarioSeq` e redesenha o board (busca e filtro ficam); guarda de ordem `loadSeq` na carga do time (troca rápida A → B → A, incluída por decisão do owner); chamada inicial movida para depois das declarações (zona morta temporal). Suíte nova `cap_projector_scenario_test.py` (6) com controle positivo embutido, que também reproduz os três defeitos no template anterior; ponta a ponta Playwright em cópia do banco: os 4 casos + corrida idênticos à chegada direta. 19 suítes verdes; gate visual O7 exit 0 (a sonda não cobre o projector). 197 rows (104 ✅ · 71 🔲 · 22 ⚠️); 93 seções; auditor exit 0.)
 > Atualizado em: 11/12/2026-pt3 (sessão **MAN-C2-REFINE**, **docs-only — zero código, zero template, zero CSS, zero banco**). As 9 decisões do owner sobre a F1 do **[[C2]]** viram a **especificação vigente** no topo da seção (F1 e registro preservados como histórico): fatias 0 [[UX30]] → 1 horizonte (piso certo + hipótese de ESPN lado a lado, tabela ESPN trocável com fonte na tela, contrato vencido sai da soma, nome "Planejador de elenco", URLs mantidas) → 2 aquisições (trade com contrato + link, leilão por slot, waiver/FA sem contrato prévio; sem "cabe mais um?") → 3 renovação. Nasce **[[F16]] 🔲 Baixa** (`project_next_salary` × rollover sem ESPN). **[[C1]] ✅ absorvido** no C2 (precedente [[UX12]]; seção migrada ao archive). [[UX30]] decidido (cenário do time, reinicia ao trocar), segue 🔲 como fatia 0. Previsão da tabela ESPN: **sem registro no ecossistema** (busca documentada na seção), registro fica com o owner. 196→197 rows (103→104 ✅ · 72→72 🔲 · 21 ⚠️); seções 93→93 (+F16 −C1 migrado); auditor exit 0.)
 > Atualizado em: 11/12/2026-pt2 (sessão **MAN-C2-F1**, **read-only + docs: zero código, zero template, zero CSS, zero banco; banco local lido em `mode=ro`**). Diagnose do **[[C2]]** gravada como sub-bloco F1 (o item segue 🔲). Escopo do owner mantido; caem 5 premissas: o piso só vale dentro do contrato (a renovação reduz, Odunze $29→$16); a única função multi-temporada do motor (`full_contract_table`) reconstrói do ano 1 e erra em 195/282 sem histórico, então a base é encadear `apply_season_rollover`; `project_next_salary` diverge do rollover sem ESPN na renovação (alcance 0 hoje); zero jogadores em ano 4 no banco; a régua vivo × morto só decide re-add e pede `waiver_clear_days` ao vivo. O projector já simula um canal (rookies) e já projeta 2027 com ESPN 2026. 10 questões respondidas, exemplo do Cangaceiros (16+5+2=23 ✓), tabela de réplicas, opções H1–H4/T/L/W, destino do [[C1]] e fatiamento 0 ([[UX30]]) → 1 horizonte → 2 aquisições, com [[UX31]] como gate da contagem de vaga. 196 rows · 93 seções inalteradas; auditor exit 0.)
-> Atualizado em: 11/12/2026 (sessão **MAN-PLANEJADOR-ELENCO-REG**, **docs-only — zero código, zero template, zero CSS, zero banco**). Nasce **[[C2]] 🔲 Média** — planejador de elenco no cap projector (horizonte de contratos + simulação de aquisições), com as três decisões de escopo do owner (evoluir o projector sem página nova; só dados do Manager; simulação pura sem schema) e 10 questões abertas para a F1, ⛔ nenhuma arbitrada. Análise prévia: `C2` é o próximo livre da família no Status Rápido (sombra histórica `C2` no `manager_devplan.md:140`, como a do `C1`); nenhuma absorção nem duplicata — [[C1]] sobrepõe parcialmente (questão 7), [[Q1]]/[[UX24]] são vizinhos; [[UX31]], [[OFF26-19]], [[OFF26-20]] e [[L4]] anotados como leitura obrigatória da F1. Cross-refs recíprocos mínimos em [[C1]], [[Q1]], [[UX24]], [[UX28]], [[UX29]], [[UX30]]. 195→196 rows · 92→93 seções; auditor exit 0.)
-> 📁 Entradas anteriores em **`improvements_sessions.md`** (114 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
+> 📁 Entradas anteriores em **`improvements_sessions.md`** (115 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
 
@@ -5207,7 +5207,8 @@ quando existir, a dependência da fatia 3 aponta para ele.
   `compose_budget`, `draft_budget` e o campo `budget` não mudaram.
 - **[models.py](models.py):** `latest_espn_import(None)`, passado explicitamente, devolve o último
   import de qualquer season. A guarda do [[OFF26-25]] recusou a consulta inline que a 1ª versão
-  fazia. Os consumidores atuais passam a season e não mudam.
+  fazia. Os consumidores atuais passam a season e não mudam. ⚠️ **Desfeito pelo sub-fix
+  MAN-C2-F2A-FIX (abaixo):** o nulo como curinga abria o gate do rollover.
 - **[cap_projector.html](templates/cap_projector.html):** colunas `current+1..+3` com "mín $X",
   "hip. $Y" (só quando difere), "ano N" e "vencido". O Δ fica logo após a 1ª coluna, só em modo
   projetado. A tag "ANO 4" vem de `last_year`. Rodapé com três linhas: comprometido (piso),
@@ -5257,6 +5258,41 @@ quando existir, a dependência da fatia 3 aponta para ele.
 
 **Para ✅ da fatia:** smoke do owner em produção, depois de confirmar no painel do Render que o
 deploy live é o commit desta sessão. O C2 segue 🔲.
+
+##### Sub-fix MAN-C2-F2A-FIX (11/12/2026): leitura estrita por season restaurada
+
+**Causa:** na fatia 1, `latest_espn_import(None)` passou a significar "último import de
+qualquer season", para alimentar a fonte do horizonte. O gate do rollover
+(`espn_final_import`, fonte única do [[OFF26-25]]) repassa a season a essa leitura sem tratar
+nulo. Com season nula, ele devolveria o import `final` de qualquer ano e deixaria de falhar
+fechado. Confirmado contra o código: no `8169237`, `espn_final_import(None)` devolve o `final`
+de 2027 quando ele é o mais recente do log. O alcance era zero, porque todo chamador passa
+`season + 1` ou `next_season`.
+
+**Chamadores levantados:** `espn_final_import` em `routes/admin.py` (preview),
+`routes/league.py` ×2 (selo PROV) e `routes/offseason.py` (passo 4). `latest_espn_import` no
+próprio gate, em `routes/admin.py` (preview), `routes/offseason.py` (recusa do `do_rollover`) e
+`routes/salary.py` (banner ESPN e fonte do horizonte, o único com `None`).
+
+**O que mudou (aprovado pelo owner, itens 1 a 8):**
+- `latest_espn_import(season)` volta a ser estrita: season nula devolve None.
+- A leitura "último import de qualquer season" ganha identidade própria,
+  `latest_espn_import_any_season()`, com um consumidor só: `routes/salary._horizon_meta`.
+- `espn_final_import` checa season nula por conta própria. É redundante de propósito, para que
+  o gate não dependa da leitura para ser estrito.
+- Guardas novas: nenhum chamador em `routes/` passa `None` às leituras por season, e a leitura
+  sem season não aparece no gate, no rollover, no preview nem no selo PROV. A guarda AST de
+  season literal passou a cobrir a leitura nova.
+
+*Motivo:* um nulo com significado de curinga numa leitura compartilhada pelo gate transforma um
+erro de chamada em aprovação silenciosa. Pela decisão do owner de 14/08/2026, o gate prova o
+import mais recente da season alvo e nada além disso.
+
+**Validação:** 5 testes novos no `espn_gate_test.py` (33 → 38). Os 33 antigos passam sem edição,
+logo o critério para seasons válidas não mudou. ⭐ Controle positivo: contra o `models.py` do
+`8169237`, os dois testes de season nula falham. A fonte exibida no planejador, medida numa
+cópia do banco, é idêntica à do `8169237` (2026 · final · 17/08/2026 21:24 UTC). 35 suítes /
+959 testes verdes; `dynasty.db` com md5 inalterado. Sem schema, sem dados, sem template.
 
 #### CONTEXTO
 Pedido do owner em 11/12/2026, na sessão de planejamento: uma página de "planejador de elenco". O

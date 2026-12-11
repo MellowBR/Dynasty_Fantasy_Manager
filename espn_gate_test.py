@@ -219,6 +219,40 @@ class TestPredicadoImportMaisRecente(_BaseORM):
         self.assertIsNone(self._final(2026))
 
 
+class TestSeasonNulaFalhaFechada(_BaseORM):
+    """MAN-C2-F2A-FIX (11/12/2026). Na fatia 1 do C2, `latest_espn_import(None)` chegou a
+    significar "qualquer season", e o gate, que repassa a season à leitura, passaria a
+    aceitar o import final de outro ano. Season nula não é curinga em nenhuma das duas;
+    o "último de qualquer season" tem leitura própria, só para a fonte do planejador."""
+
+    def test_gate_com_season_nula_nao_qualifica(self):
+        """Mesmo com um import FINAL de outra season como o mais recente do log."""
+        from models import espn_final_import
+        self._log(2026, "provisional", dias_atras=5)
+        self._log(2027, "final", dias_atras=0)
+        with self.app.app_context():
+            self.assertIsNone(espn_final_import(None))
+
+    def test_leitura_por_season_nao_aceita_nula_como_qualquer(self):
+        """⭐ O teste que falha se a leitura estrita voltar a tratar nulo como curinga."""
+        from models import latest_espn_import
+        self._log(2027, "final", dias_atras=0)
+        self._log(2025, "provisional", dias_atras=3)
+        with self.app.app_context():
+            self.assertIsNone(latest_espn_import(None))
+            self.assertEqual(latest_espn_import(2025).season, 2025)
+
+    def test_leitura_de_qualquer_season_e_a_mais_recente(self):
+        from models import latest_espn_import_any_season
+        with self.app.app_context():
+            self.assertIsNone(latest_espn_import_any_season())
+        self._log(2026, "final", dias_atras=10)
+        self._log(2025, "provisional", dias_atras=0)
+        with self.app.app_context():
+            log = latest_espn_import_any_season()
+            self.assertEqual((log.season, log.status), (2025, "provisional"))
+
+
 class TestMatrizDoDestravamento(_BaseORM):
     """Dupla condição: flag manual (humana) E import final (mecânica)."""
 
@@ -362,7 +396,7 @@ class TestGuardasEstaticas(unittest.TestCase):
         import models
         import routes.offseason as off
         for fn in (models.espn_final_import, models.latest_espn_import,
-                   off.espn_gate_message):
+                   models.latest_espn_import_any_season, off.espn_gate_message):
             arvore = ast.parse(textwrap.dedent(inspect.getsource(fn)))
             anos = [n.value for n in ast.walk(arvore)
                     if isinstance(n, ast.Constant) and isinstance(n.value, int)
@@ -384,6 +418,26 @@ class TestGuardasEstaticas(unittest.TestCase):
             self.assertNotIn("status='final'", src, path)
             self.assertNotIn("ESPNImportLog.query", src,
                              f"{path} consulta o log direto — use o helper")
+
+    def test_nenhum_chamador_passa_season_nula(self):
+        """MAN-C2-F2A-FIX: season nula não é argumento legítimo de nenhuma das duas
+        leituras por season — quem quer "qualquer season" chama a leitura própria."""
+        import re
+        nula = re.compile(r"\b(latest_espn_import|espn_final_import)\(\s*None\s*\)")
+        for path in ("routes/admin.py", "routes/league.py", "routes/offseason.py",
+                     "routes/salary.py"):
+            self.assertFalse(nula.search(self._src(path)),
+                             f"{path} passa None a uma leitura por season")
+
+    def test_leitura_de_qualquer_season_fora_do_gate(self):
+        """A leitura sem season serve só à fonte exibida do planejador: nunca ao gate,
+        ao rollover, ao preview nem ao selo PROV."""
+        import inspect
+        import models
+        corpo = inspect.getsource(models.espn_final_import)
+        self.assertNotIn("latest_espn_import_any_season", corpo)
+        for path in ("routes/offseason.py", "routes/admin.py", "routes/league.py"):
+            self.assertNotIn("latest_espn_import_any_season", self._src(path), path)
 
     def test_preview_consome_o_helper(self):
         """O preview julga pela mesma fonte, não por consulta própria."""
