@@ -6089,3 +6089,25 @@ alterado.
   sem histórico (195/282). A renovação pode reduzir salário, então "piso certo" só vale dentro do
   contrato. Opções e fatiamento (0 [[UX30]] → 1 horizonte → 2 aquisições) aguardam o owner; [[C2]]
   segue 🔲. 196 rows · 93 seções inalteradas; auditor O5 exit 0.
+
+### MAN-C2-REFINE — decisões do owner sobre a F1 do C2 (11/12/2026, Opus 5.5) · docs-only
+
+- **ESPN futura:** piso certo e valor pela hipótese lado a lado; a tabela ESPN de cada temporada
+  é insumo trocável, com a fonte na tela. *Motivo:* separa certo × hipotético e não exige refazer
+  a fatia 1 quando houver tabela prevista.
+- **Renovação fora da fatia 1:** o contrato vencido sai da soma; folha = "comprometido sob
+  contrato"; previsão de renovação vira a fatia 3. *Motivo:* é toda hipótese e é escolha do owner
+  (regulamento 6.9).
+- **Divergência do motor sem ESPN → [[F16]] 🔲 Baixa.** *Motivo:* segunda resposta para a mesma
+  pergunta, alcance zero hoje.
+- **Canais da fatia 2:** trade com o contrato do jogador + link, leilão por slot com lance,
+  waiver/FA sem contrato prévio; re-add fora. *Motivo:* tudo puro, sem rede, sem valor dynasty.
+- **[[C1]] ✅ absorvido no [[C2]]** (precedente [[UX12]]). *Motivo:* cortes já existem
+  (F10/DP2); trade é a fatia 2.
+- **[[UX30]]:** cenário do time exibido, reinicia ao trocar; fatia 0. *Motivo:* o C2 acrescenta
+  estado do mesmo tipo.
+- **Ordem 0 → 1 → 2 → 3**, [[UX28]] recomendável antes da 2 sem bloquear. **Nome** "Planejador de
+  elenco" com a fatia 1, URLs mantidas. **Vagas:** a fatia 2 mostra só o efeito na folha e herda o
+  [[UX31]]. *Motivo:* as duas réguas de vaga discordam e a decisão é de liga.
+- **Previsão da tabela ESPN:** sem registro no ecossistema; o registro fica com o owner.
+- 196→197 rows; seções 93→93 (F16 entra, C1 migra ao archive pela regra O3); auditor O5 exit 0.

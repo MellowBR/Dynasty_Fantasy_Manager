@@ -10222,3 +10222,28 @@ rollover), [[F9]] (o precedente de SalaryHistory ausente), [[OFF26-32]] (o adend
 mesma timeline).
 
 ---
+
+### C1 — Cap Projector: Modo "Drop Programado"
+✅ **ABSORVIDO no [[C2]] em 11/12/2026 (MAN-C2-REFINE, decisão do owner)** — Prioridade **Média**
+(era 🔲 Pendente)
+
+**Problema:** O cap projector simula o roster atual. Não há como avaliar o impacto de cortar jogadores ou liberar cap para uma trade sem alterar dados reais.
+
+**Objetivo:** Adicionar no cap projector a possibilidade de marcar jogadores como "drop temporário" — apenas na sessão de simulação, sem alterar o banco. O cap projetado recalcula em tempo real excluindo os jogadores marcados. Útil para:
+- Planejar cortes de offseason
+- Avaliar se há cap suficiente para receber um jogador numa trade
+- Simular cenários antes de propor uma troca
+
+Não persiste nenhuma alteração no banco — é simulação pura, análoga ao que o simulador de trades já faz.
+
+**↔ Cross-ref (11/12/2026, MAN-PLANEJADOR-ELENCO-REG):** sobreposição parcial com o [[C2]]
+(planejador de elenco no cap projector). O destino do C1 é a questão 7 da F1 do C2; ⛔ não
+arbitrado aqui.
+
+**✅ DECISÃO DO OWNER (11/12/2026, MAN-C2-REFINE): fecha por absorção no [[C2]]**, no precedente
+do [[UX12]] (✅ roteado, sem escopo próprio remanescente). **Motivo:** a redação é anterior ao
+[[F10]]/[[DP2]]. O "drop programado" (planejar cortes, simulação pura, cap recalculado) **já existe**
+no toggle keep/corte do cap projector; o caso "cap para receber um jogador numa trade" é a
+aquisição por trade da **fatia 2 do C2**. Nenhum escopo fica sem dono.
+
+---
