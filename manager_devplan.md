@@ -6407,3 +6407,30 @@ alterado.
   - a troca de time medida é a da intertemporada;
   - a semana 13 foi medida num par só.
 - **Estado:** C3 e C2 seguem 🔲; M6 ✅ (absorvido), seção no archive.
+
+### MAN-C3-F2A — engine de previsão, fatia 1: coleta e armazenamento da produção (14/12/2026, Opus 5.5) · código + testes + docs
+
+- **Decisões do owner sobre o parecer, com motivo:**
+  - **D1:** regras lidas da liga a cada coleta, com retrato e hash, e núcleo único
+    `league_scoring`. A definição fica no Sleeper; pesos no código seriam uma segunda definição.
+  - **D2:** pontos, jogos, posição e estatísticas pontuáveis, com revisão e hash por semana; log
+    só quando muda ou falha. Permite repontuar e auditar sem rede.
+  - **D3:** passo ao fim do sync por `COLETA_PRODUCAO=1`, mais o CLI. Dados frescos sem rotina
+    nova e sem rede em página.
+  - **D4:** carga pelo sync, 3 semanas por vez.
+  - **D5:** regra nova repontua as semanas gravadas e registra no log.
+  - **D6:** limiares de 400 ativos e 90% da versão gravada; reconsulta das 2 últimas semanas.
+  - **D7:** as 6 posições; jogo de defesa = semana com estatística.
+  - **Ajuste da confirmação:** endpoint de status só leitura, sem botão, como forma principal de
+    conferência da carga.
+- **Achados resolvidos dentro das decisões:**
+  - a semana 18 entra pelo estado da NFL encerrada, porque a liga para de pontuar na 17;
+  - liga renovada antes do rollover: a coleta desce pela cadeia de ligas;
+  - jogador de duas vias (Travis Hunter, `DB` no pool) recebe a posição de fantasy.
+- **Validação local em cópias:**
+  - 6/6 referências de 2025;
+  - 622 jogadores com soma das semanas igual à fonte, zero exceções;
+  - cobertura 268/282;
+  - coleta repetida idêntica, falhas sem gravação;
+  - sync e páginas idênticos.
+- **Estado:** C3 🔲 (fatia 1 ⚠️ aguardando verificação em produção).

@@ -1405,3 +1405,92 @@ def open_pendency_player_ids() -> set:
     + badge no roster). Consulta única; consumida pelo sync e pelas telas."""
     rows = db.session.query(ContractPendency.player_id).filter_by(status="aberta").all()
     return {r[0] for r in rows}
+
+
+# ── C3 fatia 1 (MAN-C3-F2A): produção semanal dos jogadores ──────────────────
+# Tabelas ADITIVAS via create_all. Consumidor único: o engine de previsão do C3
+# (fatias 2 e 3). ⛔ Isoladas de `players.espn_ref_value`, do `espn_value_store`, do
+# `espn_import_log` e do `app_config` (decisão 6 do C3). Escritas só por
+# `production_collect.py`; a pontuação vem só de `league_scoring.py`.
+
+class ScoringRules(db.Model):
+    """Retrato das regras de pontuação da liga (lidas do objeto da liga no Sleeper pelo
+    `league_scoring`), um por hash. A definição continua no Sleeper; aqui só se guarda o que foi usado."""
+    __tablename__ = "scoring_rules"
+
+    id = db.Column(db.Integer, primary_key=True)
+    league_id = db.Column(db.String(30), nullable=False)
+    season = db.Column(db.Integer, nullable=False)
+    rules_json = db.Column(db.Text, nullable=False)
+    rules_hash = db.Column(db.String(64), nullable=False, unique=True)
+    fetched_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class PlayerWeekProduction(db.Model):
+    """Produção de um jogador numa semana da temporada regular da NFL, pontuada pelas
+    regras da liga. Sem FK para `players`: o ranking por posição usa a NFL inteira."""
+    __tablename__ = "player_week_production"
+
+    id = db.Column(db.Integer, primary_key=True)
+    season = db.Column(db.Integer, nullable=False)
+    week = db.Column(db.Integer, nullable=False)
+    sleeper_player_id = db.Column(db.String(20), nullable=False)
+    position = db.Column(db.String(5), nullable=False)
+    points = db.Column(db.Float, nullable=False)
+    games = db.Column(db.Integer, nullable=False)
+    stats_json = db.Column(db.Text, nullable=False)   # só as chaves pontuáveis + jogo
+    scoring_rules_id = db.Column(db.Integer, db.ForeignKey("scoring_rules.id"), nullable=False)
+
+    __table_args__ = (
+        db.UniqueConstraint("season", "week", "sleeper_player_id",
+                            name="uq_player_week_production"),
+    )
+
+
+class ProductionWeekStatus(db.Model):
+    """Estado de uma semana coletada. Só existe linha para semana COMPLETA: a semana
+    é gravada inteira numa transação ou não é gravada."""
+    __tablename__ = "production_week_status"
+
+    id = db.Column(db.Integer, primary_key=True)
+    season = db.Column(db.Integer, nullable=False)
+    week = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.String(12), nullable=False, default="complete")
+    n_rows = db.Column(db.Integer, nullable=False)
+    content_hash = db.Column(db.String(64), nullable=False)
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    scoring_rules_id = db.Column(db.Integer, db.ForeignKey("scoring_rules.id"), nullable=False)
+    collected_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint("season", "week", name="uq_production_week_status"),
+    )
+
+
+class ProductionCollectLog(db.Model):
+    """Uma linha por execução da coleta que MUDOU dados ou FALHOU. Execução sem mudança
+    não grava nada (premissa 2 do MAN-C3-F2A)."""
+    __tablename__ = "production_collect_log"
+
+    id = db.Column(db.Integer, primary_key=True)
+    season = db.Column(db.Integer, nullable=True)
+    origin = db.Column(db.String(10), nullable=False, default="sync")   # sync | cli
+    last_closed_week = db.Column(db.Integer, nullable=True)
+    weeks_written_json = db.Column(db.Text, nullable=False, default="[]")
+    rescored_weeks_json = db.Column(db.Text, nullable=False, default="[]")
+    rules_changed = db.Column(db.Boolean, nullable=False, default=False)
+    errors_json = db.Column(db.Text, nullable=False, default="[]")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "season": self.season,
+            "origin": self.origin,
+            "last_closed_week": self.last_closed_week,
+            "weeks_written": json.loads(self.weeks_written_json or "[]"),
+            "rescored_weeks": json.loads(self.rescored_weeks_json or "[]"),
+            "rules_changed": bool(self.rules_changed),
+            "errors": json.loads(self.errors_json or "[]"),
+            "created_at": utc_iso(self.created_at) if self.created_at else None,
+        }

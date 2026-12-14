@@ -423,7 +423,24 @@ def run_sync() -> dict:
         summary["trades_skipped"] = 0
 
     _log_sync(summary, had_errors=bool(summary["errors"]))
+    _production_step(league_data, players_db)
     return summary
+
+
+def _production_step(league_data: dict, players_db: dict) -> None:
+    """C3 fatia 1 (MAN-C3-F2A, D3): coleta da produção semanal ao FIM do sync, depois do
+    commit e do SyncLog. Ligada só por `COLETA_PRODUCAO=1` (env; ⛔ não fica no
+    AppConfig, que é replicado ao Optimizer). Transação e tratamento de erro próprios;
+    o resultado NÃO entra no retorno do sync nem no SyncLog (fica no log de coleta).
+    O freeze do OPS2 a cobre: `run_sync` sai antes de chegar aqui."""
+    if os.environ.get("COLETA_PRODUCAO") != "1":
+        return
+    try:
+        from production_collect import collect
+        collect(league=league_data, pool=players_db, origin="sync")
+    except Exception as e:   # collect já não levanta; cinto de segurança
+        db.session.rollback()
+        print(f"[sync] coleta de produção falhou: {e}")
 
 
 PICK_ROUNDS = [1, 2, 3]

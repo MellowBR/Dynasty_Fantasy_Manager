@@ -105,8 +105,17 @@ python cap_projector_scenario_test.py
 # isolamento /league e /team, template sem horizonte, guarda de cliente)
 python contract_horizon_test.py
 
+# Run coleta da produção semanal (C3 fatia 1, MAN-C3-F2A — 31 testes; pontuação reproduz as 6
+# referências de 2025, lotes de 3 semanas, falhas sem gravação, isolamento, endpoint de status,
+# passo do sync com e sem COLETA_PRODUCAO; fonte simulada, ORM em memória)
+python production_collect_test.py
+
+# Coleta pela linha de comando (alternativa ao sync) / estado da coleta (só leitura)
+python tools/production_collect.py --db <abs> [--max-weeks 3]
+python tools/production_collect.py --status --db <abs>
+
 # Demais suítes do repo (MAN-C2-F2A, 11/12/2026: esta lista não as nomeava, e o UX30 rodou só
-# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 37 arquivos, 998 testes:
+# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 38 arquivos, 1029 testes:
 #   for f in *_test.py; do python "$f"; done
 python contract_year_correction_test.py   # OFF26-20-FIX: porta de correção de contract_year (20)
 python espn_prov_badge_test.py            # UX26: badge PROV por jogador no projector (6)
@@ -244,7 +253,7 @@ Ordem real do boot (verificada contra o código — cada passo cita a âncora em
 | trades | `/trades`, `/trades/proposta/<uuid>` | Trade simulador puro (T1), preview com dynasty + redraft delta-pointing bars (T2/T3), descrição "de/para" 2-colunas, query params pré-seleção (M14), propostas compartilháveis. **UX15 (✅ smoke em prod 14/12):** `player_a`/`player_b` repetíveis pré-marcam jogadores, validados no servidor pelo molde das picks (M9-FIX: existe, não dropado, do time do lado — senão ignorado em silêncio); usados pelo link do planejador e pelo botão do perfil; sem eles a tela é a de antes |
 | picks | `/picks`, `/picks/lottery/<season>` | Grid navegável de picks (M9), auditoria pública do lottery (M8), legenda de odds audit-first — pesos do audit canônico, senão config (M15/M15-FIX), projeção do draft: R1 = lottery, R2/R3 = standings invertido (M16) |
 | auction | `/auction` | FA auction & rookie draft registration |
-| admin | `/admin`, `/admin/users`, `/admin/review`, `/admin/keeper_audit`, `/admin/arbitragem` | Sleeper sync, ESPN import, season rollover, user↔team management (M12), trade backfill (S1), PlayerHistory canonical rebuild (F8), dynasty values refresh (T2), revisão admin auditável Cat A/B (M2), **auditoria de keepers pré-leilão (OFF26-4 — read-only, ver `keeper_audit.py`)**, **fila de arbitragem de contrato (OFF26-42 — comissário real×manobra e sinais divergentes vivo×morto; molde M2 c/ race guard 409; veredito sugerido nunca se aplica sozinho)** |
+| admin | `/admin`, `/admin/users`, `/admin/review`, `/admin/keeper_audit`, `/admin/arbitragem`, `/api/admin/production_status` (C3 fatia 1: só leitura, sem botão) | Sleeper sync, ESPN import, season rollover, user↔team management (M12), trade backfill (S1), PlayerHistory canonical rebuild (F8), dynasty values refresh (T2), revisão admin auditável Cat A/B (M2), **auditoria de keepers pré-leilão (OFF26-4 — read-only, ver `keeper_audit.py`)**, **fila de arbitragem de contrato (OFF26-42 — comissário real×manobra e sinais divergentes vivo×morto; molde M2 c/ race guard 409; veredito sugerido nunca se aplica sozinho)** |
 | offseason | `/offseason` | 7-step offseason workflow com lottery auditável (M8), 6 seeds via fonte única (M15), editor de pesos reativo com render single-source JS (M15-FIX) |
 | draft_import | `/draft_import` | OFF26-3: importa drafts via API read-only — **rookie linear (roda na liga REAL)** / **FA auction (roda na liga fantasma permanente)**; preview→confirm, match por sleeper_player_id, idempotente, escreve só via `record_acquisition`. **OFF26-11 ⚠️ (modo auction SÓ):** a keeper sheet **congelada** é **lista de exclusão** — keeper do mesmo time do pick não é ingerido; keeper de **outro** time, pick sem id e roster não mapeado viram **pendência que bloqueia a confirmação**; sheet ausente/provisória/não-congelada **bloqueia o import** (⛔ nunca degradar para "ingerir tudo"). Congelamento: `POST /api/draft_import/exclusion/freeze` (ver `keeper_exclusion.py`). **Modo linear intocado.** Jogador dropado e recomprado resolve-se por *"Reativar (ano 1)"* — nunca "criar novo" |
 | late_drop | `/late_drop` | **OFF26-10: a URNA do late drop (22/08) — única porta de declaração do Manager em 2026.** Um bilhete por time (um jogador do próprio roster **ou** passo), lista de **escolha única**; janela por **horário do admin** (`late_drop_opens_at`/`closes_at`); lock + hash + revelação simultânea reusando `compute_cut_snapshot_hash`; hierarquia owner > admin (recusa seca 409). **Sigilo: o selado é QUEM e O QUÊ** — a contagem agregada "N/12 depositaram" é pública e conta **drop e passo indistintamente** (nem inclinação vaza); `/api/late_drop/state` devolve **números, não times**. ⛔ **Bloqueio mútuo com o rollover** (bilhete é escopado por `current_season`): rollover recusado com urna viva e não revelada; agendamento recusado com `rollover_done` pendente — escape pelo banner de ensaio. A revelação produz a **lista de drops a executar**; ⛔ **a execução é MANUAL no Sleeper**. Flag admin "bloquear rookie de 1ª rodada" nasce **OFF**. ⛔ Nenhum `window.confirm()` no caminho de declaração (`confirmarInline`) |
@@ -253,7 +262,7 @@ Ordem real do boot (verificada contra o código — cada passo cita a âncora em
 
 ### Models (models.py)
 
-24 SQLAlchemy models (medido no `models.py` em 21/09/2026: 24 classes `db.Model` ↔ 24 tabelas). Key ones: **User** (email, team_id, is_admin), Team, Player, SalaryHistory, Pick, AuctionLog, Trade, ESPNValue, AppConfig (key-value global state), SeasonStandings, DraftLotteryResult, PlayerHistory, **TradeProposal** (T1 — UUID + assets JSON + TTL 7d), **LotteryAudit** (M8 — seed + weights_json + pool_json + result_hash + is_canonical + previous_audit_id), **F8PlayerBackup** (rollback do F8a), **RookieEspnValue** (E2/DP3 — valor ESPN de entrante não-Player + `in_class` = membership da classe entrante, ver seção própria), **EspnValueStore** (E4-c — store canônico de valor ESPN por `(sleeper_id, season)`), **CutDeclaration** (OFF26-1 — declaração privada/editável de cortes por `(season, team_id)`, `cut_ids_json`; keepers = complemento), **CutWindowAudit** (OFF26-1 — snapshot canônico molde M8: `declarations_json` + `is_canonical` + `previous_audit_id` + `reason` + `result_hash`), **LateDropDeclaration** (OFF26-10 — o bilhete da urna: `player_id` nullable, onde `None` + `declared` = passo explícito e ausência de row = silêncio; 1 por `(season, team_id)`), **LateDropAudit** (OFF26-10 — snapshot da urna, mesmo molde M8 e **mesmo `compute_cut_snapshot_hash`**), **ContractPendency** (OFF26-42 — pendência de contrato do sync, tabela `contract_pendencies`; alimenta a fila `/admin/arbitragem`).
+28 SQLAlchemy models (24 medidos no `models.py` em 21/09/2026 + 4 da produção semanal do C3, MAN-C3-F2A: `ScoringRules`, `PlayerWeekProduction`, `ProductionWeekStatus`, `ProductionCollectLog`). Key ones: **User** (email, team_id, is_admin), Team, Player, SalaryHistory, Pick, AuctionLog, Trade, ESPNValue, AppConfig (key-value global state), SeasonStandings, DraftLotteryResult, PlayerHistory, **TradeProposal** (T1 — UUID + assets JSON + TTL 7d), **LotteryAudit** (M8 — seed + weights_json + pool_json + result_hash + is_canonical + previous_audit_id), **F8PlayerBackup** (rollback do F8a), **RookieEspnValue** (E2/DP3 — valor ESPN de entrante não-Player + `in_class` = membership da classe entrante, ver seção própria), **EspnValueStore** (E4-c — store canônico de valor ESPN por `(sleeper_id, season)`), **CutDeclaration** (OFF26-1 — declaração privada/editável de cortes por `(season, team_id)`, `cut_ids_json`; keepers = complemento), **CutWindowAudit** (OFF26-1 — snapshot canônico molde M8: `declarations_json` + `is_canonical` + `previous_audit_id` + `reason` + `result_hash`), **LateDropDeclaration** (OFF26-10 — o bilhete da urna: `player_id` nullable, onde `None` + `declared` = passo explícito e ausência de row = silêncio; 1 por `(season, team_id)`), **LateDropAudit** (OFF26-10 — snapshot da urna, mesmo molde M8 e **mesmo `compute_cut_snapshot_hash`**), **ContractPendency** (OFF26-42 — pendência de contrato do sync, tabela `contract_pendencies`; alimenta a fila `/admin/arbitragem`).
 
 ### Salary Cap Rules
 
@@ -340,6 +349,42 @@ foi o owner.
 Strict full-name matching to prevent the "3 Browns" bug. Never falls back to partial/substring matching. Three tiers: exact → case-insensitive → normalized (strips accents, suffixes, punctuation).
 
 ⛔ **A busca do M10 (`/api/player/search`) não é um caminho de resolução** e não usa este módulo: o `ilike` substring de lá produz **sugestão exibida** (com posição + time NFL + franquia para desambiguar homônimos), e quem resolve é o clique do usuário — o destino sai do `id` da linha, nunca do nome. As duas coisas coexistem de propósito: reconciliação de import é estrita; autocomplete é permissivo **e não decide**.
+
+### Produção semanal dos jogadores — C3 fatia 1 (MAN-C3-F2A, 14/12/2026) ⚠️
+
+Insumo do engine de previsão do [[C3]] (fatias 2 e 3). Hoje nenhuma tela o consome.
+
+- **Fonte:** `GET /v1/stats/nfl/regular/<season>/<week>` do Sleeper, sem documentação pública,
+  chaveada por `sleeper_id` (DEF = sigla do time).
+- **Pontuação da liga:** `league_scoring.py` é o **único** lugar que lê o `scoring_settings` do
+  objeto da liga e que pontua (`score` = soma de peso × valor; as regras são lineares).
+  ⛔ Não escrever pesos em outro lugar (guarda na suíte).
+- **Coleta:** `production_collect.collect`.
+  - A semana é atômica: entra inteira ou não entra.
+  - Só semanas encerradas: `last_scored_leg` da liga, ou as 18 quando a temporada da NFL acabou.
+  - Lote de 3 semanas novas por execução, mais a reconsulta das 2 últimas encerradas.
+  - Limiares: mínimo de 400 ativos; recusa abaixo de 90% da versão gravada.
+  - Regra nova → repontua as semanas gravadas.
+  - Execução sem mudança não grava nada, e falha vira linha no `production_collect_log`, nunca
+    exceção.
+- **Disparo:** passo `_production_step` ao fim do `run_sync`, **só com a env
+  `COLETA_PRODUCAO=1`** (⛔ não no AppConfig). O resultado fica fora do retorno e do SyncLog, e o
+  freeze do OPS2 o cobre. O CLI `tools/production_collect.py` é a alternativa.
+- **Conferência:** `GET /api/admin/production_status` (admin, só banco, sem rede).
+- ⛔ **Isolamento:** nada desse fluxo escreve em `players.espn_ref_value`, `espn_value_store`,
+  `espn_import_log` ou `app_config`. Há listener de flush e guarda AST na suíte.
+
+**Declaração para os projetos que leem o `dynasty.db` (Optimizer, Predictor):**
+- **Tabelas novas, aditivas:**
+  - `scoring_rules`: retrato das regras por hash;
+  - `player_week_production`: (season, week, sleeper_player_id) único, com position, points,
+    games e stats_json; sem FK para `players`, cobre a NFL inteira nas 6 posições;
+  - `production_week_status`: uma linha por semana completa, com revisão e hash;
+  - `production_collect_log`.
+- **Semântica:** produção pela pontuação **da liga**, da fonte Sleeper. Não é a mesma origem do
+  `season_ppr`/`fantasy_points` do Optimizer, que vêm do PFF.
+- **Efeito no Optimizer:** o contrato do Optimizer (`dynasty_contract.py`) não as exige, e a
+  réplica cresce cerca de 1,5–2 MB por temporada coletada.
 
 ### Rookie ESPN value store (E2)
 
@@ -514,6 +559,12 @@ fantasy_manager/
   contract_horizon.py               # C2: horizonte de contratos (núcleo puro; cadeia do rollover
                                     #   real, piso com ESPN zero, régua única) — fora da tela na
                                     #   fase 1, base da fase 2; só a marca de último ano é consumida
+  league_scoring.py                 # C3 fatia 1: pontuação da liga — núcleo ÚNICO (lê o
+                                    #   scoring_settings; pesos em nenhum outro lugar)
+  production_collect.py             # C3 fatia 1: coleta da produção semanal (Sleeper stats)
+  production_collect_test.py        # C3 fatia 1: coleta, falhas, isolamento, status, sync (31)
+  production_fixtures_2025.json     # C3 fatia 1: estatísticas Sleeper dos 6 de referência (teste)
+  tools/production_collect.py       # C3 fatia 1: CLI de recuperação + --status (só leitura)
   contract_horizon_test.py          # C2: núcleo puro, horizonte fora da resposta, isolamento,
                                     #   guarda de cliente (18)
   late_drop_test.py                 # OFF26-10: urna do late drop + keeper sheet via sync (64)

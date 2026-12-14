@@ -172,6 +172,18 @@ def trigger_sync():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@admin_bp.route("/api/admin/production_status")
+@admin_required
+def production_status():
+    """C3 fatia 1 (MAN-C3-F2A): estado da coleta da produção semanal — semanas
+    completas, última semana encerrada conhecida, revisões e últimas linhas do log.
+    Só leitura do banco: não dispara coleta nem faz chamada de rede. Sem botão em tela;
+    é o endereço de conferência do owner (o CLI `--status` devolve o mesmo)."""
+    from production_collect import status
+    season = request.args.get("season", type=int)
+    return jsonify(status(season))
+
+
 @admin_bp.route("/api/admin/sync_freeze", methods=["POST"])
 @admin_required
 def toggle_sync_freeze():
