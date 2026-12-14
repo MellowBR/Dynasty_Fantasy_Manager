@@ -10449,4 +10449,20 @@ que saem na simulação passam a ir no link** — pela mesma engrenagem de query
 caminho paralelo.
 
 ---
+### M6 — Importar Resultados de Temporada para Atualizar ESPN Ref Values
+> ✅ **FECHADO 14/12/2026 por absorção no [[C3]]** (decisão 10 do owner, MAN-C3-REFINE — docs-only; nada foi implementado, então não há smoke): como escrito, o item gravaria valor não oficial na coluna `players.espn_ref_value`, que o rollover lê. A produção da temporada como insumo de valor passou a ser a decisão 2 do C3, com armazenamento isolado (decisão 6). Seção movida verbatim (regra O3).
+🔲 **Pendente** — Prioridade **Baixa**
+
+**Problema:** Hoje a atualização de ESPN ref values é feita manualmente via PDF (passo 3 do offseason workflow, `espn_pdf_parser.py`). O processo exige download manual do PDF, upload no Manager, e matching de nomes.
+
+**Proposta:** Criar pipeline que leia CSVs de stats por temporada (já disponíveis em `data/`: receiving, rushing, passing) e atualize os ESPN ref values automaticamente. Dados brutos já existem — falta o pipeline de processamento.
+
+**Nota:** Os CSVs em `data/` são sementes desse trabalho. Formato e fonte dos dados futuros a definir.
+
+**↔ 14/12/2026 ([[C3]], MAN-C3-F1):** os CSVs são estatísticas PFF de 2025, locais e fora do git.
+Como escrito, este item escreveria a coluna oficial `espn_ref_value` com um valor que não é a
+tabela ESPN, o que colide com o isolamento da previsão do C3 e com o gate do [[OFF26-25]]. O
+destino (insumo do C3 ou fechamento) é decisão do owner listada na F1 do C3.
+
+---
 

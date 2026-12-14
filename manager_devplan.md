@@ -6375,3 +6375,35 @@ alterado.
     nenhuma variação supera o piso em acertos de cap hit nem vence de forma estável.
   - 2º ano, poucos jogos e troca de time são recorrentes.
 - **Pendente do owner:** 5 decisões do bloco F1C (somam-se às da F1 e da F1B). C3 e C2 seguem 🔲.
+
+### MAN-C3-REFINE — especificação vigente do engine e da fase 2 do planejador (14/12/2026, Opus 5.5) · docs-only
+
+- **Decisões do owner (14/12), com motivo:**
+  1. Faixa piso × estimativa na barra: nada supera o piso em acertos, mas a estimativa melhora a
+     folha do time.
+  2. Método fixo no Manager: produção por jogo (mín. 4), colocação por posição, valor da tabela
+     corrente, cap hit pela cadeia do rollover, sem ajuste fino. É o insumo mais consistente
+     medido (F1C, 4 pares), e nenhuma variação venceu de forma estável.
+  3. Fonte: API de estatísticas do Sleeper com a pontuação da liga calculada no Manager; se a fonte
+     falhar, a projeção fica indisponível e a fotografia segue.
+  4. Estimativa a partir da semana 13 (F1B; medida num par só).
+  5. Gatilho e três avisos (2º ano, poucos jogos, troca de time), sem alterar o número: são os
+     erros que se repetem (F1C).
+  6. Armazenamento próprio, versionado e congelado, isolado da coluna, do store e do log de imports
+     (leitores mapeados na F1).
+  7. Substituição pelo 1º import do ano seguinte, medindo o erro: a preliminar vence qualquer
+     estimativa (F1C).
+  8. Valor ajustado, sem conversão nova (oito sítios hoje, [[MAN-ESPN12]]).
+  9. Renovação fora até 2028 (zero contratos no ano 4).
+  10. [[M6]] fechado por absorção: gravaria valor não oficial na coluna do rollover.
+  11. `Fantasy/espn_tables` é o arquivo de tabelas, por rotina do owner.
+  12. Modo de projeção alternável com a fotografia.
+- **Fatias:** 1 coleta e armazenamento da produção (+ pontuação da liga) → 2 estimador como núcleo
+  puro (regressão ancorada nas medições + guardas de isolamento) → 3 tela (faixa, gatilho, avisos).
+  Cada fatia com parecer pré-execução próprio.
+- **Análise prévia:** nenhuma decisão contradiz fato medido nem colide com item aberto. Ficam como
+  observações:
+  - a curva do store não tem os rookies (efeito medido desprezível: 235 × 233);
+  - a troca de time medida é a da intertemporada;
+  - a semana 13 foi medida num par só.
+- **Estado:** C3 e C2 seguem 🔲; M6 ✅ (absorvido), seção no archive.
