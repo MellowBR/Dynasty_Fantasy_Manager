@@ -31,6 +31,21 @@
   <button class="btn btn-danger-outline" onclick="toggleAll(false)">Cortar todos</button>
 </div>
 
+{# C2 fase 1, troca (MAN-C2-F2C): o owner traz jogadores de OUTROS times para o cenário do
+   time exibido. A busca é a do M10, com filtros que só o servidor aplica (D1); o /budget
+   valida de novo. Simulação pura: nada é gravado e o time de origem não é afetado. #}
+<div class="toolbar trade-toolbar">
+  <label for="trade-search-input">Trazer jogador de outro time:</label>
+  <div class="ps-wrap" id="trade-search-wrap">
+    <input type="text" id="trade-search-input" placeholder="Buscar jogador..."
+           autocomplete="off" spellcheck="false" role="combobox"
+           aria-controls="trade-search-dropdown" />
+    <div id="trade-search-dropdown" class="ps-dropdown" role="listbox" style="display:none"></div>
+  </div>
+  <span id="trade-msg" class="text-dim"></span>
+</div>
+<div id="trade-links" class="trade-links"></div>
+
 <div id="proj-cap-bar" class="cap-summary-card cap-summary-sticky" style="display:none">
   <div class="cap-summary-grid">
     <div class="cap-summary-item">
@@ -119,6 +134,10 @@ const SEASON_PROJ = {{ target_season }};
 const MODE = {{ mode | tojson }};
 let teamData = null;
 let keepState = {};
+// C2 fase 1, troca (MAN-C2-F2C): ids de quem CHEGA (outros times) e de quem SAI na troca
+// (estado próprio, distinto do corte — D2). Só estado; números vêm do /budget.
+let incoming = [];
+const outState = new Set();
 // UX30: guarda de ordem da carga do time — na troca rápida A → B → A, a resposta que
 // chega por último pode ser a de B; só a carga mais recente pode virar `teamData`.
 let loadSeq = 0;
@@ -132,6 +151,9 @@ let loadSeq = 0;
 function resetScenario() {
   scenario.clear();
   keepState = {};
+  incoming = [];          // C2 troca: chegadas e saídas também são do time exibido
+  outState.clear();
+  setTradeMsg('');
   scenarioSeq++;
   renderValuedList();
   renderMassList();
@@ -177,39 +199,100 @@ function render() {
   // D3: só no modo projetado entram "Sal <alvo>" e Δ (em corrente a folha gravada já é a
   // do alvo). Sem colunas de temporadas futuras — o horizonte é a fase 2.
   const projHead = MODE === 'projetado' ? `<th>Sal ${SEASON_PROJ}</th><th>Δ</th>` : '';
+  // C2 troca (D3): o grupo "Chegam na troca (simulação)" fica no TOPO da mesma tabela,
+  // num <tbody> próprio, preenchido pela resposta do /budget (linhas do mesmo helper do GET).
   let html = `<table class="data-table">
     <thead><tr>
       <th style="width:44px">Keep</th>
       <th>Pos</th><th>Jogador</th><th>Equipe NFL</th>
       <th>Contrato</th><th>Sal ${SEASON_ATUAL}</th><th>ESPN Ref</th>${projHead}<th>Tipo</th>
-    </tr></thead><tbody>`;
+    </tr></thead><tbody id="incoming-rows" class="incoming-rows"></tbody><tbody>`;
 
   sorted.forEach(p => {
     const keep = keepState[p.id] !== false;
-    html += `<tr class="${keep ? '' : 'row-cut'}" id="prow-${p.id}">
-      <td><label class="toggle-wrap">
-        <input type="checkbox" ${keep ? 'checked' : ''} onchange="toggleKeep(${p.id})">
+    const out = outState.has(p.id);
+    html += `<tr class="${out ? 'row-out' : (keep ? '' : 'row-cut')}" id="prow-${p.id}">
+      <td class="keep-cell"><label class="toggle-wrap">
+        <input type="checkbox" ${keep && !out ? 'checked' : ''} ${out ? 'disabled' : ''} onchange="toggleKeep(${p.id})">
         <span class="toggle-slider"></span>
-      </label></td>
+      </label>
+      <button type="button" class="btn-sm trade-out-btn ${out ? 'active' : ''}" onclick="toggleOut(${p.id})"
+              title="${out ? 'Desfazer: não sai na troca' : 'Marcar como saída na troca'}">↔</button></td>
       <td><span class="pos-badge pos-${p.position.replace('/','')}">${p.position}</span></td>
       <td class="player-name-cell">
         ${renderPlayerPhoto(p, 'player-photo-sm')}
         ${renderPlayerNameLink(p)}
         ${p.last_year ? '<span class="tag tag-renewal" title="Último ano do contrato: vence antes da próxima temporada">ANO 4</span>' : ''}
         ${p.needs_review ? '<span class="tag tag-review">REVISÃO</span>' : ''}
+        ${out ? '<span class="tag tag-out">SAI NA TROCA</span>' : ''}
       </td>
-      <td class="text-dim">${p.nfl_team || '—'}</td>
-      <td>${p.contract_display}</td>
-      <td>$${Math.round(p.salary)}</td>
-      <td class="text-dim">${p.espn_ref_value ? '$' + Math.round(p.espn_ref_value) : '—'}${p.espn_prov ? ' <span class="tag tag-prov">PROV</span>' : ''}</td>
-      ${MODE === 'projetado' ? `<td class="${keep ? '' : 'text-dim'}">$${p.next_salary}</td>${deltaCell(p.delta)}` : ''}
-      <td class="acq-${p.acquisition_type}">${p.acquisition_type}</td>
+      ${rowTail(p, keep && !out)}
     </tr>`;
   });
 
   html += '</tbody></table>';
   document.getElementById('proj-table-wrap').innerHTML = html;
   refreshScenario();
+}
+
+// Células comuns ao elenco e às chegadas — todos os números vêm prontos do servidor.
+function rowTail(p, ativo) {
+  return `<td class="text-dim">${p.nfl_team || '—'}</td>
+      <td>${p.contract_display}</td>
+      <td>$${Math.round(p.salary)}</td>
+      <td class="text-dim">${p.espn_ref_value ? '$' + Math.round(p.espn_ref_value) : '—'}${p.espn_prov ? ' <span class="tag tag-prov">PROV</span>' : ''}</td>
+      ${MODE === 'projetado' ? `<td class="${ativo ? '' : 'text-dim'}">$${p.next_salary}</td>${deltaCell(p.delta)}` : ''}
+      <td class="acq-${p.acquisition_type}">${p.acquisition_type}</td>`;
+}
+
+// C2 troca (D3): o grupo de chegadas e os links (D5) vêm da resposta do /budget.
+function renderIncoming(rows, links) {
+  const body = document.getElementById('incoming-rows');
+  if (body) {
+    body.innerHTML = rows.length
+      ? `<tr class="incoming-head"><td colspan="20">Chegam na troca (simulação) — não altera nenhum elenco real</td></tr>` +
+        rows.map(p => `<tr class="row-incoming" id="inrow-${p.id}">
+      <td class="keep-cell"><button type="button" class="btn-sm btn-danger-outline" onclick="removeIncoming(${p.id})" title="Tirar do cenário">✕</button></td>
+      <td><span class="pos-badge pos-${p.position.replace('/','')}">${p.position}</span></td>
+      <td class="player-name-cell">
+        ${renderPlayerPhoto(p, 'player-photo-sm')}
+        ${renderPlayerNameLink(p)}
+        <span class="tag tag-sim">SIMULAÇÃO · de ${escapeHtml(p.origin_team || '—')}</span>
+        ${p.is_on_ir ? '<span class="tag tag-ir">IR</span>' : ''}
+        ${p.last_year ? '<span class="tag tag-renewal" title="Último ano do contrato: vence antes da próxima temporada">ANO 4</span>' : ''}
+      </td>
+      ${rowTail(p, true)}
+    </tr>`).join('')
+      : '';
+  }
+  document.getElementById('trade-links').innerHTML = links.map(l =>
+    `<a class="btn btn-secondary btn-sm" href="${l.url}">Montar troca com ${escapeHtml(l.team)} →</a>`).join(' ');
+}
+
+function setTradeMsg(txt) {
+  const el = document.getElementById('trade-msg');
+  if (el) el.textContent = txt;
+}
+
+function addIncoming(p) {
+  if (incoming.includes(p.id)) { setTradeMsg(`${p.name} já está no cenário.`); return; }
+  setTradeMsg('');
+  incoming.push(p.id);
+  refreshScenario();
+}
+
+function removeIncoming(id) {
+  incoming = incoming.filter(x => x !== id);
+  setTradeMsg('');
+  refreshScenario();
+}
+
+// D2: "sai na troca" é estado próprio e exclui o corte (o efeito na folha é o mesmo,
+// decidido no servidor; aqui só muda a marca).
+function toggleOut(id) {
+  if (outState.has(id)) outState.delete(id);
+  else { outState.add(id); keepState[id] = true; }
+  render();
 }
 
 // Δ do SERVIDOR (D3: `next_salary − salary`, calculado lá). O cliente só escolhe cor e sinal.
@@ -222,12 +305,14 @@ function deltaCell(d) {
 
 function toggleKeep(id) {
   keepState[id] = !keepState[id];
+  outState.delete(id);
   render();
 }
 
 function toggleAll(state) {
   if (!teamData) return;
   teamData.players.forEach(p => keepState[p.id] = state);
+  outState.clear();
   render();
 }
 
@@ -239,18 +324,33 @@ let scenarioSeq = 0;
 function refreshScenario() {
   if (!teamData) return;
   const keptIds = teamData.players.filter(p => keepState[p.id] !== false).map(p => p.id);
+  const sentIncoming = [...incoming];
   const seq = ++scenarioSeq;
   fetch('/api/cap_projector/' + encodeURIComponent(teamData.team.name) + '/budget', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     // UX23: modo corrente usa a base D9 (salário gravado — projected:false, o parâmetro
     // que a janela de cortes sempre usou); modo projetado segue o default.
+    // C2 troca: `incoming_ids` (chegam de outros times) e `out_ids` (saem na troca).
     body: JSON.stringify({kept_ids: keptIds, rookie_sids: [...scenario],
-                          projected: MODE === 'projetado'}),
+                          projected: MODE === 'projetado',
+                          incoming_ids: sentIncoming, out_ids: [...outState]}),
   })
     .then(r => r.json())
     .then(d => {
-      if (seq !== scenarioSeq || d.error) return;   // resposta obsoleta (toggle mais novo em voo)
+      if (seq !== scenarioSeq) return;   // resposta obsoleta (toggle mais novo em voo)
+      if (d.recusas) {
+        // O servidor recusou parte do cenário de troca: tira os recusados e refaz.
+        const motivos = d.recusas.map(x => `${x.id}: ${x.motivo}`).join('; ');
+        const ruins = new Set(d.recusas.map(x => x.id));
+        incoming = incoming.filter(x => !ruins.has(x));
+        ruins.forEach(x => outState.delete(x));
+        setTradeMsg('Recusado pelo servidor — ' + motivos);
+        render();
+        return;
+      }
+      if (d.error) return;
+      renderIncoming(d.incoming || [], d.trade_links || []);
       const b = d.budget;
       // ── barra sticky: budget integrado (cortes + rookies) ──
       document.getElementById('proj-total').textContent = '$' + b.keeper_salaries;
@@ -468,5 +568,13 @@ function toggleRookie(sid) {
 // assíncronas; a ordem efetiva das respostas não muda.
 loadTeam(document.getElementById('proj-team').value);
 loadRookies();
+// C2 troca (D1): a busca do M10 com os filtros do servidor — exclui o time exibido e os
+// dropados (lidos a cada busca, porque o time exibido muda). O /budget valida de novo.
+createPlayerSearch({
+  inputId: 'trade-search-input',
+  dropdownId: 'trade-search-dropdown',
+  params: () => ({exclude_team_id: teamData ? teamData.team.id : '', rostered_only: 1}),
+  onSelect: (p) => { addIncoming(p); document.getElementById('trade-search-input').value = ''; },
+});
 </script>
 {% endblock %}

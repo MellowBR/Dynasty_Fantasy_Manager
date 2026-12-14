@@ -395,7 +395,13 @@ function createPlayerSearch(opts) {
     const q = input.value.trim();
     if (q.length < minChars) { close(); return; }
     const mine = ++seq;
-    fetch('/api/player/search?q=' + encodeURIComponent(q))
+    // C2 (MAN-C2-F2C): `opts.params` (objeto ou função lida a cada busca) acrescenta
+    // filtros do servidor — o planejador passa exclude_team_id/rostered_only; navbar e
+    // calculadora não passam nada.
+    const prm = typeof opts.params === 'function' ? opts.params() : opts.params;
+    const extra = prm ? Object.keys(prm).map(k =>
+      '&' + encodeURIComponent(k) + '=' + encodeURIComponent(prm[k])).join('') : '';
+    fetch('/api/player/search?q=' + encodeURIComponent(q) + extra)
       .then(r => r.ok ? r.json() : [])
       .then(list => { if (mine === seq) render(Array.isArray(list) ? list : []); })
       .catch(() => { if (mine === seq) close(); });

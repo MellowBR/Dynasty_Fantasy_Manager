@@ -653,6 +653,20 @@ code {
 .row-current { background: rgba(59,130,246,.07); }
 .row-renewal { background: rgba(245,158,11,.07); }
 .row-cut     { opacity: .4; }
+/* C2 fase 1, troca (MAN-C2-F2C): o que é simulação se distingue do elenco real. */
+.row-out     { opacity: .55; }
+.row-out td:not(.keep-cell) { text-decoration: line-through; text-decoration-color: rgba(59,130,246,.6); }
+.row-incoming { background: rgba(59,130,246,.07); }
+.incoming-head td { font-size: .75rem; font-weight: 700; color: var(--accent); background: rgba(59,130,246,.12); }
+.incoming-rows tr:last-child td { border-bottom: 2px solid var(--border2); }
+.keep-cell   { white-space: nowrap; }
+.trade-out-btn { margin-left: .3rem; background: var(--bg3); color: var(--text-dim); border-color: var(--border); }
+.trade-out-btn.active { background: rgba(59,130,246,.2); color: var(--accent); border-color: rgba(59,130,246,.5); }
+.tag-sim     { background: rgba(59,130,246,.15); color: var(--accent); border: 1px solid rgba(59,130,246,.35); }
+.tag-out     { background: rgba(59,130,246,.15); color: var(--accent); border: 1px solid rgba(59,130,246,.35); }
+.trade-toolbar { flex-wrap: wrap; }
+.trade-toolbar .ps-wrap input { min-width: 220px; }
+.trade-links { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.4rem 0 .8rem; }
 .salary-cell { font-weight: 700; color: var(--green); }
 .small-text  { font-size: .78rem; }
 

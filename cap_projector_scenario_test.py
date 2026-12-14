@@ -63,6 +63,8 @@ const ROOKIES = [
   {sleeper_player_id: 'r2', name: 'R2', position: 'RB', espn_ref_value: 10, projected_salary: 12},
 ];
 const SAL = {r1: 36, r2: 12};
+// C2 troca (MAN-C2-F2C): jogador de um 3º time que chega no cenário.
+const FORA = {9: 40};
 
 function player(p) {
   return {...p, name: 'P' + p.id, position: 'WR', nfl_team: 'X', contract_display: 'Ano 1/4',
@@ -89,12 +91,17 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
     if (!m[2]) return {team: {name: team}, players: TEAMS[team].map(player),
                        espn_status: null};
     const body = JSON.parse(opts.body);
-    const sal = TEAMS[team].filter(p => body.kept_ids.includes(p.id))
+    const inc = body.incoming_ids || [], out = body.out_ids || [];
+    const sal = TEAMS[team].filter(p => body.kept_ids.includes(p.id) && !out.includes(p.id))
                            .reduce((s, p) => s + p.salary, 0)
-              + body.rookie_sids.reduce((s, r) => s + SAL[r], 0);
-    const n = body.kept_ids.length + body.rookie_sids.length;
+              + body.rookie_sids.reduce((s, r) => s + SAL[r], 0)
+              + inc.reduce((s, i) => s + FORA[i], 0);
+    const n = body.kept_ids.filter(i => !out.includes(i)).length + body.rookie_sids.length + inc.length;
     const spots = Math.max(0, 22 - n);
-    return {team, cap_pct: sal / 2, shortfall: 0,
+    const extra = (inc.length || out.length) ? {
+      incoming: inc.map(i => ({...player({id: i, salary: FORA[i]}), origin_team: 'C'})),
+      out_ids: out, trade_links: [{team: 'C', url: '/trades?team_a=' + team + '&team_b=C'}]} : {};
+    return {...extra, team, cap_pct: sal / 2, shortfall: 0,
             scenario_count: body.rookie_sids.length,
             scenario_salary_total: body.rookie_sids.reduce((s, r) => s + SAL[r], 0),
             roster: {active: n, ir: 0, limit: 22, cut_needed: Math.max(0, n - 22)},
@@ -108,6 +115,7 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
     console, Math, JSON, Set, Promise, parseInt, encodeURIComponent, decodeURIComponent,
     document: {getElementById: el},
     renderPlayerPhoto: () => '', renderPlayerNameLink: (p) => p.name,
+    escapeHtml: (v) => String(v), createPlayerSearch: () => null,
     formatLocalDT: () => '',
     fetch(url, opts) {
       requests.push({url, body: opts && opts.body ? JSON.parse(opts.body) : null});
@@ -143,7 +151,11 @@ const lastBody = (env, team) => { const b = env.budgets(team); return b.length ?
   // Caso 4 da validação — sem trocar de time o cenário funciona.
   const env = makeEnv('A'); await flush();
   env.run("toggleRookie('r1'); toggleRookie('r2'); toggleKeep(1);"); await flush();
-  out.sameTeam = {body: lastBody(env, 'A'), bar: env.bar()};
+  // C2 troca: um jogador de outro time chega e o P2 sai na troca.
+  env.run("addIncoming({id: 9, name: 'P9'}); toggleOut(2);"); await flush();
+  out.sameTeam = {body: lastBody(env, 'A'), bar: env.bar(),
+                  incomingRows: env.el('incoming-rows').innerHTML.includes('SIMULAÇÃO'),
+                  links: env.el('trade-links').innerHTML.includes('Montar troca com')};
 
   // Caso 1 — trocar para B.
   env.run("loadTeam('B')"); await flush();
@@ -196,8 +208,10 @@ def _violations(out: dict) -> list:
     v = []
     d = out["direct"]
     if out["sameTeam"]["body"] != {"kept_ids": [2], "rookie_sids": ["r1", "r2"],
-                                   "projected": True}:
+                                   "projected": True, "incoming_ids": [9], "out_ids": [2]}:
         v.append(f"sem troca: cenário não aplicado ({out['sameTeam']['body']})")
+    if not (out["sameTeam"]["incomingRows"] and out["sameTeam"]["links"]):
+        v.append("sem troca: grupo de chegadas ou link para /trades não apareceu")
     if out["toB"]["body"] != d["B"]["body"]:
         v.append(f"troca p/ B: corpo {out['toB']['body']} ≠ chegada direta {d['B']['body']}")
     if out["toB"]["bar"] != d["B"]["bar"]:

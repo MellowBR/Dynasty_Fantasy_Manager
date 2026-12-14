@@ -6246,3 +6246,29 @@ alterado.
   - 35 suítes / 960 testes verdes. O7 com exit 0, e o controle positivo `--css` acusa o
     transbordo.
 - **Estado:** a fase 1 está parcialmente entregue, ⚠️ aguardando o smoke. O C2 segue 🔲.
+
+### MAN-C2-F2C — planejador de elenco, fase 1: simulação de troca (14/12/2026, Opus 5.5) · código + testes + docs
+
+- **Escopo:** no planejador, o owner traz para o cenário do time exibido jogadores de outros
+  times, com o contrato gravado, e marca quem sai. A barra recalcula no servidor. Simulação
+  pura: nada é escrito. Com isso a fase 1 do [[C2]] está entregue.
+- **Decisões do owner no parecer:**
+  - **D1:** busca existente com filtros opcionais no servidor (`exclude_team_id`,
+    `rostered_only`) e validação no `/budget` com todas as recusas. *Motivo:* uma engrenagem de
+    busca e a regra no servidor. Condição: sem os filtros, a resposta é idêntica à de hoje para a
+    navbar e a calculadora, com teste. A guarda do [[M21]] (fatia A) passou a aceitar o filtro de
+    dropado só sob `rostered_only`.
+  - **D2:** estado próprio "sai na troca", distinto do corte, zerado na troca de time.
+    *Motivo:* corte e saída por troca são decisões diferentes.
+  - **D3:** grupo "Chegam na troca (simulação)" no topo da tabela, linhas pelo helper do GET
+    (`_player_row`). *Motivo:* uma forma de montar a linha, e real × simulação visível.
+  - **D4:** quem chega no IR conta como IR, sem alerta de limite.
+  - **D5:** um link `/trades` por time de origem, só com os dois times. Os jogadores entram no
+    link quando o [[UX15]] for feito (registrado no C2 e no UX15).
+  - **D6:** Bijan para o estouro, A.J. Brown para o IR, roster 24 no servidor.
+- **Validação em cópia do banco:** Chase $129 → $188 / $12 (24 no servidor, "22/22 ativos +2
+  IR"); com Harrison saindo $146; remoção volta a $129 / $71; Chase + Bijan $251 com
+  `over_cap`; A.J. Brown "+3 IR"; recusas por motivo; troca de time limpa; md5 da cópia e do
+  banco local inalterados; 0 erros de JS. 36 suítes / 979 testes verdes; O7 exit 0 com
+  controle positivo.
+- **Estado:** ⚠️ aguardando o smoke. O C2 segue 🔲 (fase 2, [[C3]]).

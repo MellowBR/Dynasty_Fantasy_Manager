@@ -109,10 +109,61 @@ def calculate():
         return jsonify({"error": str(e)}), 400
 
 
+def _row_ctx(target_season):
+    """Insumos por requisição das linhas do planejador (ver `_player_row`)."""
+    from models import get_current_season, EspnValueStore, contracted_player_ids
+    # E4-c-1: badge PROV lê a marca provisório/definitivo do STORE canônico (por
+    # sleeper_id), na season-alvo do helper único.
+    store_vals = {r.sleeper_player_id: r for r in
+                  EspnValueStore.query.filter_by(season=target_season).all()}
+    # UX26: decisão de exibição do PROV calculada AQUI (fonte única) — jogador com
+    # contrato gravado na season corrente NUNCA exibe PROV (o salário dele é contrato
+    # real, não projeção), independentemente do carimbo do store: record_acquisition
+    # grava a row com is_final=False por default, e foi isso que pintou PROV nos 36
+    # do reparo OFF26-26. `espn_is_final` segue no payload como dado CRU do store.
+    contracted = contracted_player_ids(get_current_season())
+    # C2 fase 1 (MAN-C2-F2B, D2): a marca de último ano vem do sinal de renovação do
+    # motor, por um horizonte INTERNO de uma temporada — nada do horizonte vai para a
+    # resposta. Uma definição só de "vence" (⛔ nunca `contract_year >= 4`).
+    seasons = horizon_seasons(get_current_season(), length=1)
+    return store_vals, contracted, seasons
+
+
+def _player_row(p, ctx):
+    """Linha do planejador — helper ÚNICO (C2 fase 1, MAN-C2-F2C, D3): o GET monta o
+    elenco com ele e o `/budget` monta os jogadores que chegam na troca com ele."""
+    store_vals, contracted, seasons = ctx
+    sv = store_vals.get(p.sleeper_player_id)
+    next_sal = project_next_salary(p)
+    return {
+        **p.to_dict(),
+        # D3 (F2B): a coluna "Sal <alvo>" do modo projetado é o MESMO valor que a barra
+        # soma (`compose_budget` → `project_next_salary`), e o Δ é calculado aqui. ⚠️ Nos
+        # casos do [[F16]] (ano 4 sem ESPN) a projeção repete o salário e o rollover
+        # renovaria a $1; alcance zero hoje, documentado no C2.
+        "next_salary": next_sal,
+        "delta": next_sal - p.salary,
+        "espn_is_final": sv.is_final if sv else None,
+        "espn_season": sv.season if sv else None,
+        "espn_prov": bool(sv and sv.is_final is False and p.id not in contracted),
+        "last_year": is_last_year(player_horizon(p, repeated_table(p, seasons))),
+    }
+
+
+def _ids_or_recusas(raw, campo, recusas):
+    """Lista de ids do corpo do /budget; id não inteiro vira recusa (C2, MAN-C2-F2C)."""
+    out = []
+    for i in (raw or []):
+        try:
+            out.append(int(i))
+        except (TypeError, ValueError):
+            recusas.append({"id": i, "campo": campo, "motivo": "id inválido"})
+    return out
+
+
 @salary_bp.route("/api/cap_projector/<path:team_name>")
 @login_required
 def cap_projector_data(team_name):
-    from models import get_current_season, EspnValueStore
     team = Team.query.filter_by(name=team_name).first()
     if not team:
         return jsonify({"error": "Team not found"}), 404
@@ -121,43 +172,9 @@ def cap_projector_data(team_name):
         Player.query.filter_by(team_id=team.id, is_dropped=False).all()
     )
 
-    # E4-c-1: badge PROV lê a marca provisório/definitivo do STORE canônico (por
-    # sleeper_id). UX23: a season-alvo vem do helper de FASE (era `atual+1` fixo —
-    # pós-rollover isso apontava para a season seguinte no meio da janela da auction).
     target_season, mode = _planning_ctx()
-    store_vals = {r.sleeper_player_id: r for r in
-                  EspnValueStore.query.filter_by(season=target_season).all()}
-
-    # UX26: decisão de exibição do PROV calculada AQUI (fonte única) — jogador com
-    # contrato gravado na season corrente NUNCA exibe PROV (o salário dele é contrato
-    # real, não projeção), independentemente do carimbo do store: record_acquisition
-    # grava a row com is_final=False por default, e foi isso que pintou PROV nos 36
-    # do reparo OFF26-26. `espn_is_final` segue no payload como dado CRU do store.
-    from models import contracted_player_ids
-    contracted = contracted_player_ids(get_current_season())
-
-    # C2 fase 1 (MAN-C2-F2B, D2): a marca de último ano vem do sinal de renovação do
-    # motor, por um horizonte INTERNO de uma temporada — nada do horizonte vai para a
-    # resposta. Uma definição só de "vence" (⛔ nunca `contract_year >= 4`).
-    seasons = horizon_seasons(get_current_season(), length=1)
-
-    player_data = []
-    for p in players:
-        sv = store_vals.get(p.sleeper_player_id)
-        next_sal = project_next_salary(p)
-        player_data.append({
-            **p.to_dict(),
-            # D3: a coluna "Sal <alvo>" do modo projetado é o MESMO valor que a barra soma
-            # (`compose_budget` → `project_next_salary`), e o Δ é calculado aqui. ⚠️ Nos
-            # casos do [[F16]] (ano 4 sem ESPN) a projeção repete o salário e o rollover
-            # renovaria a $1; alcance zero hoje, documentado no C2.
-            "next_salary": next_sal,
-            "delta": next_sal - p.salary,
-            "espn_is_final": sv.is_final if sv else None,
-            "espn_season": sv.season if sv else None,
-            "espn_prov": bool(sv and sv.is_final is False and p.id not in contracted),
-            "last_year": is_last_year(player_horizon(p, repeated_table(p, seasons))),
-        })
+    ctx = _row_ctx(target_season)
+    player_data = [_player_row(p, ctx) for p in players]
 
     budget = draft_budget(players)
 
@@ -191,7 +208,9 @@ def cap_projector_budget(team_name):
     """
     F10 + DP2 — budget do cenário de planejamento (keep/corte + rookies do cenário)
     calculado no BACKEND, fonte ÚNICA `draft_budget`. Body:
-    `{"kept_ids": [id, ...], "rookie_sids": ["sid", ...]}`.
+    `{"kept_ids": [id, ...], "rookie_sids": ["sid", ...]}` e, na simulação de troca do
+    C2 (MAN-C2-F2C), `incoming_ids` (jogadores de outros times que chegam, com o contrato
+    gravado) e `out_ids` (jogadores do time que saem na troca). Recusas → 400 com a lista.
 
     Cadeia única de planejamento (DP2): cada jogador MANTIDO entra com o salário
     PROJETADO da próxima season (`project_next_salary` — mesma fonte da coluna de
@@ -232,7 +251,43 @@ def cap_projector_budget(team_name):
             continue
 
     players = Player.query.filter_by(team_id=team.id, is_dropped=False).all()
-    kept = [p for p in players if p.id in kept_ids]
+
+    # C2 fase 1, troca (MAN-C2-F2C): jogadores de OUTROS times que chegam no cenário
+    # (`incoming_ids`, com o contrato gravado — a trade carrega o contrato, regulamento
+    # 6.7) e jogadores do time exibido que SAEM na troca (`out_ids`, estado próprio,
+    # distinto do corte — D2). Simulação pura: nada é escrito e nenhuma porta de
+    # aquisição é chamada. Recusas são TODAS listadas e nada é calculado com elas.
+    recusas = []
+    incoming_raw = _ids_or_recusas(data.get("incoming_ids"), "incoming_ids", recusas)
+    out_raw = _ids_or_recusas(data.get("out_ids"), "out_ids", recusas)
+    incoming, vistos = [], set()
+    if incoming_raw:
+        achados = {p.id: p for p in Player.query.filter(Player.id.in_(incoming_raw)).all()}
+        for pid in incoming_raw:
+            p = achados.get(pid)
+            motivo = ("repetido" if pid in vistos else
+                      "inexistente" if p is None else
+                      "dropado (sem time)" if p.is_dropped else
+                      "do próprio time" if p.team_id == team.id else None)
+            vistos.add(pid)
+            if motivo:
+                recusas.append({"id": pid, "campo": "incoming_ids", "motivo": motivo})
+            else:
+                incoming.append(p)
+    roster_ids = {p.id for p in players}
+    out_ids = set()
+    for pid in out_raw:
+        if pid not in roster_ids:
+            recusas.append({"id": pid, "campo": "out_ids", "motivo": "não é do time exibido"})
+        else:
+            out_ids.add(pid)
+    if recusas:
+        return jsonify({"error": "cenário de troca recusado", "recusas": recusas}), 400
+
+    # Quem sai na troca deixa o cenário pela MESMA régua do corte; quem chega entra na
+    # MESMA lista dos mantidos — folha, vagas, roster e estouro saem das contas que já
+    # existem abaixo (⛔ nenhuma terceira leitura de vaga, nenhum `over_cap` novo).
+    kept = [p for p in players if p.id in kept_ids and p.id not in out_ids] + incoming
 
     # DP2: rookies do cenário entram na MESMA base (ocupam spot + custam year1_salary).
     # Dedup defensivo; sid fora do store da season é ignorado. Mesma régua de cálculo
@@ -265,7 +320,11 @@ def cap_projector_budget(team_name):
     ir_kept = len(kept) - active_kept
     # C2 fase 1 (MAN-C2-F2B): a folha comprometida por temporada (`horizon_totals`) saiu
     # da resposta — a flag `horizon` é ignorada. O cálculo segue em `contract_horizon`.
+    extra = {}
+    if incoming or out_ids:
+        extra = _trade_payload(team, incoming, out_ids)
     return jsonify({
+        **extra,
         "team": team.name,
         "budget": budget,
         "cap_pct": min(100.0, budget["keeper_salaries"] / budget["salary_cap"] * 100.0),
@@ -279,6 +338,26 @@ def cap_projector_budget(team_name):
             "cut_needed": max(0, active_kept + len(scenario) - MAX_ROSTER),
         },
     })
+
+
+def _trade_payload(team, incoming, out_ids):
+    """C2 fase 1, troca: linhas de quem chega (helper único do GET, D3) com o time de
+    origem, os ids de quem sai e um link para `/trades` por time de origem (D5: só os
+    dois times — a tela de trades não pré-seleciona jogador até o [[UX15]])."""
+    from urllib.parse import urlencode
+    target_season, _mode = _planning_ctx()
+    ctx = _row_ctx(target_season)
+    rows = [{**_player_row(p, ctx), "origin_team": p.fantasy_team_name,
+             "origin_team_id": p.team_id} for p in incoming]
+    origens, links = set(), []
+    for p in incoming:
+        if p.team_id in origens:
+            continue
+        origens.add(p.team_id)
+        links.append({"team": p.fantasy_team_name,
+                      "url": "/trades?" + urlencode({"team_a": team.name,
+                                                     "team_b": p.fantasy_team_name})})
+    return {"incoming": rows, "out_ids": sorted(out_ids), "trade_links": links}
 
 
 # ── DP1: board de planejamento de cap pré-draft (rookies) ─────────────────────

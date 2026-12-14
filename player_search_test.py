@@ -236,6 +236,46 @@ class TestSearchEndpoint(unittest.TestCase):
         self.assertEqual(res["contract_year"], 3)
         self.assertEqual(res["acquisition_type"], "rookie_draft")
 
+    # ── C2 troca (MAN-C2-F2C, D1): filtros opcionais do planejador ──────────────
+    def _esperado_sem_filtros(self, q, team_id=None):
+        """Consulta INDEPENDENTE (Python puro sobre todas as linhas) com a ordenação de
+        sempre: prefixo primeiro, rosterado antes de FA, alfabética; teto de 20."""
+        from models import Player
+        from routes.roster import SEARCH_LIMIT
+        alvo = q.lower()
+        linhas = [p for p in Player.query.all() if alvo in p.name.lower()
+                  and (team_id is None or p.team_id == team_id)]
+        linhas.sort(key=lambda p: (0 if p.name.lower().startswith(alvo) else 1,
+                                   bool(p.is_dropped), p.name.lower()))
+        return [p.id for p in linhas[:SEARCH_LIMIT]]
+
+    def test_sem_filtros_resposta_identica_a_de_hoje(self):
+        """Condição do owner: sem os filtros novos, navbar e calculadora recebem
+        exatamente o mesmo de antes (FA incluído, ordem e teto iguais)."""
+        from models import db, Player
+        for i in range(25):
+            db.session.add(Player(name=f"Moore Clone {i:02d}", position="WR",
+                                  team_id=self.t2.id, salary=1, is_dropped=(i % 3 == 0)))
+        db.session.commit()
+        for q in ("Moore", "mah", "o", "DJ", "Cortado"):
+            with self.subTest(q=q):
+                self.assertEqual([p["id"] for p in self.get(q=q)],
+                                 self._esperado_sem_filtros(q))
+        self.assertEqual([p["id"] for p in self.get(q="Moore", team_id=self.t1.id)],
+                         self._esperado_sem_filtros("Moore", self.t1.id))
+        # filtro com valor vazio (o que o planejador manda sem time carregado) não muda nada
+        self.assertEqual([p["id"] for p in self.get(q="Moore", exclude_team_id="")],
+                         self._esperado_sem_filtros("Moore"))
+
+    def test_filtros_do_planejador(self):
+        """Exclui o time exibido e os dropados (sem time = dropado, M21-A)."""
+        res = self.get(q="Moore", exclude_team_id=self.t1.id, rostered_only=1)
+        self.assertEqual([(p["name"], p["team_id"]) for p in res], [("DJ Moore", self.t2.id)])
+        self.assertTrue(all(not p["is_dropped"] for p in res))
+        so_rosterados = self.get(q="Moore", rostered_only=1)
+        self.assertNotIn("Cortado Moore", [p["name"] for p in so_rosterados])
+        self.assertIn("Cortado Moore", [p["name"] for p in self.get(q="Moore")])
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 3. Guardas de identidade (estáticas) — o que NÃO pode voltar
@@ -254,6 +294,13 @@ class TestGuardasDeIdentidade(unittest.TestCase):
         self.assertEqual(self.base.count("function createPlayerSearch"), 1)
         self.assertEqual(self.base.count("createPlayerSearch({"), 2)   # desktop + mobile
         self.assertEqual(self.calc.count("createPlayerSearch({"), 1)   # calculadora
+        # C2 troca (MAN-C2-F2C): o planejador é o 3º consumidor, o único com filtros
+        plan = (BASE_DIR / "templates" / "cap_projector.html").read_text(encoding="utf-8")
+        self.assertEqual(plan.count("createPlayerSearch({"), 1)
+        self.assertIn("rostered_only", plan)
+        self.assertIn("exclude_team_id", plan)
+        for chamada in self.base.split("createPlayerSearch({")[2:] + self.calc.split("createPlayerSearch({")[1:]:
+            self.assertNotIn("params", chamada.split("});")[0])
 
     def test_enter_nao_seleciona_sem_item_destacado(self):
         """Zero resolução silenciosa: Enter só escolhe o que o usuário destacou."""
@@ -297,7 +344,13 @@ class TestGuardasDeIdentidade(unittest.TestCase):
         """A decisão da fatia A: o filtro de inércia da v1.0 caiu."""
         corpo = self.roster.split("def search_players")[1].split("\n@")[0]
         corpo = corpo.split('"""')[2]
-        self.assertNotIn("is_dropped == False", corpo)
+        # C2 troca (MAN-C2-F2C): o único filtro de dropado permitido é o OPCIONAL do
+        # planejador, sob `if rostered_only:` — o caminho padrão (navbar e calculadora)
+        # continua sem filtro, travado também por `test_sem_filtros_resposta_identica_a_de_hoje`.
+        linhas = [l.strip() for l in corpo.splitlines() if l.strip() and not l.strip().startswith("#")]
+        for i, l in enumerate(linhas):
+            if "is_dropped == False" in l:
+                self.assertEqual(linhas[i - 1], "if rostered_only:", "filtro de dropado incondicional voltou")
         # e o desempate rosterado-antes-de-FA está na ordenação
         self.assertIn("Player.is_dropped, func.lower", corpo)
 

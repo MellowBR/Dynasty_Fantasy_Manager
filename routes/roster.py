@@ -361,12 +361,22 @@ def search_players():
     """
     q = request.args.get("q", "").strip()
     team_id = request.args.get("team_id", type=int)
+    # C2 fase 1, troca (MAN-C2-F2C, D1): filtros OPCIONAIS do planejador — quem decide a
+    # elegibilidade do jogador que chega é o servidor, e o teto de 20 vai só para elegíveis.
+    # Sem eles a consulta é a de sempre (navbar e calculadora não os passam; teste trava).
+    exclude_team_id = request.args.get("exclude_team_id", type=int)
+    rostered_only = request.args.get("rostered_only") == "1"
     if not q:
         return jsonify([])
     term = _like_term(q)
     query = Player.query.filter(Player.name.ilike(f"%{term}%", escape="\\"))
     if team_id:
         query = query.filter_by(team_id=team_id)
+    if rostered_only:
+        # "sem time" = dropado: o sync preserva o team_id no drop (M21-A)
+        query = query.filter(Player.is_dropped == False)          # noqa: E712
+    if exclude_team_id:
+        query = query.filter(Player.team_id != exclude_team_id)
     prefix_first = case((Player.name.ilike(f"{term}%", escape="\\"), 0), else_=1)
     players = (query.order_by(prefix_first, Player.is_dropped, func.lower(Player.name))
                     .limit(SEARCH_LIMIT).all())
