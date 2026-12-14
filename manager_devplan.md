@@ -6358,3 +6358,20 @@ alterado.
   - O sinal parcial se estabiliza na semana 13.
 - **Pendente do owner:** P0–P3, variação, fonte, regra de 2º ano, semana de exibição, medir de novo
   em junho de 2027 (6 decisões, somadas às 10 da F1). C3 e C2 seguem 🔲.
+
+### MAN-C3-F1C — tabelas ESPN recuperadas e medição repetida (14/12/2026, Opus 5.5) · read-only no produto + docs
+
+- **Escopo:** preservar as versões de 2026 e as folhas de 2025, recuperar 2022–2024 (fonte oficial
+  e Internet Archive) e repetir a medição da F1B. ⛔ Nada arbitrado; banco em `mode=ro`; nenhum
+  import pelo app.
+- **Arquivos:** 20 PDFs em `C:\Users\Erico Mello\Fantasy\espn_tables\` (por temporada, nome pela
+  data do conteúdo) + `PROCEDENCIA.md`, fora de repositório (decisão do owner); md5 no bloco F1C
+  do [[C3]].
+- **Achados:**
+  - Nenhuma versão disponível de 2026 é a final da liga; a oficial de hoje (08/09) é posterior e
+    diverge (22 cap hits).
+  - A preliminar de maio/junho supera qualquer estimativa em todos os anos medidos.
+  - Nos quatro pares, a produção por jogo ordena e avalia melhor que repetir a tabela, mas
+    nenhuma variação supera o piso em acertos de cap hit nem vence de forma estável.
+  - 2º ano, poucos jogos e troca de time são recorrentes.
+- **Pendente do owner:** 5 decisões do bloco F1C (somam-se às da F1 e da F1B). C3 e C2 seguem 🔲.
