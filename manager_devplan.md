@@ -6320,3 +6320,23 @@ alterado.
   de acabamento ✅ validadas em produção; marcadores antigos de "aguardando smoke" na seção
   (fatia 0, fatia 1, F2B) atualizados. O C2 segue 🔲: a fase 2 ([[C3]]) é o único trabalho
   restante. C3 e [[F16]] intocados.
+
+### MAN-C3-F1 — engine de previsão de cap hit: diagnose read-only (14/12/2026, Opus 5.5) · read-only + docs
+
+- **Escopo:** responder às cinco questões do [[C3]], já com o engine no Manager (decisão do owner),
+  e trazer opções. ⛔ Nada arbitrado; banco local em `mode=ro`; nenhum protótipo.
+- **Achados:**
+  - Tabelas ESPN recuperáveis: 2025 e 2026; nenhuma de 2024 ou antes; as provisórias de 2026 se
+    perderam (upsert). Backtest possível só para 2025 → 2026.
+  - Backtest de cap hit (270 contratos; 97% do rollover real reproduzido): a tabela anterior
+    repetida acerta 242, o piso acerta 245. O engine existe para achar ~25 altas por ano.
+  - Sensibilidade: liga 282 = 228 acima de limiar + 22 nunca + 32 no 2º ano de waiver/FA;
+    Cangaceiros 23 = 21 + 1 + 1. Com a tabela de 2026 repetida, 0 mudam.
+  - Rank + curva: a curva por posição é estável; o erro está em prever o rank.
+  - Isolamento: coluna `espn_ref_value` (rollover, projeções, Optimizer), store, log de import
+    (sem filtro de status: viraria a temporada-alvo), AppConfig (replicado). Previsão só em
+    armazenamento próprio, com guardas.
+  - Réplicas: regra única no motor (três funções); conversão ×1,2 em oito sítios com duas
+    convenções; Optimizer replica a valorização.
+- **Pendente do owner:** método, armazenamento, substituição, tela, renovação, conversão,
+  snapshots, destino do [[M6]], estatísticas, fatiamento (10 decisões). C3 e C2 seguem 🔲.

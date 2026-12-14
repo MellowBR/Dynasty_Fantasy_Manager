@@ -1,12 +1,12 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 14/12/2026-pt7 (sessão **MAN-C3-F1**, **read-only + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`**). Diagnose do **[[C3]]** (engine de previsão de cap hit, no Manager por decisão do owner): as cinco questões respondidas com evidência. Tabelas ESPN recuperáveis: 2025 (PDF 300, planilha 300) e 2026 (store 288 + um PDF de outra versão); nenhuma de 2024 ou antes; versões provisórias de 2026 perdidas (upsert). Backtest 2025→2026 (270 contratos, 97% do rollover real reproduzido): tabela anterior repetida acerta 242, piso 245 — o trabalho do engine são ~25 altas/ano. Liga 282 = 228 + 22 + 32; Cangaceiros 23 = 21 + 1 + 1. Hipótese rank + curva: curva estável ($1,55), erro no rank. Isolamento mapeado ponto a ponto; `latest_espn_import` sem filtro de status agrava o risco. 9 premissas checadas (inclui o `ESPNValue` não vazio do E4-c-2 e o M6 colidindo com o isolamento). Opções M/S/R/U/N/C, fatiamento A→E e 10 decisões do owner; ⛔ nada arbitrado. Cross-ref no [[M6]]. 198 rows; 92 seções; auditor exit 0.)
 > Atualizado em: 14/12/2026-pt6 (sessão **MAN-UX15-CLOSE**, **docs-only — zero código, template, CSS, schema e banco**). Smoke de produção do owner em 14/12 sobre o deploy com o `277b33c` (Cangaceiros da Colina): link do planejador com o Chase chegando e o Harrison saindo abriu `/trades` com os dois marcados, cada um no seu lado; link só com a chegada marcou apenas o Chase; o botão de troca do perfil do Chase o trouxe marcado; planejador com o Chase: folha $209, restante −$9, um único aviso "Folha acima do cap de $200!", barra sem "Budget Draft Bruto", 23/22 ativos com "cortar ≥1"; salário de quem sai riscado; `/trades` pelo menu igual a antes, sem nada marcado. **[[UX15]] → ✅ 14/12/2026**, seção migrada para o archive. **[[C2]]:** as 4 pendências de acabamento da fase 1 ✅ validadas em produção; marcadores antigos de "aguardando smoke" dentro da seção (fatia 0, fatia 1, F2B) atualizados; a fase 2 ([[C3]]) é o único trabalho restante do item, que segue 🔲. 198 rows; seções 93 → 92; auditor exit 0.)
 > Atualizado em: 14/12/2026-pt5 (sessão **MAN-UX15**, **código + testes + docs; banco local só lido, verificações em cópia**). **[[UX15]] → ⚠️ aguardando smoke:** `/trades` aceita `player_a`/`player_b` repetíveis, validados no servidor pelo mesmo mecanismo das picks ([[M9]]-FIX) e ignorados em silêncio quando não são do time do lado; o perfil do jogador e o planejador do **[[C2]]** passam a levar os jogadores. Decisões do parecer: **D1** M1 (quem sai só vai no link com um único time de origem; com mais de um, nota do servidor); **D2** parâmetros repetíveis; **D3** avisos da barra montados no servidor (budget só com vaga; "Folha" no modo corrente, "Projeção" no projetado; motor intocado; cross-ref [[UX18]]); **D4** "Budget Draft Bruto" sai da barra; **D5** amarelo de budget baixo fora do escopo. Pendência 4 confirmada pelo estilo calculado (risco presente, contraste) e corrigida só em CSS. As 4 pendências de acabamento do C2 ⚠️ aguardando smoke. Validação em cópia: links e perfil abrem com os jogadores marcados, jogador alheio ignorado, `/trades` sem parâmetro igual ao do HEAD salvo atributos vazios, estouro com zero vagas com um aviso só, md5 da cópia e do banco local inalterados. Suíte nova `trades_preset_test.py` (10); 37 suítes / 998 testes verdes; O7 exit 0 com controle positivo. 198 rows; 93 seções; auditor exit 0.)
 > Atualizado em: 14/12/2026-pt4 (sessão **MAN-C2-FASE1-CLOSE**, **docs-only — zero código, template, CSS, schema e banco**). Smoke de produção do owner em 14/12 sobre o deploy com o `03a7659` (Cangaceiros da Colina): título "Planejador de elenco 2026" com a tag de folha corrente e sem colunas de temporadas futuras; base $150 / $50, 22/22 ativos +1 IR; Ja'Marr Chase acrescentado → $209 / −$9, estouro sinalizado, 23/22 ativos com "cortar ≥1", grupo de chegadas no topo e link para montar a troca com o Pitbull do Samba; Marvin Harrison saindo → $167 / $33, 22/22 ativos, linha marcada; troca de time e volta com cenário limpo; elenco do Pitbull do Samba inalterado. **[[UX30]] → ✅ 14/12/2026**, seção migrada para o archive. **[[C2]]:** fase 1 (fotografia do cap + simulação de troca) ✅ validada em produção; o item segue 🔲 pela fase 2 ([[C3]]), no formato de entrega parcial do [[M21]]. Quatro pendências de acabamento de texto registradas na seção do C2, sem correção agora. 198 rows; seções 94 → 93; auditor exit 0.)
 > Atualizado em: 14/12/2026-pt3 (sessão **MAN-C2-F2C**, **código + testes + docs; banco local só lido, verificações em cópia**). Troca no planejador do **[[C2]]** ⚠️ aguardando smoke: com ela a fase 1 fica entregue por inteiro; o item segue 🔲 (fase 2, [[C3]]). Decisões do parecer: **D1** busca existente com filtros opcionais no servidor (`exclude_team_id`, `rostered_only`) e validação no `/budget` com recusa 400 por motivo; sem os filtros a resposta é idêntica à de hoje (teste); **D2** estado próprio "sai na troca", distinto do corte, zerado na troca de time; **D3** grupo "Chegam na troca (simulação)" no topo da tabela, linhas pelo mesmo helper do GET (`_player_row`); **D4** quem chega no IR conta como IR; **D5** um link `/trades` por time de origem, só com os dois times (jogadores no link ficam para o **[[UX15]]**). Guarda do [[M21]] (fatia A) ajustada: o filtro de dropado só é aceito sob `rostered_only`. Validação em cópia: Chase $129 → $188 / $12, roster 24 no servidor e "22/22 ativos +2 IR"; com Harrison saindo $146; remoção volta a $129 / $71; Chase + Bijan $251 com `over_cap`; A.J. Brown entra como IR; recusas de próprio time, dropado, repetido e saída alheia; troca de time limpa; md5 da cópia e do banco local inalterados. Suíte nova `trade_sim_test.py` (17); 36 suítes / 979 testes verdes; O7 exit 0 nas 4 larguras com controle positivo. 198 rows; 94 seções; auditor exit 0.)
-> Atualizado em: 14/12/2026-pt2 (sessão **MAN-C2-F2B**, **código + testes + docs; banco local só lido, verificações em cópia**). Fase 1 do **[[C2]]** parcialmente entregue (fotografia do cap) ⚠️ aguardando smoke; o item segue 🔲. Decisões do parecer: **D1** temporada-alvo pelo fato (import ESPN de `current+1`, provisório ou final; sem flag de ciclo) e regra do **[[UX23]]** ✅ substituída (sai o ramo pós-leilão e `AUCTION_EVIDENCE_MIN`); **D2** último ano por horizonte interno de 1 temporada; **D3** "Sal `<alvo>`" = `next_salary` e Δ no servidor (divergência possível do **[[F16]]** documentada); **D4** texto neutro no modo corrente; **D5** banner ESPN só no projetado; **D6** leitura de qualquer season sem consumidor até a fase 2; **D7** CSS `.hz-*` removido; ajuste do owner: board de rookies sem classe vira linha neutra. Validação em cópia: 2026 · $129 · $71, nada do horizonte na tela nem nas respostas, corte e troca de time ok, provisório e final de 2027 viram o alvo, board nos dois estados. 35 suítes / 960 testes verdes; O7 exit 0 nas 4 larguras com controle positivo.
-> 📁 Entradas anteriores em **`improvements_sessions.md`** (121 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
+> 📁 Entradas anteriores em **`improvements_sessions.md`** (122 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
 
@@ -107,7 +107,7 @@
 | N1 | Redesign navbar: estrutura com dropdowns + acesso rápido aos times | Média | ✅ 23/04/2026 |
 | C1 | Cap projector: modo "drop programado" para simular liberações de cap | Média | ✅ 11/12/2026 (**ABSORVIDO no [[C2]]** — decisão do owner, MAN-C2-REFINE: cortes simulados já existem no keep/corte do [[F10]]/[[DP2]]; "receber jogador numa trade" é a fatia 2 do C2; sem escopo próprio remanescente; detalhe no archive) |
 | C2 | **Planejador de elenco no cap projector: horizonte de contratos + simulação de aquisições** — pedido do owner (11/12): como folha e contratos evoluem nas temporadas seguintes (certo × hipotético separados na tela: ano de contrato, vencimento e piso são fato; valorização acima do piso e renovação dependem de ESPN futuro) e o que acontece com elenco e cap ao adquirir um jogador por trade, leilão ou waiver/FA, consumindo as decisões canônicas das portas reais. Decidido: evoluir o cap projector (sem página nova), só dados do Manager, simulação pura sem schema. 10 questões abertas para a F1 (hipótese de ESPN, renovação, reuso do simulador de trades, réplicas, fase, destino do [[C1]], [[UX30]] antes, fatiamento, nome) — ⛔ nenhuma arbitrada — MAN-PLANEJADOR-ELENCO-REG. **F1 feita (11/12, MAN-C2-F1):** horizonte deve encadear `apply_season_rollover` (⛔ não `full_contract_table`, que reconstrói do ano 1 e erra em 195/282); renovação pode REDUZIR salário; zero jogadores em ano 4 hoje; opções H1–H4/T/L/W e fatiamento 0→1→2 aguardam o owner. **REFINE (11/12, MAN-C2-REFINE) — especificação vigente no topo da seção:** fatias 0 [[UX30]] → 1 horizonte (piso certo + hipótese de ESPN lado a lado, tabela ESPN trocável com fonte na tela, contrato vencido sai da soma, folha = "comprometido sob contrato", nome passa a "Planejador de elenco", URLs mantidas) → 2 aquisições (trade com o contrato do jogador + link, leilão por slot com lance, waiver/FA sem contrato prévio; sem "cabe mais um?", herda o [[UX31]]) → 3 renovação (depende da previsão da tabela ESPN, **sem registro no ecossistema**); [[C1]] absorvido; divergência do motor → [[F16]]. **Fatia 0 ([[UX30]]) ⚠️ 11/12. Fatia 1 ⚠️ 11/12 (MAN-C2-F2A, aguardando smoke):** horizonte `current+1..+3` em módulo puro `contract_horizon.py` (cadeia do rollover real, vencimento pelo sinal de renovação do motor, piso = cadeia com ESPN zero, folha pela régua única); 1ª coluna substitui "Sal `<alvo>`", Δ e tag vêm do servidor; `horizon_totals` opt-in no `/budget`; "mín $X" sempre como piso; nome "Planejador de elenco" (URLs iguais); sonda O7 cobre a página (servidor efêmero). **REFINE2 (14/12, MAN-C2-REFINE2) — especificação vigente em duas fases:** feedback de campo de 11/12 (tela confusa: colunas repetem o número, vencido sem renovar, troca não entregue). **Fase 1, fotografia do cap (próxima F2):** horizonte fora da tela e das respostas, mas o código e os testes ficam; temporada corrente com salários gravados enquanto não houver tabela ESPN do ano seguinte (regra exata no parecer, ⛔ owner); troca com jogador de outro time e o contrato gravado, barra recalculada só no time exibido, quem sai marcado na lista, link para `/trades`; leilão e waiver depois. **Fase 2, projeção do ano seguinte:** sobre o engine [[C3]], com a opção de renovar. Decisões REFINE 1/2/4/7 e D2/D3/D4 da fatia 1 superadas, histórico preservado. Fatia 1 entregue, retirada da tela decidida. **Fase 1, fotografia do cap ⚠️ 14/12 (MAN-C2-F2B, aguardando smoke):** horizonte fora da tela e das respostas (núcleo puro e testes ficam); temporada-alvo pelo FATO — existe import ESPN de `current+1` (provisório ou final) → `current+1`, senão `current` — sem ler flag de ciclo; regra do [[UX23]] ✅ substituída (sai o ramo pós-leilão e `AUCTION_EVIDENCE_MIN`); último ano por horizonte interno de 1 temporada; no modo projetado "Sal `<alvo>`" = `next_salary` e Δ no servidor (divergência possível do [[F16]]); texto neutro e sem banner ESPN no modo corrente; CSS `.hz-*` removido; board de rookies sem classe vira uma linha neutra. **Troca ⚠️ 14/12 (MAN-C2-F2C, aguardando smoke):** busca do planejador com filtros opcionais no servidor (sem eles, a busca da navbar e da calculadora não muda); quem chega entra com o contrato gravado num grupo "Chegam na troca (simulação)" no topo da tabela, quem sai fica marcado ("sai na troca", distinto do corte); o `/budget` valida e recusa com motivo, e a barra recalcula só o time exibido; IR que chega conta como IR; um link para `/trades` por time de origem (os jogadores no link ficam para o [[UX15]]). Com a troca, a fase 1 está entregue; resta a fase 2 ([[C3]]). **Fase 1 ✅ 14/12/2026 (MAN-C2-FASE1-CLOSE, smoke de prod do owner sobre o `03a7659`):** fotografia e troca conferidas; 4 pendências de acabamento de texto registradas na seção. **Acabamento ✅ 14/12 (MAN-UX15 + MAN-UX15-CLOSE, smoke de prod sobre o `277b33c`):** avisos montados no servidor (budget só com vaga, "Folha" × "Projeção"), "Budget Draft Bruto" fora da barra, risco de quem sai visível; links levam os jogadores ([[UX15]]). Resta só a fase 2 ([[C3]]) | Média | 🔲 (fase 1 ✅ 14/12/2026, acabamento incluído · fase 2 pendente) |
-| C3 | **Engine de previsão de cap hit para a fase 2 do [[C2]]** — estima o cap hit de cada jogador no ano seguinte simulando uma tabela ESPN provável quando a oficial não existir; insumo trocável do horizonte (`contract_horizon.py`). 5 questões em aberto para a diagnose (projeto de origem e transporte; previsto × oficial e a garantia de que o rollover real nunca o consome; tabelas históricas para backtest; quem muda de cap hit, já que a valorização só muda acima de um limiar; comportamento por estágio e chegada da tabela oficial) — ⛔ nenhuma arbitrada — MAN-C2-REFINE2 | Média | 🔲 |
+| C3 | **Engine de previsão de cap hit para a fase 2 do [[C2]]** — estima o cap hit de cada jogador no ano seguinte simulando uma tabela ESPN provável quando a oficial não existir; insumo trocável do horizonte (`contract_horizon.py`). 5 questões em aberto para a diagnose (projeto de origem e transporte; previsto × oficial e a garantia de que o rollover real nunca o consome; tabelas históricas para backtest; quem muda de cap hit, já que a valorização só muda acima de um limiar; comportamento por estágio e chegada da tabela oficial) — ⛔ nenhuma arbitrada — MAN-C2-REFINE2 · **F1 feita 14/12 (MAN-C3-F1, read-only):** backtest 2025→2026 (único par histórico): ≈ 90% dos cap hits não mudam e repetir a tabela anterior não supera o piso — o engine existe para achar ~25 altas/ano; curva por posição estável, erro está no rank; liga 282 = 228 acima de limiar + 22 nunca + 32 no 2º ano de waiver/FA; isolamento mapeado (coluna, store, log de import, AppConfig, Optimizer); conversão ×1,2 em 8 sítios com 2 convenções; opções M/S/R/U/N/C e 10 decisões do owner | Média | 🔲 |
 | M8-PERM | Lottery: simulação aberta a owners + bloqueio server-side pós-oficial | Média | ✅ 23/04/2026 |
 | T2-FIX | Picks Rd2+ sem dynasty value no preview/proposta de trade | Média | ✅ 24/04/2026 |
 | T2-FIX-2 | Réplica JS pickFcSid em trades.html (fix estrutural — `/api/picks` pré-resolve dynasty_value) | Alta | ✅ 24/04/2026 |
@@ -268,6 +268,11 @@ mesmas funções puras do `salary_engine` para outra pergunta — vizinho, não 
 **Proposta:** Criar pipeline que leia CSVs de stats por temporada (já disponíveis em `data/`: receiving, rushing, passing) e atualize os ESPN ref values automaticamente. Dados brutos já existem — falta o pipeline de processamento.
 
 **Nota:** Os CSVs em `data/` são sementes desse trabalho. Formato e fonte dos dados futuros a definir.
+
+**↔ 14/12/2026 ([[C3]], MAN-C3-F1):** os CSVs são estatísticas PFF de 2025, locais e fora do git.
+Como escrito, este item escreveria a coluna oficial `espn_ref_value` com um valor que não é a
+tabela ESPN, o que colide com o isolamento da previsão do C3 e com o gate do [[OFF26-25]]. O
+destino (insumo do C3 ou fechamento) é decisão do owner listada na F1 do C3.
 
 ---
 
@@ -6017,7 +6022,8 @@ seguintes. Duas F2, não uma.
 
 ### C3 — Engine de previsão de cap hit (tabela ESPN provável) para a fase 2 do planejador
 🔲 **Registrado 14/12/2026 (MAN-C2-REFINE2, decisão 7 do owner sobre o [[C2]] — docs-only)** —
-Prioridade **Média** (a mesma do [[C2]], do qual é dependência)
+Prioridade **Média** (a mesma do [[C2]], do qual é dependência) · **F1 feita 14/12/2026
+(MAN-C3-F1, read-only):** as cinco questões respondidas, opções no bloco da F1; ⛔ nada arbitrado
 
 #### CONTEXTO
 A fase 2 do [[C2]] é a projeção do ano seguinte no planejador de elenco. Ela precisa de um número
@@ -6065,6 +6071,348 @@ fase 2 também traz a opção de renovar contratos, que depende do mesmo insumo.
 - **Nenhuma duplicata:** a busca da F1 do C2 (11/12) cobriu os docs do Manager, do Optimizer, do
   Predictor e da raiz, e não achou registro da previsão da tabela ESPN.
 
+
+#### F1 (MAN-C3-F1, 14/12/2026) — diagnose read-only; ⛔ nada arbitrado
+
+> Banco local em `mode=ro`; motor chamado direto; tabelas ESPN lidas pelo parser do próprio app
+> (`espn_pdf_parser.parse_pdf_bytes`) sem gravar nada. Scripts de leitura no scratchpad, fora do
+> commit. Decisão de partida do owner (14/12): **o engine vive no Manager**, e a previsão é
+> substituída assim que existir uma versão da tabela ESPN do ano seguinte, ainda que preliminar.
+> ⚠️ O banco local não é o de produção: o Cangaceiros local tem 23 jogadores e folha $129; em
+> produção, no smoke de 14/12, eram 22 ativos + 1 IR e folha $150.
+
+##### Premissas do prompt e da seção que não se sustentam (ou se sustentam só em parte)
+
+1. **"Pontuação da temporada" como insumo do Manager — não existe em produção.** As únicas
+   estatísticas são os CSVs PFF da temporada 2025 em `data/` (`passing/receiving/rushing_summary`),
+   **fora do git**, só nesta máquina. O Manager não integra o endpoint de estatísticas do Sleeper
+   (`sync_sleeper` usa o pool de jogadores, rosters e transações). Obter: integração nova
+   (leitura da API do Sleeper por temporada) ou upload manual.
+2. **"Valores de mercado já consumidos" — consumidos, mas sem histórico.** O FantasyCalc
+   (`dynasty_values.py`, valores dynasty e redraft) vive num cache JSON com TTL de 24h,
+   **sobrescrito a cada busca**. Não há série guardada, então não dá para testar contra o passado
+   nem calibrar ao longo do tempo. Medido hoje (cache de 14/12/2026, 148 jogadores com ESPN 2026
+   > 0): Spearman ESPN 2026 × FC redraft = **0,61**; × FC dynasty = **0,76**.
+3. **Backtest "contra um ano já conhecido" — há um par só, e as versões preliminares se
+   perderam.** Existem as tabelas de 2025 e 2026 (abaixo), mas **nenhuma de 2024 ou anterior**. As
+   quatro versões provisórias de 2026 (08/06, 10/07, 28/07, 16/08) **não ficaram guardadas**: o
+   store é upsert por `(sleeper_id, season)` e o `ESPNValue` também. Logo, o erro da previsão
+   contra a **preliminar** (o momento da substituição decidida pelo owner) não é mensurável com o
+   passado.
+4. **"Opção de renovação" na projeção do ano seguinte — não alcança ninguém em 2027.** Hoje há
+   **zero** contratos no ano 4 (anos: 108 no 1, 82 no 2, 92 no 3). Os 92 do ano 3 chegam ao ano 4
+   em 2027 e **renovam no rollover de 2028**. A renovação só aparece num horizonte de **duas**
+   temporadas, que pede prever a tabela de 2028.
+5. **"A regra que transforma valor ESPN em salário" — a regra é única; a conversão ×1,2 não.** A
+   regra (0,5 / 0,8 / renovação) só existe no `salary_engine`, mas a conversão bruto → ajustado
+   está em **oito sítios com duas convenções** (detalhe em Réplicas). O limiar em dólar bruto do
+   exemplo pode variar em $1 conforme a convenção.
+6. **Limite do OFF26-25 (questão 2 da seção) — o risco é maior que o declarado.**
+   `latest_espn_import` **não filtra status**: uma previsão registrada como linha de import viraria
+   a temporada-alvo do planejador e o candidato do preview do rollover, além de materializar a
+   coluna (detalhe em Isolamento).
+7. **Contexto da seção ("toda coluna repete o mesmo número") — se sustenta.** Com a tabela de 2026
+   repetida, **0 de 282** rosterados mudam de cap hit em 2027. O salário gravado já absorveu a
+   valorização.
+8. **E4-c-2 registra o `ESPNValue` como vazio — não está.** São 275 linhas de 2026, com dois
+   escritores (`routes/admin.py:1034`, import; `routes/salary.py:546`, edição manual, que grava com
+   a season corrente e não a seguinte) e **nenhum leitor**. Para o C3: não serve de insumo nem de
+   armazenamento.
+9. **Modelo:** o prompt recomenda Fable; a sessão rodou em Opus (política: não trocar de modelo no
+   meio da sessão).
+
+##### As cinco questões
+
+**1. Projeto e transporte.** Decidido pelo owner: Manager. Não há transporte. O que o Manager tem
+sem depender de outro projeto:
+
+| Insumo | Onde está | Em produção? | Custo para obter o que falta |
+|---|---|---|---|
+| Tabela ESPN do ano corrente (bruto + ajustado) | `espn_value_store` (288 em 2026) e `players.espn_ref_value` | Sim | — |
+| Posição, time NFL, contrato | `players` | Sim | — |
+| Idade e depth chart | cache do pool do Sleeper (`nfl_context.py`, F13) | Sim | — |
+| Valor de mercado dynasty e redraft | FantasyCalc (`dynasty_values.py`) | Sim, só o snapshot atual | Guardar snapshots periódicos (tabela ou arquivo); sem isso não há histórico |
+| Estatísticas da temporada | CSVs PFF 2025 em `data/` | **Não** | Integração com a API de estatísticas do Sleeper ou upload manual |
+| Classe de rookies entrante | `rookie_espn_value.in_class` (captura DP3) | Sim, quando capturada | — (sem valor ESPN até a tabela nova) |
+
+O Predictor (`P8`, trajetórias) e o prior de draft no `optimizer.db` existem, mas a decisão do owner
+exclui depender deles.
+
+**2. Previsto × oficial.** O valor previsto se distingue do oficial **por onde mora**, não por uma
+marca numa linha compartilhada. Todo armazenamento oficial tem leitor que não sabe ler uma marca
+nova (lista completa em Isolamento). A garantia de que o rollover nunca o consome: o rollover lê só
+`players.espn_ref_value` (`routes/offseason.py:762`, via `apply_season_rollover`), e a previsão
+nunca é escrita nessa coluna nem passa por `set_espn_value`. Uma guarda estática no módulo do
+engine prova isso, e um teste mostra que o rollover dá o mesmo resultado com e sem previsão
+gravada.
+
+**3. Tabelas históricas** (ver "Dados históricos").
+
+**4. Quem muda de cap hit** (ver "Sensibilidade" e o exemplo do Cangaceiros).
+
+**5. Estágios da temporada.** Calendário medido em 2026:
+
+| Estágio | Datas (2026) | Planejador hoje | Papel da previsão |
+|---|---|---|---|
+| Rollover → início da NFL | 17/08 (final + rollover) → setembro | Fotografia de 2026 | Começa a janela; incerteza máxima (temporada nem começou) |
+| Temporada NFL | set → jan | Fotografia | Desempenho acumula; FC redraft fala da temporada em curso |
+| Intertemporada NFL | fev → mai (free agency, draft NFL, captura da classe) | Fotografia | Mercado já precifica o ano seguinte; classe de rookies conhecida |
+| Primeira tabela preliminar | 08/06/2026 (1º import provisório) | **Vira o ano seguinte** (regra da F2B) | **Substituída**; a previsão deixa de ser exibida |
+| Provisórias e final | 10/07, 28/07, 16/08, final 17/08 | Ano seguinte, banner PROV | Nenhum |
+
+A janela da previsão é de **cerca de 10 meses** (do rollover ao primeiro import provisório). A
+"relevância variável" da fase 2 se traduz em quanto da janela já passou e quanto o mercado já sabe.
+
+##### Dados históricos para teste
+
+| Temporada | Forma recuperável | Jogadores | Observação |
+|---|---|---|---|
+| 2024 e anteriores | **nenhuma** | — | As abas `Rosters 2024` / `Draft 2024` / `DRAFT_T` de `sleeper/Dynasty SB 2.xlsx` são preços de leilão, não tabela ESPN |
+| 2025 | `sleeper/NFL25_CS_PPR300.pdf` | 300 | Fonte canônica do ano |
+| 2025 | aba `ESPN` de `sleeper/Dynasty SB 2.xlsx` | 300 | 299/300 iguais ao PDF |
+| 2025 | coluna `ESPN_V` da aba `roster_completo_corrigido` | 208 casados | 196/208 iguais ao PDF |
+| 2025 (?) | `espn_ref_value` de `data/dynasty_rosters_clean.csv` | 278 linhas | ÷1,2 bate com o PDF 2025 em só 121/216 — não é uma tabela limpa; não usar |
+| 2026 | `espn_value_store` (import final de 17/08) | 288 | O que o rollover usou |
+| 2026 | `espn_values` (legado, upsert) | 275 | Mesmos valores do store; sem versões |
+| 2026 | `NFL26_CS_PPR300.pdf` (raiz de `Fantasy/`) | 300 | **Outra versão** de 2026: 150/225 iguais ao store — provavelmente uma provisória; data desconhecida |
+| 2026 | `dynasty_prod_26_08_2026.db` | 287 | Mesmo conteúdo do store |
+
+**Backtest possível:** um par (2025 → 2026). Validação do montador: os contratos de 2025 do CSV
+rolados com a tabela 2026 real reproduzem o `salary_history` de 2026 em **216/223 (97%)**.
+
+##### Sensibilidade: quem pode mudar de cap hit em 2027
+
+Regras (`salary_engine.apply_season_rollover`): valorização `max(sal, floor(0,5 × ESPN aj.))` →
+muda só se `ESPN aj. ≥ 2 × (sal + 1)`; 2º ano de waiver/FA `floor(0,8 × ESPN aj.)` → sai de $1 com
+`ESPN aj. ≥ 3`; renovação `floor(ESPN aj.)`. **Teto observado:** $57 bruto ($68 ajustado), o
+maior valor das tabelas de 2025 e 2026. "Não muda em nenhum cenário" é relativo a esse teto.
+
+| Grupo | Liga | Cangaceiros |
+|---|---|---|
+| Não muda em nenhum cenário (salário ≥ $34) | 22 | 1 |
+| Muda acima de um limiar (valorização) | 228 | 21 |
+| 2º ano de waiver/FA | 32 | 1 |
+| Renovação (ano 4) | 0 | 0 |
+| **Total** | **282** (= rosterados no banco) | **23** (= elenco) |
+
+- **Limiar bruto da valorização na liga (250 jogadores, incluídos os 22 acima do teto):** 117 com
+  limiar ≤ $4 (salário $1), 58 entre $5 e $14, 27 entre $15 e $30, 26 entre $31 e $57, 22 acima de
+  $57.
+- **Com a tabela de 2026 repetida:** 0/282 mudam. Os 32 do 2º ano de waiver/FA estão todos a $1, e
+  só 10 têm ESPN > 0 (todos com ajustado ≤ 2).
+- **[[F16]] hoje:** nenhum rosterado tem projeção (`project_next_salary`) diferente do rollover.
+- **Backtest de cap hit (contratos de 2025 rolados para 2026, 270 casos, todos de valorização):**
+
+| Hipótese para 2026 | Acerta | Erra | Erro médio de folha por time | Pior time |
+|---|---|---|---|---|
+| Tabela de 2025 repetida | 242 | 28 (25 altas não previstas + 3 altas previstas à toa) | $12,6 | $28 |
+| Piso (ESPN zero) | 245 | 25 (as altas reais) | $10,6 | $28 |
+
+  **Repetir a tabela anterior não supera o piso.** O trabalho real do engine é acertar **~25
+  altas por ano** (≈ 9% dos contratos), 9 delas de rookies no ano 1 (ex.: Judkins e Skattebo
+  $2 → $12, Egbuka $2 → $11) e o resto de contratos de leilão abaixo da metade do valor
+  (Smith-Njigba $13 → $32, Cook $15 → $27, Rice $13 → $24).
+
+##### Exemplo trabalhado: Cangaceiros da Colina (banco local, 23 jogadores)
+
+Limiar = o valor ESPN de 2027 a partir do qual o cap hit de 2027 muda. Bruto pela convenção do
+import por PDF (`floor(bruto × 1,2)`).
+
+| Jogador | Pos | Sal 2026 | Ano | Aquisição | ESPN 2026 aj. | Grupo | Limiar aj. | Limiar bruto | Cap hit 2027 |
+|---|---|---|---|---|---|---|---|---|---|
+| Rome Odunze | WR | $29 | 3 | auction_draft | 16 | muda acima do limiar | 60 | 50 | floor(0,5 × ESPN aj.) passa de $29 |
+| Xavier Worthy | WR | $14 | 3 | auction_draft | 2 | muda acima do limiar | 30 | 25 | floor(0,5 × ESPN aj.) passa de $14 |
+| Carnell Tate | WR | $12 | 1 | rookie_draft | 12 | muda acima do limiar | 26 | 22 | floor(0,5 × ESPN aj.) passa de $12 |
+| RJ Harvey | RB | $7 | 2 | rookie_draft | 1 | muda acima do limiar | 16 | 14 | floor(0,5 × ESPN aj.) passa de $7 |
+| Caleb Williams | QB | $4 | 2 | fa_auction | 3 | muda acima do limiar | 10 | 9 | floor(0,5 × ESPN aj.) passa de $4 |
+| Harold Fannin | TE | $3 | 2 | fa_auction | 7 | muda acima do limiar | 8 | 7 | floor(0,5 × ESPN aj.) passa de $3 |
+| Chig Okonkwo | TE | $2 | 1 | auction_draft | 0 | muda acima do limiar | 6 | 5 | floor(0,5 × ESPN aj.) passa de $2 |
+| MarShawn Lloyd | RB | $2 | 1 | auction_draft | 0 | muda acima do limiar | 6 | 5 | floor(0,5 × ESPN aj.) passa de $2 |
+| Adam Randall | RB | $1 | 1 | rookie_draft · IR | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Daniel Jones | QB | $1 | 2 | fa_waiver | 1 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| De'Zhaun Stribling | WR | $1 | 1 | rookie_draft · IR | 1 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Demond Claiborne | RB | $1 | 1 | auction_draft | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Eli Raridon | TE | $1 | 1 | rookie_draft | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Germie Bernard | WR | $1 | 1 | rookie_draft | 1 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Green Bay Packers | DEF | $1 | 1 | auction_draft | 1 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Jonah Coleman | RB | $1 | 1 | rookie_draft | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Kaleb Johnson | RB | $1 | 1 | auction_draft | 1 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Ollie Gordon | RB | $1 | 2 | rookie_draft | 1 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Ted Hurst | WR | $1 | 1 | rookie_draft | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Terrance Ferguson | TE | $1 | 1 | auction_draft | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Trey Smack | K | $1 | 1 | auction_draft | 0 | muda acima do limiar | 4 | 4 | floor(0,5 × ESPN aj.) passa de $1 |
+| Matt Hibner | TE | $1 | 1 | free_agent | 0 | 2º ano waiver/FA | 3 | 3 | floor(0,8 × ESPN aj.); sobe de $1 com ESPN bruto ≥ 3 |
+| Marvin Harrison | WR | $42 | 1 | auction_draft | 7 | não muda | 86 (acima do teto 68) | 72 (acima do teto 57) | fica no salário atual |
+
+Soma: 21 + 1 + 1 = 23. Nenhum jogador do Cangaceiros muda com a
+tabela de 2026 repetida. Só três têm limiar acima de $5 bruto e abaixo do teto (Odunze $50,
+Worthy $25, Tate $22); os 19 restantes sobem com qualquer ESPN bruto entre $4 e $14.
+
+##### Hipótese do planejamento: prever a ordem por posição e aplicar a curva da tabela atual
+
+Medido com os dois PDFs (2025 e a versão de 2026), 197 jogadores de QB/RB/WR/TE presentes nas duas
+tabelas com a mesma posição:
+
+| Componente | Erro médio absoluto (bruto) |
+|---|---|
+| Repetir o valor de 2025 | $5,25 |
+| Rank de 2025 aplicado à curva **certa** de 2026 | $4,85 |
+| Só a mudança da curva (rank fixo) | $1,55 |
+
+- **A curva é estável** (top 40 por posição: erro médio $1,1 a $2,7 entre anos). O erro está em
+  **quem muda de posição no ranking**, não na curva. A hipótese reduz o problema a prever ranks,
+  mas só ajuda se houver um preditor de rank melhor que "o rank do ano passado" (que melhora
+  pouco: $5,25 → $4,85).
+- **74 jogadores (≈ 25%) saem e 74 entram na tabela de um ano para o outro** (rookies, estouros,
+  aposentadorias). O método precisa de regra para entrante e para quem sai.
+- Como o cap hit só muda acima do limiar, o erro relevante é **o de cruzar o limiar**, não o
+  erro de valor. Um método com erro de valor grande pode acertar o cap hit e o contrário.
+
+##### Isolamento: por onde uma previsão poderia vazar
+
+| Ponto | Quem lê | Vazamento possível | Proteção proposta |
+|---|---|---|---|
+| `players.espn_ref_value` | rollover (`offseason.py:762`), preview (`admin.py:218`), `project_next_salary` (planejador, `/league`, `/team`, `to_dict`), **Optimizer** (`assets.py`, `cap_optimizer.py`) | Rollover real, cap projetado e o Optimizer consumiriam o previsto | ⛔ Nunca escrever. Guarda estática: o módulo do engine não chama `set_espn_value` nem atribui `espn_ref_value`. Teste: rollover idêntico com e sem previsão |
+| `espn_value_store` `(sleeper_id, season)` | `espn_store_adjusted` (board de rookies, draft import), `espn_store_is_final` (PROV), `_row_ctx` do planejador, restauração do caso 3 do sync (`sync_sleeper.py:1759`) | Linha de `season+1` seria lida como import real; o upsert do import a sobrescreveria sem rastro | ⛔ Nunca usar, nem com flag. Armazenamento próprio |
+| `espn_import_log` | `latest_espn_import` (**temporada-alvo** e preview do rollover), `espn_final_import` (**gate**) | Linha de previsão viraria o alvo do planejador (sem filtro de status) e travaria o gate se ficasse depois da final | ⛔ Nunca gravar. Metadado da previsão em lugar próprio. Teste: `planning_target_season` e `espn_final_import` iguais com e sem previsão |
+| `espn_values` (legado) | nenhum leitor | — | Não usar |
+| `app_config` | gates e flags; **replicado ao Optimizer** | Flag de previsão viraria estado do ciclo | ⛔ Não guardar estado da previsão; janela decidida pelo fato (sem import de `S+1`), como na F2B |
+| `salary_history.espn_ref_value` | auditoria | Só se a coluna vazasse | Coberto pela primeira linha |
+| `rookie_espn_value` | board DP1, draft import | Valor previsto de rookie viraria salário de ano 1 no import | Fora do escopo de previsão de rosterados; se entrar, armazenamento próprio |
+| `dynasty.db` consumido por Optimizer e Predictor | leem tabelas nomeadas | Só se lerem a tabela nova | Tabela nova com nome próprio não é lida por eles; registrar no contrato de dados do ecossistema |
+
+##### Substituição
+
+- Quando entra o primeiro import provisório de `S+1`, a regra da F2B já leva o planejador a `S+1`
+  com a tabela real. A previsão de `S+1` **deixa de ser exibida sem nenhuma ação**, desde que a
+  fase 2 só mostre previsão quando o alvo é a temporada corrente.
+- **Guardar para medir o erro:** só é possível se a previsão for persistida com data e método. A
+  medida útil é por cap hit (cruzou o limiar ou não), contra a primeira provisória e contra a
+  final. Sem isso, o backtest continuará com um par só.
+
+##### Consumo pela fase 2
+
+- **Reaproveitado:** `contract_horizon._chain` / `player_horizon` com `espn_by_season` vindo do
+  engine em vez de `repeated_table` (que já é o ponto trocável, D1 da fatia 1). A cadeia usa
+  `apply_season_rollover`, então o [[F16]] fica contornado na projeção prevista. O F16 continua
+  valendo para `project_next_salary` (modo projetado com tabela real).
+- **Renovação:** só aparece em 2028 (premissa 4). Precisa de previsão para duas temporadas ou de
+  uma faixa (piso $1 → `floor(ESPN aj.)` previsto).
+- **Tela:** ao lado da fotografia, com marca própria ("PREVISTA", distinta de "PROV"). Opções
+  abaixo.
+
+##### Réplicas
+
+Padrões buscados: `0.5 *`, `* 0.5`, `0.8 *`, `* 0.8`, `* 1.2`, `1.2 *`, `/ 1.2` em `.py/.html/.js`,
+e os nomes das funções do motor.
+
+- **Regra salarial:** só no `salary_engine`, em **três funções** — `apply_season_rollover`
+  (canônica), `project_next_salary` (diverge sem ESPN: [[F16]]) e `compute_salary_for_year` (refaz
+  do ano 1; ⛔ para horizonte). Os demais sítios chamam essas funções (os `0.5 * d` dos scripts
+  de ensaio/runner são outra conta).
+- **Conversão ×1,2 — oito sítios, duas convenções:** `floor(bruto × 1,2)` em
+  `espn_pdf_parser.py:129` (import por PDF); `bruto × 1,2` sem floor em `routes/admin.py:287`,
+  `routes/salary.py:94/544/549/552`, `routes/auction.py:47/89/133`; inversa `/ 1,2` em
+  `templates/salary.html:154`. O store de 2026 mistura: 132 linhas com floor, 16 iguais nas duas,
+  125 de bruto 0 → $1 (piso do parser), 15 sem bruto. O engine não pode ser o nono sítio.
+- **Fora do Manager:** o Optimizer replica a valorização e a projeção (`cap_optimizer.py:492`
+  `_valorization` e `_project_salary_plus1`) e lê `espn_ref_value` do `dynasty.db`.
+
+##### Itens relacionados
+
+- **[[M6]]** (importar resultados de temporada para atualizar ESPN automaticamente): os CSVs que
+  ele cita são **estatísticas PFF de 2025**, locais e fora do git. Como escrito, o M6 **escreveria
+  a coluna oficial** com um valor que não é a tabela ESPN, o que colide com o isolamento acima e
+  com o gate do [[OFF26-25]]. Ou vira insumo do C3, ou é fechado (decisão do owner).
+- **[[F16]]:** contornado na projeção prevista pela cadeia do rollover; permanece no modo
+  projetado com tabela real.
+- **[[OFF26-25]]:** a previsão fora da coluna torna irrelevante o limite "evento × estado" para
+  o C3.
+- **[[E4-c]] / E4-c-2:** o store tem a chave certa `(sleeper_id, season)`, mas não serve para
+  guardar a previsão (leitores). O "ESPNValue vazio" do E4-c-2 está desatualizado (premissa 8).
+- **[[L4]] / [[OFF26-44]]:** flags de ciclo sem reset. A janela da previsão deve ser decidida pelo
+  fato (ausência de import de `S+1`), como a temporada-alvo da F2B.
+- **[[UX31]]:** sem efeito (o engine não conta vagas).
+- **Optimizer:** réplica da valorização fora do Manager; registrar no contrato de dados.
+
+##### Opções (⛔ nenhuma arbitrada)
+
+**Método (M)**
+
+| Opção | O que é | A favor | Contra |
+|---|---|---|---|
+| M0 | Sem número previsto: o servidor mostra, por jogador, o limiar ("sobe se ESPN ≥ $X") e o piso | Determinístico, sem risco de modelo; responde "quem pode mudar"; usa só o motor | Não dá uma folha projetada única (só piso + candidatos) |
+| M1 | Rank por posição + curva da tabela atual; rank previsto por sinal de mercado (FC) e idade; entrantes pela classe | Curva estável (medido); sinal já consumido | Preditor de rank sem histórico para calibrar; 25% de entrantes/saídas |
+| M2 | Valor direto: ajuste monotônico FC → ESPN na tabela atual (148 pares), aplicado ao FC do momento | Simples; um insumo | FC muda ao longo da janela; correlação 0,61–0,76; sem backtest até haver snapshots |
+| M3 | Cenário do owner: ESPN editável por jogador (a H4 da F1 do C2) | Sem modelo; o owner sabe quem estoura | Trabalho manual; estado de cenário a persistir ou perder |
+
+Combinações naturais: M0 como base + M1/M2 só para os candidatos (a fração que pode cruzar o limiar).
+
+**Armazenamento (S)**
+
+| Opção | O que é | A favor | Contra |
+|---|---|---|---|
+| S0 | Sem persistência: calcula a cada requisição | Nada a vazar; simples | Não reproduzível (FC muda); não mede erro depois |
+| S1 | Tabelas próprias (ex.: `espn_forecast` por `(sleeper_id, season, run)` + metadados do run) | Versões; mede erro contra provisória e final | Schema novo; guardas de isolamento obrigatórias |
+| S2 | Arquivo JSON por run em `dirname(DYNASTY_DB)` (padrão dos caches) | Fora do banco: invisível ao Optimizer e aos leitores | Consulta e auditoria mais pobres |
+
+**Substituição (R)**
+
+| Opção | O que é |
+|---|---|
+| R1 | Some quando entra o import de `S+1` (pela regra da F2B), sem guardar |
+| R2 | Some da tela e fica congelada para medir o erro contra a provisória e a final (exige S1 ou S2) |
+
+**Tela da fase 2 (U)**
+
+| Opção | O que é |
+|---|---|
+| U1 | Coluna "Prevista `<S+1>`" + Δ ao lado da fotografia, só na janela |
+| U2 | Modo alternável fotografia ↔ projeção, com a barra recalculada pelo modo |
+| U3 | Sem barra projetada: só o limiar e o grupo por jogador (casa com M0) |
+
+**Renovação (N)**
+
+| Opção | O que é |
+|---|---|
+| N1 | Faixa: piso $1 até `floor(ESPN aj.)` previsto |
+| N2 | Previsão para duas temporadas (2028), com a incerteza correspondente |
+| N3 | Valor informado pelo owner no cenário |
+
+**Conversão ×1,2 (C)**
+
+| Opção | O que é |
+|---|---|
+| C1 | O engine prevê o valor **ajustado** e não converte nada |
+| C2 | Helper único de conversão (exige escolher a convenção: com ou sem floor) — os oito sítios migram depois |
+
+##### Parecer (não é decisão)
+
+O backtest muda o problema: **≈ 90% dos cap hits não mudam**, e as hipóteses ingênuas não
+superam o piso. O valor do engine está em achar as ~25 altas por ano. Uma ordem defensável:
+
+1. **Fatia A — limiares (M0 + U3):** o servidor calcula grupo e limiar por jogador e o planejador
+   mostra. Sem previsão gravada, sem risco de vazamento. Entrega já a pergunta "quem pode subir".
+2. **Fatia B — começar a série histórica:** guardar snapshots periódicos do FantasyCalc (e, se o
+   owner quiser, das tabelas preliminares, que hoje se perdem). Barata e é o que destrava qualquer
+   backtest futuro.
+3. **Fatia C — engine v1 (M1 ou M2) com armazenamento isolado (S1 ou S2) e as guardas de
+   isolamento**, medido contra a primeira provisória de 2027 (≈ junho de 2027).
+4. **Fatia D — fase 2 do C2 (U1 ou U2)**, consumindo `contract_horizon`.
+5. **Fatia E — renovação (N1, N2 ou N3)**, que só tem alcance a partir da projeção de 2028.
+
+##### Decisões que dependem do owner
+
+1. Método (M0 / M1 / M2 / M3, ou combinação).
+2. Armazenamento (S0 / S1 / S2).
+3. Guardar previsões para medir erro (R1 / R2).
+4. Tela da fase 2 (U1 / U2 / U3).
+5. Renovação (N1 / N2 / N3) e se o horizonte da fase 2 vai a duas temporadas.
+6. Conversão ×1,2 (C1 / C2) e, se C2, a convenção (com ou sem floor).
+7. Guardar snapshots do FantasyCalc e das tabelas preliminares (fatia B): sim ou não.
+8. Destino do [[M6]]: insumo do C3 ou fechamento.
+9. Estatísticas de temporada como insumo: integrar a API do Sleeper, upload manual ou não usar.
+10. Fatiamento e ordem (A → E ou outro).
 ---
 
 ### F16 — `project_next_salary` diverge do rollover quando não há ESPN (renovação)
