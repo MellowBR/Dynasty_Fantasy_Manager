@@ -10247,3 +10247,105 @@ no toggle keep/corte do cap projector; o caso "cap para receber um jogador numa 
 aquisição por trade da **fatia 2 do C2**. Nenhum escopo fica sem dono.
 
 ---
+### UX30 — Cenário de rookies do cap projector não reinicia ao trocar de time no seletor
+> ✅ **FECHADO 14/12/2026: smoke de produção confirmado pelo owner** (MAN-C2-FASE1-CLOSE) — deploy com o `03a7659`, Cangaceiros da Colina: troca de time e volta com cenário limpo, inclusive com uma troca simulada no cenário; elenco do time de origem inalterado. Seção movida verbatim (regra O3).
+⚠️ **IMPLEMENTADO 11/12/2026 (MAN-UX30, fatia 0 do [[C2]]) — aguardando smoke em produção do owner
+(gate [[PROC1]])** — Registrado 19/08/2026 (MAN-UX28-REG-DECISOES) — Prioridade **Baixa** —
+**bug real**, achado colateral da F1 do [[UX28]]; fix **independente** da F2 daquele item.
+
+**O comportamento medido:** `scenario` (Set de `sleeper_player_id` dos rookies do cenário) e
+`keepState` (toggles keep/corte) são **estado de módulo** do `cap_projector.html`;
+`loadTeam(name)` ([cap_projector.html:111-131](templates/cap_projector.html#L111-L131)) troca o
+`teamData` e re-renderiza, mas **não limpa nenhum dos dois**. O `refreshScenario()` que roda em
+seguida posta `rookie_sids: [...scenario]` — os rookies do time **anterior** — no `/budget` do
+time **novo**.
+
+**Efeito:** folha, Bid Máximo, spots e o indicador **"cortar ≥N"** ([[UX25]]-b) do time recém-
+selecionado saem inflados por rookies que aquele time não escolheu. É **exibição**, não
+escrita: o `/budget` é projeção pura, nenhum contrato é gravado.
+
+**O board é global:** `/api/cap_projector/rookies` não tem parâmetro de time (lista a classe
+entrante menos os já rosterados por **qualquer** time), e `loadRookies()` roda **uma vez** no
+load — por isso o cenário é naturalmente transversal aos times.
+
+⭐ **Chegada por URL NÃO sofre** (load limpo, estado zerado) ⇒ o fix **não bloqueia** a F2 do
+[[UX28]] e vice-versa.
+
+**Reachable hoje, não teórico:** **287 rookies com `in_class=1` na season 2026** (contagem
+read-only no banco **local**; o `clear_rookie_espn_store` do passo 5 ainda não rodou). Menos os
+36 já rosterados pelo reparo do [[OFF26-26]], o board segue populado.
+
+**Fix candidato (⛔ NÃO arbitrado):** limpar `scenario` e `keepState` no `loadTeam`. Há leitura
+alternativa defensável — o cenário de **cortes** (`keepState`) pode ser lido como estado do
+usuário comparando times, e nesse caso só o `scenario` de rookies seria zerado. **Decisão do
+owner na F2 deste item.**
+
+**Cross-refs:** [[UX28]] (F1 que mediu), [[UX25]] (o indicador afetado), [[UX23]] (fase do
+projector), [[DP1]]/[[DP2]] (o board e a cadeia única de planejamento), [[C2]] (acrescenta
+estado de cenário ao projector — a questão 8 da F1 do C2 pergunta se este fix vem antes).
+
+**✅ DECISÃO DO OWNER (11/12/2026, MAN-C2-REFINE):** **o cenário pertence ao time exibido e
+reinicia ao trocar de time** — fecha a leitura alternativa acima a favor de zerar o cenário
+inteiro (rookies **e** keep/corte) no `loadTeam`. **Entra como fatia 0 do [[C2]]**, antes do
+horizonte, porque o C2 acrescenta estado de cenário do mesmo tipo e cada aquisição simulada
+herdaria o vazamento. Nota da F1 do C2: o `keepState` é por `player.id` e não vaza entre times,
+mas sobrevive à ida e volta; a decisão o zera também. Status e prioridade deste item inalterados.
+
+#### F2 — implementação (11/12/2026, MAN-UX30) — ⚠️ aguardando smoke em produção
+
+**Análise prévia (confirmada pelo owner antes de implementar):**
+- **Estado de módulo do template:** 10 itens. São simulação `scenario` e `keepState`, os dois
+  zerados. `scenarioSeq` é controle e é avançado no reset, para descartar uma resposta do
+  `/budget` do time anterior ainda em voo. **Busca e filtro do board** (`rkSearch`/`rkPos`)
+  **ficam**: são navegação na lista global, não simulação (decisão do owner).
+- **O board precisa ser redesenhado no reset**, senão as linhas seguem destacadas com
+  "− Remover". A listagem não muda.
+- **Achado incluído por decisão do owner (opção a):** a carga do time (`fetch` do `loadTeam`)
+  não tinha guarda de ordem. Na troca rápida A → B → A, a resposta de B podia chegar por último e
+  a tela terminava mostrando B com o seletor em A.
+- **Réplica:** nenhuma. O estado de cenário e o POST no `/budget` só existem neste template.
+- **Achado de implementação:** a chamada inicial `loadTeam(...)` ficava **antes** do
+  `const scenario`. Com o reset síncrono, a primeira carga cairia na zona morta temporal
+  (`ReferenceError`). A chamada foi movida para o fim do script, ao lado do `loadRookies()`;
+  as duas cargas são assíncronas e a ordem efetiva não muda.
+
+**O que mudou (só [cap_projector.html](templates/cap_projector.html)):** `resetScenario()` (zera
+`scenario` e `keepState`, avança `scenarioSeq`, redesenha as listas do board), chamada no início
+do `loadTeam`. Guarda `loadSeq` na carga do time. Chamada inicial movida para depois das
+declarações. ⛔ Nada no servidor, no cálculo de budget, no motor nem na listagem do board.
+
+**Validação:**
+- **Suíte nova `cap_projector_scenario_test.py` (6):** o `<script>` real roda no node com DOM e
+  `fetch` falsos e confere os corpos do `/budget` contra uma chegada direta em quatro casos: sem
+  troca, troca para B, volta a A e corrida A → B → A. Mais 4 guardas estáticas, que rodam
+  também sem node. ⭐ **Controle positivo embutido:** o mesmo roteiro sobre o template com o fix
+  removido precisa falhar. Rodado também contra o template **real** anterior ao fix
+  (`git show HEAD:`): reproduz os três defeitos (B recebe `r1`/`r2`; A volta com o corte; a
+  corrida termina em B).
+- **Ponta a ponta (Playwright, cópia do banco, script fora do commit):** times Cangaceiros da
+  Colina (A) e AlexTheDawg (B). Na cópia foram inseridos 2 rookies de fixture para a season-alvo,
+  porque o store local está vazio. O boot da cópia rodou o bootstrap do CSV e baixou o pool do
+  Sleeper (GET só de leitura, na pasta temporária); as referências usam a mesma cópia.
+  - Sem troca: 2 rookies + 1 corte mudam a barra ($137 → $181) e o corpo leva `FX1`/`FX2` e 22
+    mantidos de 23.
+  - Troca para B: corpo e barra **idênticos** à chegada direta, 0 rookies, board sem "Remover".
+  - Volta para A: corpo e barra idênticos à chegada direta, 0 linhas cortadas, 0 rookies.
+  - Corrida A → B → A com a carga de B segurada até o fim: seletor e board em A, barra idêntica à
+    chegada direta em A.
+- **Suítes:** as 18 do `CLAUDE.md` + a nova, todas verdes. Gate visual O7 com exit 0. ⚠️ A sonda
+  não cobre a página do cap projector (mede `/league`, `/team`, roster e picks); a página foi
+  exercitada pela ponta a ponta.
+- **⚠️ Correção (11/12/2026, MAN-C2-F2A — premissa 6 do owner):** o registro acima está
+  incompleto. O repositório tinha **34** arquivos de teste, e a lista do `CLAUDE.md` só nomeava
+  19; as **outras 15 não rodaram nesta sessão** (`contract_year_correction`, `espn_prov_badge`,
+  `off26_32_fix`, `off26_37_a_fix`, `off26_37_b_fix`, `off26_42_fix`, `pick_consumed`,
+  `picks_inventory`, `planning_target`, `roster_excess`, `sync_freeze`, `sync_stub_season`,
+  `trilha_fa_proj`, `wv1_fix_coorte_b`, `wv1_fix_coorte`). Elas rodaram no parecer da F2A, sobre
+  o código do commit `154b9be`, e **passaram todas**. A lista do `CLAUDE.md` foi corrigida na
+  mesma sessão, e a página do planejador passou a ser coberta pela sonda.
+
+**Para ✅:** smoke do owner em produção, depois de confirmar no painel do Render que o deploy
+live é o commit desta F2.
+
+---
+

@@ -6272,3 +6272,17 @@ alterado.
   banco local inalterados; 0 erros de JS. 36 suítes / 979 testes verdes; O7 exit 0 com
   controle positivo.
 - **Estado:** ⚠️ aguardando o smoke. O C2 segue 🔲 (fase 2, [[C3]]).
+
+### MAN-C2-FASE1-CLOSE — smoke em produção da fase 1 do planejador de elenco (14/12/2026, Opus 5.5) · docs-only
+
+- **Smoke do owner** em produção, 14/12, sobre o deploy com o `03a7659` (Cangaceiros da Colina):
+  título 2026 com a tag de folha corrente e sem temporadas futuras; base $150 / $50, 22/22 +1 IR;
+  Chase → $209 / −$9, estouro sinalizado, 23/22 com "cortar ≥1", grupo de chegadas e link para o
+  Pitbull do Samba; Harrison saindo → $167 / $33, 22/22, linha marcada; troca de time limpa;
+  elenco do Pitbull inalterado.
+- **Fechado:** [[UX30]] ✅ 14/12/2026, seção migrada para o archive. **[[C2]]:** fase 1 ✅
+  validada em produção; o item segue 🔲 pela fase 2 ([[C3]]), no formato de entrega parcial do
+  [[M21]]. C3 e [[F16]] intocados.
+- **Pendências de acabamento registradas no C2, sem correção:** aviso de budget insuficiente com
+  zero vagas; "projeção" acima do cap no modo corrente; "Budget Draft Bruto" duplicando o
+  "Restante"; salário de quem sai sem o risco.

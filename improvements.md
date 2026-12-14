@@ -1,12 +1,12 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 14/12/2026-pt4 (sessão **MAN-C2-FASE1-CLOSE**, **docs-only — zero código, template, CSS, schema e banco**). Smoke de produção do owner em 14/12 sobre o deploy com o `03a7659` (Cangaceiros da Colina): título "Planejador de elenco 2026" com a tag de folha corrente e sem colunas de temporadas futuras; base $150 / $50, 22/22 ativos +1 IR; Ja'Marr Chase acrescentado → $209 / −$9, estouro sinalizado, 23/22 ativos com "cortar ≥1", grupo de chegadas no topo e link para montar a troca com o Pitbull do Samba; Marvin Harrison saindo → $167 / $33, 22/22 ativos, linha marcada; troca de time e volta com cenário limpo; elenco do Pitbull do Samba inalterado. **[[UX30]] → ✅ 14/12/2026**, seção migrada para o archive. **[[C2]]:** fase 1 (fotografia do cap + simulação de troca) ✅ validada em produção; o item segue 🔲 pela fase 2 ([[C3]]), no formato de entrega parcial do [[M21]]. Quatro pendências de acabamento de texto registradas na seção do C2, sem correção agora. 198 rows; seções 94 → 93; auditor exit 0.)
 > Atualizado em: 14/12/2026-pt3 (sessão **MAN-C2-F2C**, **código + testes + docs; banco local só lido, verificações em cópia**). Troca no planejador do **[[C2]]** ⚠️ aguardando smoke: com ela a fase 1 fica entregue por inteiro; o item segue 🔲 (fase 2, [[C3]]). Decisões do parecer: **D1** busca existente com filtros opcionais no servidor (`exclude_team_id`, `rostered_only`) e validação no `/budget` com recusa 400 por motivo; sem os filtros a resposta é idêntica à de hoje (teste); **D2** estado próprio "sai na troca", distinto do corte, zerado na troca de time; **D3** grupo "Chegam na troca (simulação)" no topo da tabela, linhas pelo mesmo helper do GET (`_player_row`); **D4** quem chega no IR conta como IR; **D5** um link `/trades` por time de origem, só com os dois times (jogadores no link ficam para o **[[UX15]]**). Guarda do [[M21]] (fatia A) ajustada: o filtro de dropado só é aceito sob `rostered_only`. Validação em cópia: Chase $129 → $188 / $12, roster 24 no servidor e "22/22 ativos +2 IR"; com Harrison saindo $146; remoção volta a $129 / $71; Chase + Bijan $251 com `over_cap`; A.J. Brown entra como IR; recusas de próprio time, dropado, repetido e saída alheia; troca de time limpa; md5 da cópia e do banco local inalterados. Suíte nova `trade_sim_test.py` (17); 36 suítes / 979 testes verdes; O7 exit 0 nas 4 larguras com controle positivo. 198 rows; 94 seções; auditor exit 0.)
 > Atualizado em: 14/12/2026-pt2 (sessão **MAN-C2-F2B**, **código + testes + docs; banco local só lido, verificações em cópia**). Fase 1 do **[[C2]]** parcialmente entregue (fotografia do cap) ⚠️ aguardando smoke; o item segue 🔲. Decisões do parecer: **D1** temporada-alvo pelo fato (import ESPN de `current+1`, provisório ou final; sem flag de ciclo) e regra do **[[UX23]]** ✅ substituída (sai o ramo pós-leilão e `AUCTION_EVIDENCE_MIN`); **D2** último ano por horizonte interno de 1 temporada; **D3** "Sal `<alvo>`" = `next_salary` e Δ no servidor (divergência possível do **[[F16]]** documentada); **D4** texto neutro no modo corrente; **D5** banner ESPN só no projetado; **D6** leitura de qualquer season sem consumidor até a fase 2; **D7** CSS `.hz-*` removido; ajuste do owner: board de rookies sem classe vira linha neutra. Validação em cópia: 2026 · $129 · $71, nada do horizonte na tela nem nas respostas, corte e troca de time ok, provisório e final de 2027 viram o alvo, board nos dois estados. 35 suítes / 960 testes verdes; O7 exit 0 nas 4 larguras com controle positivo.
 > Atualizado em: 14/12/2026 (sessão **MAN-C2-REFINE2**, **docs-only — zero código, zero template, zero CSS, zero banco**). O **[[C2]]** é respecificado em **duas fases** por decisão do owner (11 e 14/12), depois do feedback de campo sobre a fatia 1 em produção (tela confusa: as três colunas repetem o mesmo número, contratos vencidos sem opção de renovar, a troca não foi entregue). **Fase 1, fotografia do cap:** o horizonte sai da tela e das respostas ao cliente, mas `contract_horizon.py` e a suíte ficam; temporada corrente com salários gravados enquanto não houver tabela ESPN do ano seguinte (regra exata para o parecer da F2, ⛔ owner); troca com jogador de outro time e o contrato gravado, barra recalculada só no time exibido, link para `/trades`; leilão e waiver depois. **Fase 2, projeção do ano seguinte:** apoiada no engine de previsão de cap hit, que nasce como **[[C3]] 🔲 Média** com 5 questões em aberto. As decisões anteriores substituídas (REFINE 1/2/4/7, D2/D3/D4 da fatia 1) ficam marcadas como superadas, com tabela de correspondência; o histórico fica preservado. Análise prévia: nenhuma decisão contradiz fato medido nem colide com item aberto; a decisão 3 revê a regra do [[UX23]] ✅ (consumidores só no planejador); a decisão 4 reusa as vagas da barra sem terceira leitura ([[UX31]] segue aberto). Status Rápido 197 → 198, seções 93 → 94. Cross-ref mínimo no [[F16]].
 > Atualizado em: 11/12/2026-pt6 (sessão **MAN-C2-F2A-FIX**, **código + testes + docs; sem schema, dados ou template**). Sub-fix da fatia 1 do **[[C2]]**: `latest_espn_import(None)` como "qualquer season" abria o gate do rollover (`espn_final_import` repassa a season; alcance zero). A leitura por season volta a ser estrita (nula → None); o "último import de qualquer season" ganha leitura própria `latest_espn_import_any_season()`, só para a fonte do horizonte; o gate checa nula por conta própria (redundância intencional). 5 testes novos no `espn_gate_test.py` (33 → 38, os 33 sem edição), com controle positivo contra o `8169237`; fonte do planejador idêntica; 35 suítes / 959 testes verdes. 197 rows; 93 seções; auditor exit 0.)
-> Atualizado em: 11/12/2026-pt5 (sessão **MAN-C2-F2A**, **código + testes + docs; banco local só lido, verificações em cópia**). Fatia 1 do **[[C2]]** ⚠️ (o item segue 🔲): horizonte de contratos no planejador. Módulo puro novo `contract_horizon.py` encadeia `apply_season_rollover`, para no sinal de renovação do motor (valor descartado no servidor), piso = mesma cadeia com ESPN zero, folha comprometida pela régua única. GET do projector com `horizon`/`last_year`/`delta`/`horizon_meta`; `horizon_totals` opt-in no `/budget` (`/league` e `/team` intocados, com teste). Template: 1ª coluna do horizonte substitui "Sal `<alvo>`", Δ e tag do servidor, "mín $X" sempre como piso, rodapé comprometido, legenda com fonte; contêiner de rolagem corrige o transbordo a 390 px. Nome "Planejador de elenco" (URLs iguais). `latest_espn_import(None)` para a fonte (a guarda do [[OFF26-25]] recusou a consulta inline). Sonda O7 ganha servidor efêmero e cobre a página. Suíte nova `contract_horizon_test.py` (19); 35 suítes / 954 testes verdes; O7 exit 0 com controle positivo. Registro do [[UX30]] corrigido (19 de 34 suítes). 197 rows (104 ✅ · 71 🔲 · 22 ⚠️); 93 seções; auditor exit 0.)
-> 📁 Entradas anteriores em **`improvements_sessions.md`** (118 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
+> 📁 Entradas anteriores em **`improvements_sessions.md`** (119 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
 
@@ -106,7 +106,7 @@
 | L3 | Projeção de cap por time na `/league` **e no `/team/<id>`** (agregado da season seguinte via valorização × ESPN, antes só no cap_projector time a time) — MAN-L3-F1/MAN-L3/MAN-L3-FIX-F1/MAN-L3-FIX/MAN-L3-FIX-UX/**MAN-L3-FIX-UX2** | A definir | ✅ 13/08/2026 (**smoke visual do owner aprovado** na `/league` e no `/team/<id>`; prod no hash `7883cd9`, [[PROC1]] por artefato servido. Arco de 6 sessões num dia: composição extraída p/ helper único (`compose_budget`, refactor puro provado por medição) → card reorientado a planejamento (3 zonas) → 2 fixes de layout. **Detalhe no archive**, incl. as **3 gerações do instrumento de validação** e as lições que originaram o [[O7]]. Resíduos: [[L4]] · [[UX16]] · [[UX17]]) |
 | N1 | Redesign navbar: estrutura com dropdowns + acesso rápido aos times | Média | ✅ 23/04/2026 |
 | C1 | Cap projector: modo "drop programado" para simular liberações de cap | Média | ✅ 11/12/2026 (**ABSORVIDO no [[C2]]** — decisão do owner, MAN-C2-REFINE: cortes simulados já existem no keep/corte do [[F10]]/[[DP2]]; "receber jogador numa trade" é a fatia 2 do C2; sem escopo próprio remanescente; detalhe no archive) |
-| C2 | **Planejador de elenco no cap projector: horizonte de contratos + simulação de aquisições** — pedido do owner (11/12): como folha e contratos evoluem nas temporadas seguintes (certo × hipotético separados na tela: ano de contrato, vencimento e piso são fato; valorização acima do piso e renovação dependem de ESPN futuro) e o que acontece com elenco e cap ao adquirir um jogador por trade, leilão ou waiver/FA, consumindo as decisões canônicas das portas reais. Decidido: evoluir o cap projector (sem página nova), só dados do Manager, simulação pura sem schema. 10 questões abertas para a F1 (hipótese de ESPN, renovação, reuso do simulador de trades, réplicas, fase, destino do [[C1]], [[UX30]] antes, fatiamento, nome) — ⛔ nenhuma arbitrada — MAN-PLANEJADOR-ELENCO-REG. **F1 feita (11/12, MAN-C2-F1):** horizonte deve encadear `apply_season_rollover` (⛔ não `full_contract_table`, que reconstrói do ano 1 e erra em 195/282); renovação pode REDUZIR salário; zero jogadores em ano 4 hoje; opções H1–H4/T/L/W e fatiamento 0→1→2 aguardam o owner. **REFINE (11/12, MAN-C2-REFINE) — especificação vigente no topo da seção:** fatias 0 [[UX30]] → 1 horizonte (piso certo + hipótese de ESPN lado a lado, tabela ESPN trocável com fonte na tela, contrato vencido sai da soma, folha = "comprometido sob contrato", nome passa a "Planejador de elenco", URLs mantidas) → 2 aquisições (trade com o contrato do jogador + link, leilão por slot com lance, waiver/FA sem contrato prévio; sem "cabe mais um?", herda o [[UX31]]) → 3 renovação (depende da previsão da tabela ESPN, **sem registro no ecossistema**); [[C1]] absorvido; divergência do motor → [[F16]]. **Fatia 0 ([[UX30]]) ⚠️ 11/12. Fatia 1 ⚠️ 11/12 (MAN-C2-F2A, aguardando smoke):** horizonte `current+1..+3` em módulo puro `contract_horizon.py` (cadeia do rollover real, vencimento pelo sinal de renovação do motor, piso = cadeia com ESPN zero, folha pela régua única); 1ª coluna substitui "Sal `<alvo>`", Δ e tag vêm do servidor; `horizon_totals` opt-in no `/budget`; "mín $X" sempre como piso; nome "Planejador de elenco" (URLs iguais); sonda O7 cobre a página (servidor efêmero). **REFINE2 (14/12, MAN-C2-REFINE2) — especificação vigente em duas fases:** feedback de campo de 11/12 (tela confusa: colunas repetem o número, vencido sem renovar, troca não entregue). **Fase 1, fotografia do cap (próxima F2):** horizonte fora da tela e das respostas, mas o código e os testes ficam; temporada corrente com salários gravados enquanto não houver tabela ESPN do ano seguinte (regra exata no parecer, ⛔ owner); troca com jogador de outro time e o contrato gravado, barra recalculada só no time exibido, quem sai marcado na lista, link para `/trades`; leilão e waiver depois. **Fase 2, projeção do ano seguinte:** sobre o engine [[C3]], com a opção de renovar. Decisões REFINE 1/2/4/7 e D2/D3/D4 da fatia 1 superadas, histórico preservado. Fatia 1 entregue, retirada da tela decidida. **Fase 1, fotografia do cap ⚠️ 14/12 (MAN-C2-F2B, aguardando smoke):** horizonte fora da tela e das respostas (núcleo puro e testes ficam); temporada-alvo pelo FATO — existe import ESPN de `current+1` (provisório ou final) → `current+1`, senão `current` — sem ler flag de ciclo; regra do [[UX23]] ✅ substituída (sai o ramo pós-leilão e `AUCTION_EVIDENCE_MIN`); último ano por horizonte interno de 1 temporada; no modo projetado "Sal `<alvo>`" = `next_salary` e Δ no servidor (divergência possível do [[F16]]); texto neutro e sem banner ESPN no modo corrente; CSS `.hz-*` removido; board de rookies sem classe vira uma linha neutra. **Troca ⚠️ 14/12 (MAN-C2-F2C, aguardando smoke):** busca do planejador com filtros opcionais no servidor (sem eles, a busca da navbar e da calculadora não muda); quem chega entra com o contrato gravado num grupo "Chegam na troca (simulação)" no topo da tabela, quem sai fica marcado ("sai na troca", distinto do corte); o `/budget` valida e recusa com motivo, e a barra recalcula só o time exibido; IR que chega conta como IR; um link para `/trades` por time de origem (os jogadores no link ficam para o [[UX15]]). Com a troca, a fase 1 está entregue; resta a fase 2 ([[C3]]) | Média | 🔲 |
+| C2 | **Planejador de elenco no cap projector: horizonte de contratos + simulação de aquisições** — pedido do owner (11/12): como folha e contratos evoluem nas temporadas seguintes (certo × hipotético separados na tela: ano de contrato, vencimento e piso são fato; valorização acima do piso e renovação dependem de ESPN futuro) e o que acontece com elenco e cap ao adquirir um jogador por trade, leilão ou waiver/FA, consumindo as decisões canônicas das portas reais. Decidido: evoluir o cap projector (sem página nova), só dados do Manager, simulação pura sem schema. 10 questões abertas para a F1 (hipótese de ESPN, renovação, reuso do simulador de trades, réplicas, fase, destino do [[C1]], [[UX30]] antes, fatiamento, nome) — ⛔ nenhuma arbitrada — MAN-PLANEJADOR-ELENCO-REG. **F1 feita (11/12, MAN-C2-F1):** horizonte deve encadear `apply_season_rollover` (⛔ não `full_contract_table`, que reconstrói do ano 1 e erra em 195/282); renovação pode REDUZIR salário; zero jogadores em ano 4 hoje; opções H1–H4/T/L/W e fatiamento 0→1→2 aguardam o owner. **REFINE (11/12, MAN-C2-REFINE) — especificação vigente no topo da seção:** fatias 0 [[UX30]] → 1 horizonte (piso certo + hipótese de ESPN lado a lado, tabela ESPN trocável com fonte na tela, contrato vencido sai da soma, folha = "comprometido sob contrato", nome passa a "Planejador de elenco", URLs mantidas) → 2 aquisições (trade com o contrato do jogador + link, leilão por slot com lance, waiver/FA sem contrato prévio; sem "cabe mais um?", herda o [[UX31]]) → 3 renovação (depende da previsão da tabela ESPN, **sem registro no ecossistema**); [[C1]] absorvido; divergência do motor → [[F16]]. **Fatia 0 ([[UX30]]) ⚠️ 11/12. Fatia 1 ⚠️ 11/12 (MAN-C2-F2A, aguardando smoke):** horizonte `current+1..+3` em módulo puro `contract_horizon.py` (cadeia do rollover real, vencimento pelo sinal de renovação do motor, piso = cadeia com ESPN zero, folha pela régua única); 1ª coluna substitui "Sal `<alvo>`", Δ e tag vêm do servidor; `horizon_totals` opt-in no `/budget`; "mín $X" sempre como piso; nome "Planejador de elenco" (URLs iguais); sonda O7 cobre a página (servidor efêmero). **REFINE2 (14/12, MAN-C2-REFINE2) — especificação vigente em duas fases:** feedback de campo de 11/12 (tela confusa: colunas repetem o número, vencido sem renovar, troca não entregue). **Fase 1, fotografia do cap (próxima F2):** horizonte fora da tela e das respostas, mas o código e os testes ficam; temporada corrente com salários gravados enquanto não houver tabela ESPN do ano seguinte (regra exata no parecer, ⛔ owner); troca com jogador de outro time e o contrato gravado, barra recalculada só no time exibido, quem sai marcado na lista, link para `/trades`; leilão e waiver depois. **Fase 2, projeção do ano seguinte:** sobre o engine [[C3]], com a opção de renovar. Decisões REFINE 1/2/4/7 e D2/D3/D4 da fatia 1 superadas, histórico preservado. Fatia 1 entregue, retirada da tela decidida. **Fase 1, fotografia do cap ⚠️ 14/12 (MAN-C2-F2B, aguardando smoke):** horizonte fora da tela e das respostas (núcleo puro e testes ficam); temporada-alvo pelo FATO — existe import ESPN de `current+1` (provisório ou final) → `current+1`, senão `current` — sem ler flag de ciclo; regra do [[UX23]] ✅ substituída (sai o ramo pós-leilão e `AUCTION_EVIDENCE_MIN`); último ano por horizonte interno de 1 temporada; no modo projetado "Sal `<alvo>`" = `next_salary` e Δ no servidor (divergência possível do [[F16]]); texto neutro e sem banner ESPN no modo corrente; CSS `.hz-*` removido; board de rookies sem classe vira uma linha neutra. **Troca ⚠️ 14/12 (MAN-C2-F2C, aguardando smoke):** busca do planejador com filtros opcionais no servidor (sem eles, a busca da navbar e da calculadora não muda); quem chega entra com o contrato gravado num grupo "Chegam na troca (simulação)" no topo da tabela, quem sai fica marcado ("sai na troca", distinto do corte); o `/budget` valida e recusa com motivo, e a barra recalcula só o time exibido; IR que chega conta como IR; um link para `/trades` por time de origem (os jogadores no link ficam para o [[UX15]]). Com a troca, a fase 1 está entregue; resta a fase 2 ([[C3]]). **Fase 1 ✅ 14/12/2026 (MAN-C2-FASE1-CLOSE, smoke de prod do owner sobre o `03a7659`):** fotografia e troca conferidas; 4 pendências de acabamento de texto registradas na seção | Média | 🔲 (fase 1 ✅ 14/12/2026 · fase 2 pendente) |
 | C3 | **Engine de previsão de cap hit para a fase 2 do [[C2]]** — estima o cap hit de cada jogador no ano seguinte simulando uma tabela ESPN provável quando a oficial não existir; insumo trocável do horizonte (`contract_horizon.py`). 5 questões em aberto para a diagnose (projeto de origem e transporte; previsto × oficial e a garantia de que o rollover real nunca o consome; tabelas históricas para backtest; quem muda de cap hit, já que a valorização só muda acima de um limiar; comportamento por estágio e chegada da tabela oficial) — ⛔ nenhuma arbitrada — MAN-C2-REFINE2 | Média | 🔲 |
 | M8-PERM | Lottery: simulação aberta a owners + bloqueio server-side pós-oficial | Média | ✅ 23/04/2026 |
 | T2-FIX | Picks Rd2+ sem dynasty value no preview/proposta de trade | Média | ✅ 24/04/2026 |
@@ -189,7 +189,7 @@
 | OPS2 | **Freeze administrativo de sync (janela de operação manual no Sleeper)** — durante operação manual nos rosters (caso de estreia: draft replay do OFF26-30, 18/08), um sync fotografaria o estado transitório (36 como dropados) — sujeira em folha/keeper sheet na semana de cortes. Lição [[OFF26-23]]: **o sistema recusa, não depende da disciplina dos 3 admins**. Flag `sync_frozen` (AppConfig, molde das season flags) + `POST /api/admin/sync_freeze` (admin, liga/desliga manual — **sem TTL, sem auto-destrave**, por decisão de escopo) + **guarda-helper única** `sync_freeze_reason()` consultada pelas DUAS entradas de motor: `run_sync` (recusa **antes de qualquer I/O** — zero rede, zero SyncLog) e `_sync_trades` (o backfill chama direto, sem passar pelo run_sync — mapeado e coberto pelo mesmo helper, nenhuma réplica por porta). Botão da navbar recebe **409 com mensagem acionável** (o banner existente a exibe); card do `/admin` ganha estado 🧊 + toggle. Boot do app degrada gracioso (payload com zeros). `sync_freeze_test.py` (6: recusa pré-I/O com sentinela de rede, 2ª entrada, destravado-passa, toggle, 409 da porta, 403 sem admin); smoke real: congelar → botão 409 + backfill frozen → destravar → sync roda. Gate [[O7]] exit 0 (diff toca admin.html). ⚠️ **ID: o prompt veio MAN-OPS1-*, mas OPS1 é a higiene do working tree (14/08)** — nasceu OPS2, colisão registrada — MAN-OPS1-REG-F2 | Alta | ⚠️ **no ar — smoke de prod = primeiro uso real no leilão de 24/08** (decisão 19/08; a operação de 18/08 correu sem expor janela de sync) |
 | O6 | Split do backlog por campanha: `improvements_off26.md` receberia as seções OFF26-* verbatim (pertencimento por prefixo), Status Rápido segue ÚNICO no ativo, auditor valida a união — **rota CANDIDATA, não decidida**. F1 read-only 13/08: família OFF26 = **49,9% do ativo** (236,3 KB / 13 seções, 8🔲/5⚠️, zero ✅); partição por prefixo tem 3 classes de resíduo; ~97% da família tem fechamento previsto 18–24/08 → **recomendação: NÃO executar agora; re-medir pós-26/08** (sunset natural) e decidir com números; **decisões do owner 13/08 (MAN-O6-REFINE):** split adiado (gate = re-medição pós-26/08) · **B implementada** (leitura seletiva no CLAUDE.md — motivação: consumo de token do Code, não navegação humana) · **D aceita** (OFF27 nasce em arquivo de campanha próprio + retrofit do auditor, 1ª sessão pós-campanha) — MAN-O6-REG/MAN-O6-F1/MAN-O6-REFINE | Média | 🔲 (gate: re-medição pós-26/08) |
 | UX29 | **Fusão do roster principal com o detalhe de time numa superfície única** (Opção 3 da F1 do [[UX28]]) — uma só tela de time, com "Meu Roster" virando o caso particular do time do usuário; o cap projector fica como **ferramenta separada** de chegada parametrizada. A Opção 1 (decidida no [[UX28]]) é **subconjunto aproveitado integralmente** por este item: a chegada por parâmetro e as três saídas continuam válidas — só o destino de "roster completo" muda, passando a ser a superfície fundida. **Absorção dos itens de paridade (medida, não assumida):** [[UX17]] **dissolve** (sem duas telas não há pergunta de paridade); [[UX24]] **NÃO desaparece** — o rótulo "Proj `current+1`" segue errado pós-rollover independentemente de quantas telas o exibem, e a fusão só reduz o trabalho de 2 sítios para 1 (⚠️ correção da própria F1, que dizia "absorvidos ou descartados" para os dois). **Questão aberta do item: id × nome na URL canônica** (o `/team/<id>` é por id, o `?team=` do roster é por nome — ver refutação 5 da F1). Custo **alto**: converge 7 entradas de uma superfície + 4 da outra, mexe em redirect de login, páginas de erro e navbar. Risco declarado: **perda de informação por silêncio** (lição do [[UX4]]-b) — a F1 lista o que é exclusivo de cada tela — MAN-UX28-REG-DECISOES | Baixa | 🔲 |
-| UX30 | **Cenário de rookies do cap projector não é reiniciado ao trocar de time pelo seletor** — colateral medido na F1 do [[UX28]]: `scenario` (Set de sids) e `keepState` são estado de módulo e `loadTeam()` não os limpa ([cap_projector.html:111-131](templates/cap_projector.html#L111-L131)); o `refreshScenario` seguinte posta os `rookie_sids` do time ANTERIOR no `/budget` do time novo, inflando folha e "cortar ≥N" de um time que não escolheu aqueles rookies. O board é global (`/api/cap_projector/rookies` não tem parâmetro de time). ⭐ **Chegada por URL não sofre** (load limpo) — logo o fix é **independente** da F2 do [[UX28]] e não a bloqueia. Reachable hoje: **287 rookies `in_class` na season 2026** (contagem no banco local; o clear do passo 5 ainda não rodou). Fix candidato: limpar `scenario`/`keepState` no `loadTeam` — ⛔ não arbitrado (há leitura alternativa de que o cenário de cortes seja estado do usuário, não do time) — MAN-UX28-REG-DECISOES. **Decidido 11/12 (MAN-C2-REFINE):** o cenário é do time exibido e reinicia inteiro ao trocar de time; entra como **fatia 0 do [[C2]]**. **F2 11/12 (MAN-UX30):** `resetScenario()` no `loadTeam` (zera rookies e keep/corte, avança `scenarioSeq`, redesenha o board) + guarda de ordem da carga do time; suíte `cap_projector_scenario_test.py` (6, controle positivo embutido) e ponta a ponta Playwright verdes. **Correção 11/12 (MAN-C2-F2A):** só 19 de 34 suítes rodaram na sessão; as 15 restantes rodaram no parecer da F2A sobre `154b9be`, todas verdes | Baixa | ⚠️ (implementado 11/12; aguardando smoke em prod do owner + hash live conferido no Render) |
+| UX30 | **Cenário de rookies do cap projector não é reiniciado ao trocar de time pelo seletor** — colateral medido na F1 do [[UX28]]: `scenario` (Set de sids) e `keepState` são estado de módulo e `loadTeam()` não os limpa ([cap_projector.html:111-131](templates/cap_projector.html#L111-L131)); o `refreshScenario` seguinte posta os `rookie_sids` do time ANTERIOR no `/budget` do time novo, inflando folha e "cortar ≥N" de um time que não escolheu aqueles rookies. O board é global (`/api/cap_projector/rookies` não tem parâmetro de time). ⭐ **Chegada por URL não sofre** (load limpo) — logo o fix é **independente** da F2 do [[UX28]] e não a bloqueia. Reachable hoje: **287 rookies `in_class` na season 2026** (contagem no banco local; o clear do passo 5 ainda não rodou). Fix candidato: limpar `scenario`/`keepState` no `loadTeam` — ⛔ não arbitrado (há leitura alternativa de que o cenário de cortes seja estado do usuário, não do time) — MAN-UX28-REG-DECISOES. **Decidido 11/12 (MAN-C2-REFINE):** o cenário é do time exibido e reinicia inteiro ao trocar de time; entra como **fatia 0 do [[C2]]**. **F2 11/12 (MAN-UX30):** `resetScenario()` no `loadTeam` (zera rookies e keep/corte, avança `scenarioSeq`, redesenha o board) + guarda de ordem da carga do time; suíte `cap_projector_scenario_test.py` (6, controle positivo embutido) e ponta a ponta Playwright verdes. **Correção 11/12 (MAN-C2-F2A):** só 19 de 34 suítes rodaram na sessão; as 15 restantes rodaram no parecer da F2A sobre `154b9be`, todas verdes  · **✅ 14/12 (MAN-C2-FASE1-CLOSE):** smoke de prod do owner sobre o deploy com o `03a7659` — troca de time e volta com cenário limpo | Baixa | ✅ 14/12/2026 (smoke de prod do owner — troca de time e volta com cenário limpo, inclusive com troca simulada; **detalhe no archive**) |
 | OPS3 | **CSS morto do antigo layout de cap do detalhe de time** — colateral da F1 do [[UX28]]: `.team-detail-cap-layout` (+ media query + 2 regras descendentes), `.cap-breakdown-grid`, `.cap-breakdown-stat` (+ 2 overrides escopados) e `.cap-by-pos-table` **não têm consumidor em nenhum template** — foram substituídos pela status bar do [[UX4]]-c e sobreviveram só na citação de um comentário. Faixa medida: ~34 linhas em [style.css:2176-2209](static/style.css#L2176-L2209). ⛔ **Escopo estrito: só o que JÁ está morto hoje**; as ~150 linhas de `.team-detail-*`/`.team-status-bar`/`.pos-chip*`/`.team-cap-progress` estão **VIVAS** (a Opção 1 do [[UX28]] mantém o detalhe de time) e só órfãm sob o [[UX29]] — anotadas como dependentes dele, fora deste escopo. ⚠️ Toca `static/style.css` ⇒ o **gate visual do [[O7]]** se aplica (`tools/visual_probe/cli.py` exit 0 antes do push). Globais `.stat-num`/`.stat-label` **não** entram (usados em admin, espn_import, league, lottery_audit) — MAN-UX28-REG-DECISOES | Baixa | 🔲 |
 | OFF26-33 | **Membros INVISÍVEIS do censo do [[OFF26-32]]** — jogador adquirido em `fa_auction` e depois **claimado por waiver** teve o canal **reescrito pelo passo 6 do rebuild [[F8]]** (último evento ativo vence: `fa_auction` → `fa_waiver`) e **saiu do filtro do censo** — logo o runner de 20/08 **não o corrige**. ⭐ **Caso provado: AD Mitchell (sid 11625)** — contrato do leilão FA de 31/08/2025 deveria dar `cy=2` em 2026, e a sonda **MAN-WV1-VERIFY-PROD confirmou `cy=3` no banco VIVO**; achado colateral da F1 do [[WV1]]. ⛔ **O defeito de contagem existe sob QUALQUER regra de janela** — é independente da decisão estrita × lock-aware. Escopo: **F1 própria** para dimensionar a subcoorte (varredura pelo **histórico de eventos**, ⛔ nunca por `acquisition_type`, que é justamente o campo reescrito) + correção pela **mesma porta canônica** do [[OFF26-32]]. Sem urgência de cap (o caso âncora está a $2; efeito é na renovação) — MAN-WV1-DOCS-F1 | Média (sugerida) | 🔲 |
 | UX31 | **Contagem de vaga com IR: cap projector e League Hub usam réguas DIFERENTES lado a lado** — 🔲 **EM ANÁLISE, suspenso até a liga definir a regra de IR** ([[OFF26-12]] reaberto). ↩️ **Reescrita da sessão `...-FECHA` REVERTIDA:** o sintoma volta a ser **contradição entre dois indicadores** (e não "sinal invertido") e o **fork de desenho está restaurado — congelado, não morto** ((A) alinhamento × (B) simulador; ⛔ escolher exige saber qual régua vale). ⭐ **PERGUNTA ABERTA registrada:** *a régua do board do leilão e a régua do limite de roster na temporada podem ser legitimamente diferentes, e a medição disponível cobre apenas a primeira* — board **medido** (draft fake, J. Higgins: IR ocupa), temporada **sem medição** (Sleeper tem slots de IR próprios; regulamento 1.3 diz que não integram o total). Se confirmar, **a contagem de ativos NÃO está errada** — são duas superfícies, não uma régua invertida. **Via de verificação (owner):** a **configuração da liga real** informa se o slot de IR conta no limite em temporada — ⭐ **consulta, não experimento**; não toca board. ✅ **FORA da suspensão — achado do Hub FIRME:** para time com IR e sem obrigação de corte o card **não dá sinal algum de que há IR** (o `{% if cut_needed > 0 %}` esconde a linha inteira) — **defeito sob QUALQUER régua, pode avançar sem a decisão de liga**. ⭐ **Lição de método registrada** (reincidência do padrão de superfície, p/ o [[MAN-METH-REG]]): **compatível não é discriminante — testar contra a superfície real**; a generalização chegou **redigida como premissa no prompt** e o gate de refutação a aceitou sem testar a 2ª superfície. ⛔ Mantidos: gate de mockup, folha imóvel ([[OFF26-16]], ≠ [[IR-CLEANUP]]), keeper sheet fora de escopo — MAN-UX-IR-SLOTS-REG/MAN-OFF26-12-UX31-REG-FECHA/**MAN-OFF26-12-UX31-REG-REVERTE** | Média | 🔲 |
@@ -5063,7 +5063,8 @@ season), `planning_target_season`, `rollover_blocks_urn` e o contrato externo do
 ⚠️ 11/12 (MAN-UX30) · fatia 1 entregue 11/12 (MAN-C2-F2A + MAN-C2-F2A-FIX, em produção) ·
 **respecificado em duas fases 14/12 (MAN-C2-REFINE2)** · **fase 1 parcialmente entregue 14/12
 (MAN-C2-F2B: fotografia do cap) ⚠️ aguardando smoke em prod** · **troca entregue 14/12
-(MAN-C2-F2C) ⚠️ aguardando smoke em prod: fase 1 completa**. O item segue 🔲 até a fase 2 ([[C3]]).
+(MAN-C2-F2C)** · **fase 1 ✅ validada em produção 14/12 (MAN-C2-FASE1-CLOSE)**. O item segue 🔲
+até a fase 2 ([[C3]]).
 
 #### ⭐ ESPECIFICAÇÃO VIGENTE (MAN-C2-REFINE2, 14/12/2026): duas fases, fotografia agora e projeção depois
 
@@ -5195,7 +5196,7 @@ módulo puro e a suíte ficam.
 5. **Link para `/trades`:** com pré-seleção pelos parâmetros do M14 (time e jogador) ou link
    simples.
 
-#### Fase 1, fotografia do cap (MAN-C2-F2B, 14/12/2026) — ⚠️ aguardando smoke em produção
+#### Fase 1, fotografia do cap (MAN-C2-F2B, 14/12/2026) — ✅ smoke em produção 14/12/2026
 
 A fase 1 fica **parcialmente entregue**: a fotografia está pronta, e a troca é a próxima F2.
 
@@ -5297,7 +5298,7 @@ A fase 1 fica **parcialmente entregue**: a fotografia está pronta, e a troca é
 **Para ✅ da fase 1:** a troca (próxima F2) e o smoke do owner em produção, depois de confirmar
 no painel do Render que o deploy live é o commit desta sessão. O C2 segue 🔲.
 
-#### Fase 1, simulação de troca (MAN-C2-F2C, 14/12/2026) — ⚠️ aguardando smoke em produção
+#### Fase 1, simulação de troca (MAN-C2-F2C, 14/12/2026) — ✅ smoke em produção 14/12/2026
 
 Com a troca, a fase 1 fica **entregue por inteiro**. O C2 segue 🔲 até a fase 2 ([[C3]]).
 
@@ -5385,6 +5386,37 @@ Com a troca, a fase 1 fica **entregue por inteiro**. O C2 segue 🔲 até a fase
 
 **Para ✅ da fase 1:** o smoke do owner em produção, depois de confirmar no painel do Render que o
 deploy live é o commit desta sessão. O C2 segue 🔲 até a fase 2.
+
+#### Fase 1 validada em produção (MAN-C2-FASE1-CLOSE, 14/12/2026) — ✅
+
+Smoke do owner em produção, em 14/12/2026, sobre o deploy que contém o `03a7659` (a troca visível
+só existe a partir desse commit; [[PROC1]] cumprido pelo owner). Time Cangaceiros da Colina:
+
+| Caso | Obtido em produção |
+|---|---|
+| Título e tabela | "Planejador de elenco 2026" com a tag de folha corrente; sem colunas de temporadas futuras ✓ |
+| Base | folha $150, restante $50, 22/22 ativos +1 IR ✓ |
+| Chega Ja'Marr Chase | folha $209 (= 150 + 59), restante −$9, estouro sinalizado, 23/22 ativos com "cortar ≥1", grupo de chegadas no topo, link "Montar troca com Pitbull do Samba" ✓ |
+| Marvin Harrison sai | folha $167 (= 209 − 42), restante $33, 22/22 ativos, linha marcada como saída na troca ✓ |
+| Troca de time e volta | cenário limpo ✓ |
+| Time de origem | elenco do Pitbull do Samba inalterado ✓ |
+
+- Os números de produção diferem da validação em cópia local ($129 / $71, 21 ativos + 2 IR)
+  porque o elenco vivo é outro; as variações (+$59 e −$42) são as mesmas.
+- A fatia 1 (horizonte, MAN-C2-F2A) não tem smoke próprio a fazer: o horizonte saiu da tela na
+  F2B, e o smoke confirma a ausência dele.
+
+##### Pendências de acabamento (achados de texto do owner no smoke, ⛔ sem correção nesta sessão)
+
+1. **Aviso de budget insuficiente com zero vagas.** Com o roster cheio, o aviso de budget
+   insuficiente aparece mesmo sem vaga a preencher.
+2. **"Projeção acima do cap" no modo corrente.** O aviso de estouro fala em "projeção" quando a
+   tela mostra a folha corrente.
+3. **"Budget Draft Bruto" duplica o "Restante".** Os dois campos da barra mostram o mesmo número.
+4. **Salário de quem sai sem o risco.** Na linha marcada "sai na troca", a célula do salário fica
+   esmaecida, mas não riscada como as outras (já notado no relatório da F2C).
+
+**Estado:** fase 1 ✅. O C2 segue 🔲 pela fase 2 ([[C3]]) e por estas pendências de acabamento.
 
 #### ESPECIFICAÇÃO ANTERIOR (MAN-C2-REFINE, 11/12/2026): ⛔ SUPERADA em 14/12/2026 (MAN-C2-REFINE2)
 
@@ -9439,107 +9471,6 @@ listas de navbar com 12 times cada.
 **Cross-refs:** [[UX28]] (F1 e decisões), [[UX17]], [[UX24]], [[UX4]]/[[UX4-b]], [[L1]],
 [[L3]], [[S3]], [[S4]], [[M17]], [[OPS3]], [[C2]] (planejador de elenco no projector — escolhido
 para não criar uma quarta superfície de time).
-
----
-
-### UX30 — Cenário de rookies do cap projector não reinicia ao trocar de time no seletor
-⚠️ **IMPLEMENTADO 11/12/2026 (MAN-UX30, fatia 0 do [[C2]]) — aguardando smoke em produção do owner
-(gate [[PROC1]])** — Registrado 19/08/2026 (MAN-UX28-REG-DECISOES) — Prioridade **Baixa** —
-**bug real**, achado colateral da F1 do [[UX28]]; fix **independente** da F2 daquele item.
-
-**O comportamento medido:** `scenario` (Set de `sleeper_player_id` dos rookies do cenário) e
-`keepState` (toggles keep/corte) são **estado de módulo** do `cap_projector.html`;
-`loadTeam(name)` ([cap_projector.html:111-131](templates/cap_projector.html#L111-L131)) troca o
-`teamData` e re-renderiza, mas **não limpa nenhum dos dois**. O `refreshScenario()` que roda em
-seguida posta `rookie_sids: [...scenario]` — os rookies do time **anterior** — no `/budget` do
-time **novo**.
-
-**Efeito:** folha, Bid Máximo, spots e o indicador **"cortar ≥N"** ([[UX25]]-b) do time recém-
-selecionado saem inflados por rookies que aquele time não escolheu. É **exibição**, não
-escrita: o `/budget` é projeção pura, nenhum contrato é gravado.
-
-**O board é global:** `/api/cap_projector/rookies` não tem parâmetro de time (lista a classe
-entrante menos os já rosterados por **qualquer** time), e `loadRookies()` roda **uma vez** no
-load — por isso o cenário é naturalmente transversal aos times.
-
-⭐ **Chegada por URL NÃO sofre** (load limpo, estado zerado) ⇒ o fix **não bloqueia** a F2 do
-[[UX28]] e vice-versa.
-
-**Reachable hoje, não teórico:** **287 rookies com `in_class=1` na season 2026** (contagem
-read-only no banco **local**; o `clear_rookie_espn_store` do passo 5 ainda não rodou). Menos os
-36 já rosterados pelo reparo do [[OFF26-26]], o board segue populado.
-
-**Fix candidato (⛔ NÃO arbitrado):** limpar `scenario` e `keepState` no `loadTeam`. Há leitura
-alternativa defensável — o cenário de **cortes** (`keepState`) pode ser lido como estado do
-usuário comparando times, e nesse caso só o `scenario` de rookies seria zerado. **Decisão do
-owner na F2 deste item.**
-
-**Cross-refs:** [[UX28]] (F1 que mediu), [[UX25]] (o indicador afetado), [[UX23]] (fase do
-projector), [[DP1]]/[[DP2]] (o board e a cadeia única de planejamento), [[C2]] (acrescenta
-estado de cenário ao projector — a questão 8 da F1 do C2 pergunta se este fix vem antes).
-
-**✅ DECISÃO DO OWNER (11/12/2026, MAN-C2-REFINE):** **o cenário pertence ao time exibido e
-reinicia ao trocar de time** — fecha a leitura alternativa acima a favor de zerar o cenário
-inteiro (rookies **e** keep/corte) no `loadTeam`. **Entra como fatia 0 do [[C2]]**, antes do
-horizonte, porque o C2 acrescenta estado de cenário do mesmo tipo e cada aquisição simulada
-herdaria o vazamento. Nota da F1 do C2: o `keepState` é por `player.id` e não vaza entre times,
-mas sobrevive à ida e volta; a decisão o zera também. Status e prioridade deste item inalterados.
-
-#### F2 — implementação (11/12/2026, MAN-UX30) — ⚠️ aguardando smoke em produção
-
-**Análise prévia (confirmada pelo owner antes de implementar):**
-- **Estado de módulo do template:** 10 itens. São simulação `scenario` e `keepState`, os dois
-  zerados. `scenarioSeq` é controle e é avançado no reset, para descartar uma resposta do
-  `/budget` do time anterior ainda em voo. **Busca e filtro do board** (`rkSearch`/`rkPos`)
-  **ficam**: são navegação na lista global, não simulação (decisão do owner).
-- **O board precisa ser redesenhado no reset**, senão as linhas seguem destacadas com
-  "− Remover". A listagem não muda.
-- **Achado incluído por decisão do owner (opção a):** a carga do time (`fetch` do `loadTeam`)
-  não tinha guarda de ordem. Na troca rápida A → B → A, a resposta de B podia chegar por último e
-  a tela terminava mostrando B com o seletor em A.
-- **Réplica:** nenhuma. O estado de cenário e o POST no `/budget` só existem neste template.
-- **Achado de implementação:** a chamada inicial `loadTeam(...)` ficava **antes** do
-  `const scenario`. Com o reset síncrono, a primeira carga cairia na zona morta temporal
-  (`ReferenceError`). A chamada foi movida para o fim do script, ao lado do `loadRookies()`;
-  as duas cargas são assíncronas e a ordem efetiva não muda.
-
-**O que mudou (só [cap_projector.html](templates/cap_projector.html)):** `resetScenario()` (zera
-`scenario` e `keepState`, avança `scenarioSeq`, redesenha as listas do board), chamada no início
-do `loadTeam`. Guarda `loadSeq` na carga do time. Chamada inicial movida para depois das
-declarações. ⛔ Nada no servidor, no cálculo de budget, no motor nem na listagem do board.
-
-**Validação:**
-- **Suíte nova `cap_projector_scenario_test.py` (6):** o `<script>` real roda no node com DOM e
-  `fetch` falsos e confere os corpos do `/budget` contra uma chegada direta em quatro casos: sem
-  troca, troca para B, volta a A e corrida A → B → A. Mais 4 guardas estáticas, que rodam
-  também sem node. ⭐ **Controle positivo embutido:** o mesmo roteiro sobre o template com o fix
-  removido precisa falhar. Rodado também contra o template **real** anterior ao fix
-  (`git show HEAD:`): reproduz os três defeitos (B recebe `r1`/`r2`; A volta com o corte; a
-  corrida termina em B).
-- **Ponta a ponta (Playwright, cópia do banco, script fora do commit):** times Cangaceiros da
-  Colina (A) e AlexTheDawg (B). Na cópia foram inseridos 2 rookies de fixture para a season-alvo,
-  porque o store local está vazio. O boot da cópia rodou o bootstrap do CSV e baixou o pool do
-  Sleeper (GET só de leitura, na pasta temporária); as referências usam a mesma cópia.
-  - Sem troca: 2 rookies + 1 corte mudam a barra ($137 → $181) e o corpo leva `FX1`/`FX2` e 22
-    mantidos de 23.
-  - Troca para B: corpo e barra **idênticos** à chegada direta, 0 rookies, board sem "Remover".
-  - Volta para A: corpo e barra idênticos à chegada direta, 0 linhas cortadas, 0 rookies.
-  - Corrida A → B → A com a carga de B segurada até o fim: seletor e board em A, barra idêntica à
-    chegada direta em A.
-- **Suítes:** as 18 do `CLAUDE.md` + a nova, todas verdes. Gate visual O7 com exit 0. ⚠️ A sonda
-  não cobre a página do cap projector (mede `/league`, `/team`, roster e picks); a página foi
-  exercitada pela ponta a ponta.
-- **⚠️ Correção (11/12/2026, MAN-C2-F2A — premissa 6 do owner):** o registro acima está
-  incompleto. O repositório tinha **34** arquivos de teste, e a lista do `CLAUDE.md` só nomeava
-  19; as **outras 15 não rodaram nesta sessão** (`contract_year_correction`, `espn_prov_badge`,
-  `off26_32_fix`, `off26_37_a_fix`, `off26_37_b_fix`, `off26_42_fix`, `pick_consumed`,
-  `picks_inventory`, `planning_target`, `roster_excess`, `sync_freeze`, `sync_stub_season`,
-  `trilha_fa_proj`, `wv1_fix_coorte_b`, `wv1_fix_coorte`). Elas rodaram no parecer da F2A, sobre
-  o código do commit `154b9be`, e **passaram todas**. A lista do `CLAUDE.md` foi corrigida na
-  mesma sessão, e a página do planejador passou a ser coberta pela sonda.
-
-**Para ✅:** smoke do owner em produção, depois de confirmar no painel do Render que o deploy
-live é o commit desta F2.
 
 ---
 
