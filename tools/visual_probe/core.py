@@ -116,7 +116,29 @@ PAGES = [
                 "documento: a 390px ela transbordava a página antes do contêiner de "
                 "rolagem.",
     },
+    {
+        # C3 fatia 3 (MAN-C3-F2C, V1): o modo de projeção só existe com uma execução do
+        # estimador gravada. A `preparo` escreve SÓ na cópia temporária do banco (13
+        # semanas de produção sintética + o estimador REAL); o `clique` liga o modo depois
+        # de `antes` aparecer, e `espera` prova que a faixa chegou do servidor.
+        "nome": "planejador_projecao",
+        "rota": "/cap_projector",
+        "servidor": True,
+        "preparo": "projecao_sintetica",
+        "antes": "#proj-cap-bar",
+        "clique": "#modo-projecao",
+        "espera": "#proj-nota",
+        "geometria": [".page-header", "#proj-cap-bar", ".toolbar"],
+        "anatomia": None,
+        "nota": "C3 fatia 3: planejador no modo de projeção (faixa piso × estimativa, "
+                "seletor, texto da estimativa, colunas e etiquetas novas). Banco da cópia "
+                "preparado com produção sintética; nada toca o banco real.",
+    },
 ]
+
+# Preparações conhecidas pelo driver (cli.PREPAROS). Página que pede uma preparação fora
+# desta lista é recusada pela validação da config.
+PREPAROS = ("projecao_sintetica",)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -330,6 +352,12 @@ def validar_config(pages=None, widths=None, conhecidos=None) -> list:
             # sem seletor de espera, a medição poderia ocorrer antes dos fetches — e
             # uma página vazia não transborda nada: seria verde sem prova.
             problemas.append(f"página {p.get('nome')} servida sem seletor `espera`")
+        if p.get("clique") and not (p.get("servidor") and p.get("antes")):
+            # clicar antes de a página montar clicaria em nada — e mediria a outra tela.
+            problemas.append(f"página {p.get('nome')} com `clique` sem servidor e `antes`")
+        if p.get("preparo") and p["preparo"] not in PREPAROS:
+            problemas.append(f"página {p.get('nome')} com preparo desconhecido "
+                             f"`{p['preparo']}`")
         if p.get("anatomia") and not {"grupo", "linhas"} <= set(p["anatomia"]):
             problemas.append(f"anatomia incompleta em {p.get('nome')}")
     larguras = [w["px"] for w in widths]

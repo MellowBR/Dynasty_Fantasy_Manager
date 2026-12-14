@@ -136,19 +136,43 @@ def run_estimate(season: int | None = None, pool=None) -> dict:
     if CapEstimateRun.query.filter_by(run_id=res["run_id"]).first():
         return {"available": True, "run_id": res["run_id"], "written": False}
     try:
-        db.session.add(CapEstimateRun(
+        novo = CapEstimateRun(
             run_id=res["run_id"], base_season=res["base_season"],
             target_season=res["target_season"], method_version=res["method_version"],
             weeks_json=json.dumps(res["weeks"]), curve_source=res["curve_source"],
             curve_hash=res["curve_hash"], contracts_hash=res["contracts_hash"],
             summary_json=json.dumps(res["summary"], ensure_ascii=False),
-            payload_json=json.dumps(res["payload"], ensure_ascii=False, sort_keys=True)))
+            payload_json=json.dumps(res["payload"], ensure_ascii=False, sort_keys=True))
+        db.session.add(novo)
+        db.session.flush()
+        pruned = prune_runs(novo)
         db.session.commit()
     except Exception:
         db.session.rollback()
         raise
     return {"available": True, "run_id": res["run_id"], "written": True,
-            "summary": res["summary"]}
+            "pruned": pruned, "summary": res["summary"]}
+
+
+def prune_runs(keep) -> int:
+    """Retenção R1 (MAN-C3-F2C, decisão do owner 14/12/2026): uma execução por conjunto
+    de semanas. Apaga as execuções da MESMA temporada-base, do MESMO conjunto de semanas
+    (semanas + hash + revisão, o `weeks_json`) e da MESMA versão de método que `keep`,
+    mantendo `keep` (a recém-gravada). Conjuntos de semanas diferentes nunca se apagam:
+    sobra a estimativa congelada de cada semana, e a última de todas serve à medição do
+    erro na substituição (decisão 7). Roda na transação de quem grava; não faz commit."""
+    from models import CapEstimateRun
+    q = (CapEstimateRun.query
+         .filter(CapEstimateRun.base_season == keep.base_season,
+                 CapEstimateRun.weeks_json == keep.weeks_json,
+                 CapEstimateRun.method_version == keep.method_version,
+                 CapEstimateRun.id != keep.id))
+    n = 0
+    for r in q.all():
+        from models import db
+        db.session.delete(r)
+        n += 1
+    return n
 
 
 def latest(include_payload: bool = True) -> dict:

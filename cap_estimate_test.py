@@ -280,8 +280,10 @@ class TestExecucoes(_OrmBase):
         self.forbidden.clear()   # a escrita do Player é do próprio teste
         c = cap_estimate.run_estimate(pool=self.POOL)
         self.assertTrue(c["written"])
-        self.assertEqual(len(self.runs()), 3)
-        self.assertEqual(self.runs()[0].run_id, a["run_id"])
+        # Retenção R1 (MAN-C3-F2C): a execução `b` (mesmo conjunto de semanas 1–14) é
+        # substituída por `c`; a de 1–13 (`a`) é de outro conjunto e fica.
+        self.assertEqual(c["pruned"], 1)
+        self.assertEqual([r.run_id for r in self.runs()], [a["run_id"], c["run_id"]])
 
     def test_indisponivel_com_menos_de_13_semanas(self):
         import cap_estimate

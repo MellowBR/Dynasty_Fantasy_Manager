@@ -19,7 +19,7 @@ salary_bp = Blueprint("salary", __name__)
 
 
 # ── L3: composição ÚNICA "salário-base → roster sintético → draft_budget" ─────
-def compose_budget(players, projected=True, extra_salaries=()):
+def compose_budget(players, projected=True, extra_salaries=(), base=None):
     """Budget de um elenco sobre a BASE SALARIAL escolhida — fonte única (L3).
 
     Era a composição inline do POST `/budget` do cap projector: montar um roster
@@ -36,12 +36,19 @@ def compose_budget(players, projected=True, extra_salaries=()):
       duplicaria) e a régua do **Bid Máximo** da `/league` e da keeper sheet.
     - `extra_salaries`: salários que ocupam spot sem ser Player do roster — hoje só
       os rookies do cenário do board DP2.
+    - `base` (C3 fatia 3, MAN-C3-F2C): mapa `player.id → salário` que, quando dado,
+      substitui a base acima — é o piso ou a estimativa da execução gravada do
+      estimador, nos dois extremos da faixa do modo de projeção. Sem ele (padrão), o
+      comportamento é o de sempre; `/league` e `/team` nunca o passam (teste).
 
     ⛔ Nenhuma aritmética de cap aqui: quem soma, conta vagas e reserva o $1 por vaga
     segue sendo `salary_engine.draft_budget` (fonte única, [[OFF26-18]]).
     """
-    base = project_next_salary if projected else (lambda p: p.salary)
-    roster = [SimpleNamespace(salary=base(p), is_dropped=False)
+    if base is not None:
+        sal = lambda p: base[p.id]                       # noqa: E731
+    else:
+        sal = project_next_salary if projected else (lambda p: p.salary)
+    roster = [SimpleNamespace(salary=sal(p), is_dropped=False)
               for p in players if not getattr(p, "is_dropped", False)]
     roster += [SimpleNamespace(salary=s, is_dropped=False) for s in extra_salaries]
     return draft_budget(roster)
@@ -70,10 +77,14 @@ def cap_projector_page():
     # Usuário sem time vinculado → "" (nenhuma opção pré-selecionada).
     my_team = current_user.team_rel
     target_season, mode = _planning_ctx()   # UX23: títulos e JS recebem do servidor
+    # C3 fatia 3 (MAN-C3-F2C, U1): o seletor de modo só existe com projeção disponível.
+    import cap_projection
+    pctx = cap_projection.context()
     return render_template("cap_projector.html",
                            teams=[t.name for t in teams],
                            my_team=my_team.name if my_team else "",
-                           target_season=target_season, mode=mode)
+                           target_season=target_season, mode=mode,
+                           projecao=cap_projection.meta(pctx) if pctx else None)
 
 
 @salary_bp.route("/salary_history")
@@ -190,7 +201,7 @@ def cap_projector_data(team_name):
             "season": last_import.season,
         }
 
-    return jsonify({
+    resp = {
         "team": team.to_dict(),
         "players": player_data,
         "budget": budget,
@@ -199,7 +210,20 @@ def cap_projector_data(team_name):
         # UX23: o cliente rotula colunas/título por aqui — nenhuma derivação no JS.
         "target_season": target_season,
         "mode": mode,
-    })
+    }
+    # C3 fatia 3 (MAN-C3-F2C, T1): só com `?projecao=1` a resposta ganha o bloco
+    # `projecao` e o campo `proj` por jogador (prontos no servidor). Sem o parâmetro, a
+    # resposta é a de antes (teste).
+    if request.args.get("projecao") == "1":
+        import cap_projection
+        pctx = cap_projection.context()
+        if pctx is None:
+            resp["projecao"] = {"disponivel": False}
+        else:
+            resp["projecao"] = cap_projection.meta(pctx)
+            for row, p in zip(player_data, players):
+                row["proj"] = cap_projection.player_projection(p, pctx)
+    return jsonify(resp)
 
 
 @salary_bp.route("/api/cap_projector/<path:team_name>/budget", methods=["POST"])
@@ -309,8 +333,31 @@ def cap_projector_budget(team_name):
         sal = year1_salary("rookie_draft", 0, adj)
         scenario.append({"sleeper_player_id": sid, "projected_salary": sal})
 
-    budget = compose_budget(kept, projected=projected,
-                            extra_salaries=[r["projected_salary"] for r in scenario])
+    # C3 fatia 3 (MAN-C3-F2C): `projecao: true` → faixa piso × estimativa da execução
+    # gravada, nos dois extremos pela MESMA composição (`compose_budget(base=...)`).
+    # Rookies do board não entram (R-a). Indisponível → `projecao.disponivel=False` e o
+    # resto da resposta é a fotografia de sempre.
+    proj_extra, pctx = {}, None
+    if data.get("projecao") is True:
+        import cap_projection
+        pctx = cap_projection.context()
+        if pctx is None:
+            proj_extra = {"projecao": {"disponivel": False}}
+    if pctx is not None:
+        scenario = []
+        kept_p, base_piso, base_est = cap_projection.bases(kept, pctx)
+        b_piso = compose_budget(kept_p, base=base_piso)
+        budget = compose_budget(kept_p, base=base_est)
+        tgt = pctx["target_season"]
+        proj_extra = {
+            "projecao": cap_projection.meta(pctx),
+            "faixa": cap_projection.band_payload(b_piso, budget, tgt),
+        }
+        avisos = cap_projection.band_avisos(b_piso, budget, tgt, _budget_avisos)
+    else:
+        budget = compose_budget(kept, projected=projected,
+                                extra_salaries=[r["projected_salary"] for r in scenario])
+        avisos = _budget_avisos(budget, projected)
 
     # UX25-b: obrigação de corte VIVA — recalculada aqui porque este POST já roda a
     # cada toggle (F10: o cliente exibe, não agrega). Mesma régua do UX25: limite =
@@ -323,11 +370,15 @@ def cap_projector_budget(team_name):
     extra = {}
     if incoming or out_ids:
         extra = _trade_payload(team, incoming, out_ids)
+        if pctx is not None:
+            for row, p in zip(extra["incoming"], incoming):
+                row["proj"] = cap_projection.player_projection(p, pctx)
     return jsonify({
         **extra,
+        **proj_extra,
         "team": team.name,
         "budget": budget,
-        "avisos": _budget_avisos(budget, projected),
+        "avisos": avisos,
         "cap_pct": min(100.0, budget["keeper_salaries"] / budget["salary_cap"] * 100.0),
         "shortfall": max(0, -budget["usable_draft_budget"]),
         "scenario_count": len(scenario),

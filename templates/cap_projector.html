@@ -29,6 +29,14 @@
   </select>
   <button class="btn btn-secondary" onclick="toggleAll(true)">Manter todos</button>
   <button class="btn btn-danger-outline" onclick="toggleAll(false)">Cortar todos</button>
+  {# C3 fatia 3 (MAN-C3-F2C, T1/U1): o seletor só existe com projeção disponível — sem
+     ela, a tela é a fotografia de sempre. Alternar preserva o cenário. #}
+  {% if projecao %}
+  <div class="modo-seletor" role="group" aria-label="Modo do planejador">
+    <button type="button" id="modo-fotografia" class="modo-btn active" onclick="setModo(false)">Fotografia {{ target_season }}</button>
+    <button type="button" id="modo-projecao" class="modo-btn" onclick="setModo(true)">Projeção {{ projecao.target_season }} (estimativa)</button>
+  </div>
+  {% endif %}
 </div>
 
 {# C2 fase 1, troca (MAN-C2-F2C): o owner traz jogadores de OUTROS times para o cenário do
@@ -49,7 +57,7 @@
 <div id="proj-cap-bar" class="cap-summary-card cap-summary-sticky" style="display:none">
   <div class="cap-summary-grid">
     <div class="cap-summary-item">
-      <span class="cap-label">{% if mode == 'corrente' %}Cap {{ target_season }} (corrente){% else %}Cap Projetado {{ target_season }}{% endif %}</span>
+      <span class="cap-label" id="proj-total-label">{% if mode == 'corrente' %}Cap {{ target_season }} (corrente){% else %}Cap Projetado {{ target_season }}{% endif %}</span>
       <span class="cap-value" id="proj-total">—</span>
     </div>
     <div class="cap-summary-item">
@@ -73,9 +81,12 @@
       <span class="cap-value" id="proj-roster">—</span>
     </div>
   </div>
-  <div class="cap-bar" style="margin-top:.75rem">
+  <div class="cap-bar" id="proj-bar-track" style="margin-top:.75rem">
     <div class="cap-bar-fill" id="proj-bar" style="width:0%"></div>
+    <div class="cap-bar-extra" id="proj-bar-extra" style="width:0%"></div>
   </div>
+  {# C3 fatia 3: texto obrigatório ao lado da estimativa — vem pronto do servidor. #}
+  <p id="proj-nota" class="proj-nota text-dim" style="display:none"></p>
   <div id="proj-warnings"></div>
 </div>
 
@@ -91,6 +102,8 @@
 {# C2 fase 1 (MAN-C2-F2B, ajuste do owner): sem classe capturada para o alvo, a seção
    encolhe para UMA linha neutra (#rookie-empty) e o bloco inteiro (#rookie-board) fica
    oculto; volta inteiro quando a classe existir. Sem instrução de admin na tela. #}
+{# C3 fatia 3 (R-a): no modo de projeção o board inteiro fica oculto; o estado fica. #}
+<div id="rookie-zone">
 <p id="rookie-empty" class="text-dim" style="display:none;margin-top:2rem"></p>
 <div class="rookie-board" id="rookie-board" style="margin-top:2.5rem;display:none">
   <div class="page-header" style="margin-bottom:.6rem">
@@ -117,6 +130,7 @@
 
   <div id="rookie-list-wrap" class="table-scroll"><div class="loading-msg">Carregando rookies...</div></div>
 </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -128,6 +142,10 @@
 const SEASON_ATUAL = {{ g_current_season }};
 const SEASON_PROJ = {{ target_season }};
 const MODE = {{ mode | tojson }};
+// C3 fatia 3 (MAN-C3-F2C): metadados da projeção (null = modo não oferecido, U1) e o
+// modo exibido. Os números do modo vêm prontos do servidor — o cliente só exibe.
+const PROJ_META = {{ projecao | tojson }};
+let PROJ = false;
 let teamData = null;
 let keepState = {};
 // C2 fase 1, troca (MAN-C2-F2C): ids de quem CHEGA (outros times) e de quem SAI na troca
@@ -157,12 +175,22 @@ function resetScenario() {
 
 function loadTeam(name) {
   resetScenario();
+  fetchTeam(name);
+}
+
+// Carga do time exibido. Com a projeção selecionada, pede os campos de projeção
+// (`?projecao=1`). Não mexe no cenário: alternar o modo o preserva (T1).
+function fetchTeam(name) {
   const seq = ++loadSeq;
   document.getElementById('proj-table-wrap').innerHTML = '<div class="loading-msg">Carregando...</div>';
-  fetch('/api/cap_projector/' + encodeURIComponent(name))
+  fetch('/api/cap_projector/' + encodeURIComponent(name) + (PROJ ? '?projecao=1' : ''))
     .then(r => r.json())
     .then(data => {
       if (seq !== loadSeq) return;   // carga obsoleta (troca de time mais nova em voo)
+      if (PROJ && data.projecao && data.projecao.disponivel === false) {
+        projecaoIndisponivel();
+        return;
+      }
       if (data.error) {
         document.getElementById('proj-table-wrap').innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
         return;
@@ -194,7 +222,8 @@ function render() {
 
   // D3: só no modo projetado entram "Sal <alvo>" e Δ (em corrente a folha gravada já é a
   // do alvo). Sem colunas de temporadas futuras — o horizonte é a fase 2.
-  const projHead = MODE === 'projetado' ? `<th>Sal ${SEASON_PROJ}</th><th>Δ</th>` : '';
+  const projHead = PROJ ? `<th>Gatilho de alta</th><th>Sal ${PROJ_META.target_season}</th>`
+                 : (MODE === 'projetado' ? `<th>Sal ${SEASON_PROJ}</th><th>Δ</th>` : '');
   // C2 troca (D3): o grupo "Chegam na troca (simulação)" fica no TOPO da mesma tabela,
   // num <tbody> próprio, preenchido pela resposta do /budget (linhas do mesmo helper do GET).
   let html = `<table class="data-table">
@@ -221,6 +250,7 @@ function render() {
         ${p.last_year ? '<span class="tag tag-renewal" title="Último ano do contrato: vence antes da próxima temporada">ANO 4</span>' : ''}
         ${p.needs_review ? '<span class="tag tag-review">REVISÃO</span>' : ''}
         ${out ? '<span class="tag tag-out">SAI NA TROCA</span>' : ''}
+        ${PROJ ? projTags(p) : ''}
       </td>
       ${rowTail(p, keep && !out)}
     </tr>`;
@@ -237,8 +267,48 @@ function rowTail(p, ativo) {
       <td>${p.contract_display}</td>
       <td>$${Math.round(p.salary)}</td>
       <td class="text-dim">${p.espn_ref_value ? '$' + Math.round(p.espn_ref_value) : '—'}${p.espn_prov ? ' <span class="tag tag-prov">PROV</span>' : ''}</td>
-      ${MODE === 'projetado' ? `<td class="${ativo ? '' : 'text-dim'}">$${p.next_salary}</td>${deltaCell(p.delta)}` : ''}
+      ${PROJ ? projCells(p, ativo) : (MODE === 'projetado' ? `<td class="${ativo ? '' : 'text-dim'}">$${p.next_salary}</td>${deltaCell(p.delta)}` : '')}
       <td class="acq-${p.acquisition_type}">${p.acquisition_type}</td>`;
+}
+
+// C3 fatia 3: células e etiquetas do modo de projeção — textos prontos do servidor
+// (`proj` de cada linha). Nenhuma conta aqui.
+function projCells(p, ativo) {
+  const x = p.proj || {};
+  const cls = !ativo ? 'text-dim' : (x.sobe ? 'proj-sobe' : '');
+  return `<td class="text-dim proj-gatilho">${escapeHtml(x.gatilho_texto || '—')}</td>
+      <td class="${cls}">${escapeHtml(x.sal_texto || '—')}${x.sobe ? ' ▲' : ''}</td>`;
+}
+
+function projTags(p) {
+  const x = p.proj || {};
+  const tags = (x.avisos || []).map(a =>
+    `<span class="tag tag-proj" title="${escapeHtml(a.dica)}">${escapeHtml(a.texto)}</span>`);
+  if (x.sem_estimativa) {
+    tags.push(`<span class="tag tag-proj" title="${escapeHtml(x.sem_estimativa_dica || '')}">SEM ESTIMATIVA</span>`);
+  }
+  return tags.join(' ');
+}
+
+// T1: alternar o modo preserva corte, saída e chegada; o board de rookies some na
+// projeção (R-a) e o estado dele fica guardado para a volta.
+function setModo(on) {
+  if (!PROJ_META || on === PROJ) return;
+  PROJ = on;
+  document.getElementById('modo-fotografia').classList.toggle('active', !on);
+  document.getElementById('modo-projecao').classList.toggle('active', on);
+  document.getElementById('rookie-zone').style.display = on ? 'none' : '';
+  if (teamData) fetchTeam(teamData.team.name);
+}
+
+// U1 em tempo de uso: o servidor disse que a projeção deixou de existir.
+function projecaoIndisponivel() {
+  PROJ = false;
+  const sel = document.querySelector('.modo-seletor');
+  if (sel) sel.remove();
+  document.getElementById('rookie-zone').style.display = '';
+  setTradeMsg('A projeção deixou de estar disponível.');
+  if (teamData) fetchTeam(teamData.team.name);
 }
 
 // C2 troca (D3): o grupo de chegadas e os links (D5) vêm da resposta do /budget.
@@ -256,6 +326,7 @@ function renderIncoming(rows, links, nota) {
         <span class="tag tag-sim">SIMULAÇÃO · de ${escapeHtml(p.origin_team || '—')}</span>
         ${p.is_on_ir ? '<span class="tag tag-ir">IR</span>' : ''}
         ${p.last_year ? '<span class="tag tag-renewal" title="Último ano do contrato: vence antes da próxima temporada">ANO 4</span>' : ''}
+        ${PROJ ? projTags(p) : ''}
       </td>
       ${rowTail(p, true)}
     </tr>`).join('')
@@ -330,9 +401,12 @@ function refreshScenario() {
     // UX23: modo corrente usa a base D9 (salário gravado — projected:false, o parâmetro
     // que a janela de cortes sempre usou); modo projetado segue o default.
     // C2 troca: `incoming_ids` (chegam de outros times) e `out_ids` (saem na troca).
-    body: JSON.stringify({kept_ids: keptIds, rookie_sids: [...scenario],
+    // C3 fatia 3: `projecao` pede a faixa piso × estimativa; rookies não entram (R-a).
+    // Na fotografia o corpo é o de sempre (sem a chave `projecao`).
+    body: JSON.stringify({kept_ids: keptIds, rookie_sids: PROJ ? [] : [...scenario],
                           projected: MODE === 'projetado',
-                          incoming_ids: sentIncoming, out_ids: [...outState]}),
+                          incoming_ids: sentIncoming, out_ids: [...outState],
+                          ...(PROJ ? {projecao: true} : {})}),
   })
     .then(r => r.json())
     .then(d => {
@@ -348,12 +422,24 @@ function refreshScenario() {
         return;
       }
       if (d.error) return;
+      if (PROJ && d.projecao && d.projecao.disponivel === false) {
+        projecaoIndisponivel();
+        return;
+      }
       renderIncoming(d.incoming || [], d.trade_links || [], d.trade_links_nota);
       const b = d.budget;
+      const fx = PROJ ? d.faixa : null;
       // ── barra sticky: budget integrado (cortes + rookies) ──
-      document.getElementById('proj-total').textContent = '$' + b.keeper_salaries;
-      document.getElementById('proj-remaining').textContent = '$' + b.raw_budget;
-      document.getElementById('proj-usable').textContent = '$' + b.usable_draft_budget;
+      // C3 fatia 3: na projeção, folha/restante/bid em faixa — textos prontos do servidor.
+      const lbl = document.getElementById('proj-total-label');
+      if (!lbl.dataset.foto) lbl.dataset.foto = lbl.textContent;
+      lbl.textContent = fx ? fx.rotulo_folha : lbl.dataset.foto;
+      document.getElementById('proj-total').textContent = fx ? fx.textos.folha : '$' + b.keeper_salaries;
+      document.getElementById('proj-remaining').textContent = fx ? fx.textos.restante : '$' + b.raw_budget;
+      document.getElementById('proj-usable').textContent = fx ? fx.textos.bid : '$' + b.usable_draft_budget;
+      const nota = document.getElementById('proj-nota');
+      nota.textContent = fx ? d.projecao.texto : '';
+      nota.style.display = fx ? 'block' : 'none';
       document.getElementById('proj-spots').textContent = b.empty_spots + ' (min $' + b.min_required_for_spots + ')';
 
       // UX25-b: obrigação de corte VIVA — o servidor conta (mesma régua do Hub: limite
@@ -391,7 +477,10 @@ function refreshScenario() {
       });
 
       const bar = document.getElementById('proj-bar');
-      bar.style.width = d.cap_pct + '%';
+      bar.style.width = fx ? `${fx.barra.piso_pct}%` : d.cap_pct + '%';
+      // C3 fatia 3: trecho hachurado do piso até a estimativa (larguras do servidor).
+      document.getElementById('proj-bar-track').classList.toggle('cap-bar-faixa', !!fx);
+      document.getElementById('proj-bar-extra').style.width = fx ? `${fx.barra.extra_pct}%` : '0%';
       // UX18: o VERMELHO da barra vem do `over_cap` canônico. O `cap_pct >= 100` que
       // estava aqui pintava de perigo a folha EXATAMENTE no cap ($200), que não estourou
       // nada — a mesma classe de erro do `<= 0` da liga. O amarelo (>80%) fica: aviso.

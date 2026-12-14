@@ -54,6 +54,60 @@ def _listar() -> int:
     return 1 if problemas else 0
 
 
+def _preparo_projecao_sintetica(app, tmp: Path):
+    """C3 fatia 3 (V1): grava NA CÓPIA TEMPORÁRIA 13 semanas de produção sintética da
+    temporada corrente para os jogadores com contrato e roda o estimador REAL
+    (`cap_estimate.run_estimate`), para o modo de projeção existir na página medida.
+    Recusa se o banco aberto não for a cópia de `tmp`."""
+    import json as _json
+    from models import (db, Player, ScoringRules, PlayerWeekProduction,
+                        ProductionWeekStatus, get_current_season)
+    import cap_estimate
+    with app.app_context():
+        aberto = Path(db.engine.url.database).resolve()
+        if aberto.parent != tmp.resolve():
+            print(f"⛔ preparo recusado: o banco aberto ({aberto}) não é a cópia temporária")
+            raise SystemExit(2)
+        season = int(get_current_season())
+        sr = ScoringRules(league_id="probe", season=season, rules_json="{}",
+                          rules_hash="probe-" + str(season))
+        db.session.add(sr)
+        db.session.flush()
+        jogadores = (Player.query.filter(Player.is_dropped == False,       # noqa: E712
+                                         Player.team_id.isnot(None))
+                     .order_by(Player.id).all())
+        pool = {}
+        for w in range(1, 14):
+            n = 0
+            for p in jogadores:
+                if not p.sleeper_player_id or (p.id % 5 == 0 and w > 5):
+                    continue                     # alguns com poucos jogos (etiqueta)
+                db.session.add(PlayerWeekProduction(
+                    season=season, week=w, sleeper_player_id=p.sleeper_player_id,
+                    # rookies de 1º ano produzem muito: exercita a alta (faixa
+                    # hachurada e "$1 → $X (est.)") na largura de 390px.
+                    position=p.position, points=float(p.espn_ref_value or 1) + p.id % 7
+                    + (40.0 if p.acquisition_type == "rookie_draft"
+                       and (p.contract_year or 1) == 1 else 0.0),
+                    games=1, stats_json="{}", scoring_rules_id=sr.id))
+                n += 1
+            db.session.add(ProductionWeekStatus(season=season, week=w, n_rows=n,
+                                                content_hash=f"probe-{w}", revision=1,
+                                                scoring_rules_id=sr.id))
+        for p in jogadores:
+            if p.sleeper_player_id:
+                novo = p.acquisition_type == "rookie_draft" and (p.contract_year or 1) == 1
+                pool[p.sleeper_player_id] = {"years_exp": 0 if novo else 2}
+        db.session.commit()
+        r = cap_estimate.run_estimate(pool=pool)
+        if not r.get("written"):
+            print(f"⛔ preparo da projeção falhou: {_json.dumps(r, default=str)[:200]}")
+            raise SystemExit(2)
+
+
+PREPAROS = {"projecao_sintetica": _preparo_projecao_sintetica}
+
+
 def _preparar_app(tmp: Path):
     """Boot isolado: cópia do banco + sync neutralizado. Devolve (app, client, team_id)."""
     origem = Path(os.environ.get("DYNASTY_DB") or (BASE_DIR / "dynasty.db"))
@@ -152,6 +206,17 @@ def _medir(arquivos, paginas, larguras, tmp: Path, servido=None) -> list:
                 if p.get("servidor"):
                     pagina.goto(servido[0] + p["rota"])
                     pagina.wait_for_load_state("networkidle")
+                    if p.get("clique"):
+                        # C3 fatia 3: liga o modo depois de a página montar (`antes`).
+                        try:
+                            pagina.wait_for_selector(p["antes"], state="visible",
+                                                     timeout=15000)
+                            pagina.click(p["clique"], timeout=5000)
+                        except Exception:
+                            print(f"⛔ {p['nome']}: `{p['clique']}` não pôde ser clicado "
+                                  f"depois de `{p['antes']}` — sem o modo não há medição")
+                            raise SystemExit(2)
+                        pagina.wait_for_load_state("networkidle")
                     try:
                         pagina.wait_for_selector(p["espera"], state="visible", timeout=15000)
                     except Exception:
@@ -224,6 +289,8 @@ def main(argv=None) -> int:
     srv = None
     try:
         app, client, team_id = _preparar_app(tmp)
+        for nome in sorted({p["preparo"] for p in paginas if p.get("preparo")}):
+            PREPAROS[nome](app, tmp)
         arquivos = _salvar_paginas(client, tmp, team_id, args.css, paginas)
         servido = None
         if any(p.get("servidor") for p in paginas):

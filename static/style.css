@@ -672,6 +672,23 @@ code {
 .trade-toolbar .ps-wrap input { min-width: 220px; }
 .trade-links { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.4rem 0 .8rem; }
 .trade-links-nota { flex-basis: 100%; font-size: .85rem; }
+/* C3 fatia 3 (MAN-C3-F2C): modo de projeção do planejador — seletor, faixa piso ×
+   estimativa na barra (sólido até o piso, hachurado até a estimativa) e etiquetas. */
+.modo-seletor { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; }
+.modo-btn { background: var(--bg3); color: var(--text-dim); border: 0; padding: .4rem .75rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.modo-btn + .modo-btn { border-left: 1px solid var(--border2); }
+.modo-btn.active { background: rgba(59,130,246,.2); color: var(--accent); font-weight: 700; }
+.cap-bar-extra { display: none; height: 100%; }
+.cap-bar-faixa { display: flex; }
+.cap-bar-faixa .cap-bar-fill { border-radius: 99px 0 0 99px; }
+.cap-bar-faixa .cap-bar-extra {
+  display: block; border-radius: 0 99px 99px 0; transition: width .35s ease;
+  background: repeating-linear-gradient(45deg, var(--yellow) 0 4px, rgba(245,158,11,.25) 4px 8px);
+}
+.proj-nota { font-size: .8rem; margin: .5rem 0 0; overflow-wrap: anywhere; }
+.proj-sobe { color: var(--yellow); font-weight: 700; white-space: nowrap; }
+.proj-gatilho { white-space: nowrap; }
+.tag-proj { background: rgba(245,158,11,.12); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); text-transform: none; }
 .salary-cell { font-weight: 700; color: var(--green); }
 .small-text  { font-size: .78rem; }
 

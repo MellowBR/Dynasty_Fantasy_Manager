@@ -182,6 +182,31 @@ class TestConfig(unittest.TestCase):
         self.assertTrue(p["servidor"] and p["espera"])
         self.assertIn(390, [w["px"] for w in core.WIDTHS])
 
+    def test_projecao_coberta_com_preparo_e_clique(self):
+        """C3 fatia 3 (V1): o planejador no modo de projeção entra na sonda."""
+        p = [x for x in core.PAGES if x["nome"] == "planejador_projecao"][0]
+        self.assertTrue(p["servidor"])
+        self.assertEqual((p["preparo"], p["clique"], p["antes"]),
+                         ("projecao_sintetica", "#modo-projecao", "#proj-cap-bar"))
+        self.assertEqual(p["espera"], "#proj-nota")
+
+    def test_clique_sem_antes_e_rejeitado(self):
+        ruim = [{"nome": "x", "rota": "/x", "geometria": [".a"], "nota": "n",
+                 "servidor": True, "espera": "#b", "clique": "#c"}]
+        self.assertTrue(any("clique" in p for p in core.validar_config(pages=ruim)))
+
+    def test_preparo_desconhecido_e_rejeitado(self):
+        ruim = [{"nome": "x", "rota": "/x", "geometria": [".a"], "nota": "n",
+                 "preparo": "inventado"}]
+        self.assertTrue(any("preparo" in p for p in core.validar_config(pages=ruim)))
+
+    def test_preparo_so_na_copia(self):
+        src = (BASE_DIR / "tools" / "visual_probe" / "cli.py").read_text(encoding="utf-8")
+        corpo = src.split("def _preparo_projecao_sintetica")[1].split("\ndef ")[0]
+        self.assertIn("aberto.parent != tmp.resolve()", corpo)
+        self.assertEqual(set(core.PREPAROS), set(
+            n for n in ("projecao_sintetica",) if f'"{n}"' in src))
+
     def test_defeito_conhecido_exige_nota(self):
         ruim = [{k: v for k, v in UX16.items() if k != "nota"}]
         self.assertTrue(any("nota" in p for p in core.validar_config(conhecidos=ruim)))

@@ -48,7 +48,7 @@ python phantom_board_test.py
 # Run auditor poka-yoke do backlog ativo (O5 — gate do checklist de fim de sessão; read-only)
 python tools/backlog_audit.py
 
-# Run núcleo puro da sonda de validação visual (O7 — 30 testes; sem browser)
+# Run núcleo puro da sonda de validação visual (O7 — 34 testes; sem browser)
 python visual_probe_test.py
 
 # Run sonda de validação visual (O7 — GATE de sessão que toca CSS/template; ~20s)
@@ -95,14 +95,16 @@ python trades_preset_test.py
 # Run estágio da sheet na auditoria (OFF26-22 — 25 testes; camada de LEITURA, não o núcleo)
 python keeper_audit_stage_test.py
 
-# Run cenário do cap projector é do time exibido (UX30 — 8 testes; o <script> real roda no
+# Run cenário do cap projector é do time exibido (UX30 — 9 testes; o <script> real roda no
 # node com DOM/fetch falsos + controle positivo embutido; camada estática roda sem node;
-# C2 fase 1: os dois estados do board de rookies)
+# C2 fase 1: os dois estados do board de rookies; C3 fatia 3: alternar fotografia ↔ projeção
+# preserva o cenário)
 python cap_projector_scenario_test.py
 
-# Run horizonte de contratos do planejador (C2 — 18 testes; núcleo puro: fidelidade à cadeia
+# Run horizonte de contratos do planejador (C2 — 20 testes; núcleo puro: fidelidade à cadeia
 # do rollover, piso, régua única; C2 fase 1: horizonte FORA da resposta do GET e do /budget,
-# isolamento /league e /team, template sem horizonte, guarda de cliente)
+# isolamento /league e /team, template sem horizonte, guarda de cliente — C3 fatia 3: também
+# sobre os campos da projeção e sobre comparação)
 python contract_horizon_test.py
 
 # Run coleta da produção semanal (C3 fatia 1, MAN-C3-F2A — 31 testes; pontuação reproduz as 6
@@ -115,6 +117,11 @@ python production_collect_test.py
 # da medição F1B — 233/9/15/13 — que lê o PDF de 2025 e o CSV local e vira SKIP sem eles)
 python cap_estimate_test.py
 
+# Run modo de projeção do planejador (C3 fatia 3, MAN-C3-F2C — 27 testes; disponibilidade U1,
+# GET/POST idênticos sem a flag, faixa pela composição única, corte/saída/chegada, contrato
+# alterado (S1), limiar G2, textos aprovados, retenção R1, simulação pura, /league e /team)
+python cap_projecao_test.py
+
 # Estimador pela linha de comando (alternativa ao sync) / última execução (só leitura)
 python tools/cap_estimate.py --db <abs>
 python tools/cap_estimate.py --latest --db <abs> [--payload]
@@ -124,7 +131,7 @@ python tools/production_collect.py --db <abs> [--max-weeks 3]
 python tools/production_collect.py --status --db <abs>
 
 # Demais suítes do repo (MAN-C2-F2A, 11/12/2026: esta lista não as nomeava, e o UX30 rodou só
-# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 39 arquivos, 1054 testes:
+# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 40 arquivos, 1088 testes:
 #   for f in *_test.py; do python "$f"; done
 python contract_year_correction_test.py   # OFF26-20-FIX: porta de correção de contract_year (20)
 python espn_prov_badge_test.py            # UX26: badge PROV por jogador no projector (6)
@@ -258,7 +265,7 @@ Ordem real do boot (verificada contra o código — cada passo cita a âncora em
 |-----------|-----|---------|
 | auth | `/login`, `/logout`, `/auth/callback` | Google OAuth authentication |
 | roster | `/`, `/player/<id>`, `/api/player/search` | Team rosters, cap bar, página dedicada por jogador (M13; O2-B1: header com time NFL + idade, link p/ `/team/<id>`, card de depth chart via `nfl_context.py` — pool lido do cache F13 **sem rede no caminho de página**, degradação silenciosa p/ dado ausente), banner de cap estourado em offseason (M1), banner informativo de IR (OFF26-16 — leitura, não controle). **IR-CLEANUP: não há toggle de IR** — o Sleeper é autoridade sobre `is_on_ir` e o sync sobrescreve. **M10:** `/api/player/search` é o backend ÚNICO da busca (navbar desktop+mobile e autocomplete da calculadora), servido pelo componente `createPlayerSearch` de `base.html` — payload `to_search_dict()`, ordem prefixo-primeiro, curingas do LIKE escapados. **C2 troca (MAN-C2-F2C):** filtros OPCIONAIS `exclude_team_id` e `rostered_only=1` (tira dropados), usados só pelo planejador via `params` do `createPlayerSearch`; sem eles a resposta é idêntica à de antes (teste). **M21-A:** FAs da liga (dropados) ENTRAM no resultado com badge "FA" no lugar da franquia, rosterado antes de FA no desempate; perfil de dropado sem botão de trade, salário rotulado "Último salário (histórico)" e tag IR suprimida (`is_on_ir` stale — sync intocado) |
-| salary | `/salary`, `/salary_history`, `/cap_projector` | **L3: `compose_budget` (fonte única da composição "salário-base → roster sintético → `draft_budget`") vive aqui** — era inline no POST `/budget`; hoje serve também `/league` e `/team/<id>`. Salary calculator **com autocomplete de jogador (M10 — preenche ESPN/ano/aquisição; ⛔ o campo ESPN é RAW e o banco é ajustado: o autofill divide por 1.2, e o valor do ano 1 NÃO é preenchido)**, cap projector, salary history com timeline clicável. **DP1/DP2/DP3:** board de planejamento de rookie draft no cap_projector — lista a **classe entrante capturada** (`RookieEspnValue.in_class=True`, snapshot da captura admin DP3, menos já-rosterados; valorados ESPN no topo, massa a $1 atrás de busca/filtro) via `/api/cap_projector/rookies`; cenário keep/corte + rookies num único POST ao `/budget` canônico (DP2 — o antigo `/simulate` foi removido), projeção pura sem escrever contrato. **A página se chama "Planejador de elenco"** (C2 fatia 1: título, `<title>`, navbar desktop e mobile, card do import ESPN; ⛔ as URLs `/cap_projector*` não mudam). **C2 fase 1, fotografia do cap (MAN-C2-F2B, 14/12/2026, ✅ smoke em prod 14/12):** a **temporada-alvo** é `models.planning_target_season()` (fonte única; consumidores só no planejador) — **pelo FATO:** existe import ESPN de `current+1` (provisório ou final, leitura estrita `latest_espn_import`) → `current+1`, modo projetado; senão → `current`, modo corrente (salários gravados, base D9). ⛔ Não lê `rollover_done`/`auction_done` nem evidência de leilão (a regra do UX23 e `AUCTION_EVIDENCE_MIN` saíram); reinicia sozinha porque o rollover avança `current_season`. **O horizonte saiu da tela e das respostas:** o GET não traz `horizon`/`horizon_meta` e o `/budget` ignora `horizon: true` (sem `horizon_totals`); o GET devolve por jogador `last_year` (sinal de renovação do motor por um horizonte **interno** de uma temporada) e `delta` = `next_salary − salary` calculado no servidor. Modo projetado: colunas "Sal `<alvo>`" (= `next_salary`, o mesmo valor que a barra soma) e Δ; modo corrente: só o salário gravado, texto neutro, **sem banner de ESPN**. Board de rookies sem classe capturada para o alvo → uma linha neutra (`#rookie-empty`), sem instrução de admin. **`contract_horizon.py` (núcleo puro) fica testado para a fase 2:** cadeia de `apply_season_rollover`, vencimento pelo sinal de renovação, piso com ESPN zero, régua única; `latest_espn_import_any_season()` fica **sem consumidor** até a fase 2 (⛔ a leitura por season é estrita e season nula falha fechada nela e no gate `espn_final_import` — MAN-C2-F2A-FIX). ⛔ Nenhuma conta de salário/contrato no cliente (guarda em `contract_horizon_test.py`; ordenar por valor é liberado). ⚠️ Nos casos do [[F16]] (ano 4 sem ESPN) a coluna e a barra repetem o salário enquanto o rollover renovaria a $1 — alcance zero hoje. **C2 fase 1, simulação de troca (MAN-C2-F2C, 14/12/2026, ✅ smoke em prod 14/12):** o `/budget` aceita `incoming_ids` (jogadores de outros times, com o contrato gravado) e `out_ids` ("sai na troca", distinto do corte), valida e recusa com 400 e motivo por id (repetido, inexistente, dropado, do próprio time, saída alheia), e devolve `incoming` (linhas pelo helper único `_player_row`, o mesmo do GET), `out_ids` e `trade_links` (um `/trades?team_a=&team_b=` por time de origem; os jogadores no link ficam para o UX15, feito: o link leva quem chega e, com uma única origem, quem sai; com mais de uma, `trade_links_nota`). **UX15 (✅ smoke em prod 14/12):** os avisos da barra vêm montados do servidor (`avisos`, via `_budget_avisos`: budget só com vaga, "Folha" × "Projeção"; motor intocado) e "Budget Draft Bruto" saiu da barra. A barra recalcula só o time exibido, pelo `compose_budget` de sempre; IR que chega conta como IR. ⛔ Simulação pura: nada é escrito (teste com listener de flush) |
+| salary | `/salary`, `/salary_history`, `/cap_projector` | **L3: `compose_budget` (fonte única da composição "salário-base → roster sintético → `draft_budget`") vive aqui** — era inline no POST `/budget`; hoje serve também `/league` e `/team/<id>`. Salary calculator **com autocomplete de jogador (M10 — preenche ESPN/ano/aquisição; ⛔ o campo ESPN é RAW e o banco é ajustado: o autofill divide por 1.2, e o valor do ano 1 NÃO é preenchido)**, cap projector, salary history com timeline clicável. **DP1/DP2/DP3:** board de planejamento de rookie draft no cap_projector — lista a **classe entrante capturada** (`RookieEspnValue.in_class=True`, snapshot da captura admin DP3, menos já-rosterados; valorados ESPN no topo, massa a $1 atrás de busca/filtro) via `/api/cap_projector/rookies`; cenário keep/corte + rookies num único POST ao `/budget` canônico (DP2 — o antigo `/simulate` foi removido), projeção pura sem escrever contrato. **A página se chama "Planejador de elenco"** (C2 fatia 1: título, `<title>`, navbar desktop e mobile, card do import ESPN; ⛔ as URLs `/cap_projector*` não mudam). **C2 fase 1, fotografia do cap (MAN-C2-F2B, 14/12/2026, ✅ smoke em prod 14/12):** a **temporada-alvo** é `models.planning_target_season()` (fonte única; consumidores só no planejador) — **pelo FATO:** existe import ESPN de `current+1` (provisório ou final, leitura estrita `latest_espn_import`) → `current+1`, modo projetado; senão → `current`, modo corrente (salários gravados, base D9). ⛔ Não lê `rollover_done`/`auction_done` nem evidência de leilão (a regra do UX23 e `AUCTION_EVIDENCE_MIN` saíram); reinicia sozinha porque o rollover avança `current_season`. **O horizonte saiu da tela e das respostas:** o GET não traz `horizon`/`horizon_meta` e o `/budget` ignora `horizon: true` (sem `horizon_totals`); o GET devolve por jogador `last_year` (sinal de renovação do motor por um horizonte **interno** de uma temporada) e `delta` = `next_salary − salary` calculado no servidor. Modo projetado: colunas "Sal `<alvo>`" (= `next_salary`, o mesmo valor que a barra soma) e Δ; modo corrente: só o salário gravado, texto neutro, **sem banner de ESPN**. Board de rookies sem classe capturada para o alvo → uma linha neutra (`#rookie-empty`), sem instrução de admin. **`contract_horizon.py` (núcleo puro) fica testado para a fase 2:** cadeia de `apply_season_rollover`, vencimento pelo sinal de renovação, piso com ESPN zero, régua única; `latest_espn_import_any_season()` fica **sem consumidor** até a fase 2 (⛔ a leitura por season é estrita e season nula falha fechada nela e no gate `espn_final_import` — MAN-C2-F2A-FIX). ⛔ Nenhuma conta de salário/contrato no cliente (guarda em `contract_horizon_test.py`; ordenar por valor é liberado). ⚠️ Nos casos do [[F16]] (ano 4 sem ESPN) a coluna e a barra repetem o salário enquanto o rollover renovaria a $1 — alcance zero hoje. **C2 fase 1, simulação de troca (MAN-C2-F2C, 14/12/2026, ✅ smoke em prod 14/12):** o `/budget` aceita `incoming_ids` (jogadores de outros times, com o contrato gravado) e `out_ids` ("sai na troca", distinto do corte), valida e recusa com 400 e motivo por id (repetido, inexistente, dropado, do próprio time, saída alheia), e devolve `incoming` (linhas pelo helper único `_player_row`, o mesmo do GET), `out_ids` e `trade_links` (um `/trades?team_a=&team_b=` por time de origem; os jogadores no link ficam para o UX15, feito: o link leva quem chega e, com uma única origem, quem sai; com mais de uma, `trade_links_nota`). **UX15 (✅ smoke em prod 14/12):** os avisos da barra vêm montados do servidor (`avisos`, via `_budget_avisos`: budget só com vaga, "Folha" × "Projeção"; motor intocado) e "Budget Draft Bruto" saiu da barra. A barra recalcula só o time exibido, pelo `compose_budget` de sempre; IR que chega conta como IR. ⛔ Simulação pura: nada é escrito (teste com listener de flush). **C3 fatia 3, modo de projeção (MAN-C3-F2C, 14/12/2026, ⚠️ aguardando smoke):** seletor "Fotografia `<corrente>` \| Projeção `<corrente+1>` (estimativa)" **só** quando `cap_projection.context()` existe (alvo = corrente, execução do estimador com base na corrente e versão de método atual, ≥ 13 semanas — U1; sem isso a tela é a de sempre). GET `?projecao=1` acrescenta `projecao` e `proj` por jogador; POST com `projecao: true` devolve `faixa` (piso × estimativa, os dois por `compose_budget(base=...)`, a mesma composição) — sem a flag, GET e POST idênticos (teste). Lê a **última execução gravada** casando por `player_id`; contrato alterado depois dela conta o piso nos dois extremos ("SEM ESTIMATIVA"). Textos prontos no servidor ("sobe se ESPN ≥ $X", "sem alta possível", "$1 → $21 (est.)", "2º ANO EM <ano>", "POUCOS JOGOS · n de N"); rookies fora na projeção (board oculto, estado guardado). ⛔ `compose_budget(base=...)` nunca é passado por `/league` ou `/team` (teste) |
 | trades | `/trades`, `/trades/proposta/<uuid>` | Trade simulador puro (T1), preview com dynasty + redraft delta-pointing bars (T2/T3), descrição "de/para" 2-colunas, query params pré-seleção (M14), propostas compartilháveis. **UX15 (✅ smoke em prod 14/12):** `player_a`/`player_b` repetíveis pré-marcam jogadores, validados no servidor pelo molde das picks (M9-FIX: existe, não dropado, do time do lado — senão ignorado em silêncio); usados pelo link do planejador e pelo botão do perfil; sem eles a tela é a de antes |
 | picks | `/picks`, `/picks/lottery/<season>` | Grid navegável de picks (M9), auditoria pública do lottery (M8), legenda de odds audit-first — pesos do audit canônico, senão config (M15/M15-FIX), projeção do draft: R1 = lottery, R2/R3 = standings invertido (M16) |
 | auction | `/auction` | FA auction & rookie draft registration |
@@ -395,10 +402,11 @@ Insumo do engine de previsão do [[C3]] (fatias 2 e 3). Hoje nenhuma tela o cons
 - **Efeito no Optimizer:** o contrato do Optimizer (`dynasty_contract.py`) não as exige, e a
   réplica cresce cerca de 1,5–2 MB por temporada coletada.
 
-### Estimador de cap hit — C3 fatia 2 (MAN-C3-F2B, 14/12/2026) ⚠️
+### Estimador de cap hit — C3 fatia 2 (MAN-C3-F2B, 14/12/2026) ✅ verificada em prod
 
 Estima o valor ESPN ajustado do ano seguinte e, daí, o cap hit de cada contrato em elenco.
-Nenhuma tela consome o resultado ainda; a tela é a fatia 3.
+O consumidor é o modo de projeção do planejador (fatia 3, `cap_projection.py`, só leitura da
+última execução — ver a linha `salary` da tabela de blueprints).
 
 - **Núcleo puro `cap_estimator.py`:** é a definição **única** de ranking por posição e de
   colocação → valor.
@@ -416,13 +424,17 @@ Nenhuma tela consome o resultado ainda; a tela é a fatia 3.
 - **Disparo:** ao fim do `_production_step` do sync, sob a mesma `COLETA_PRODUCAO=1`, com
   try/except próprio. O CLI `tools/cap_estimate.py` é a alternativa.
 - **Conferência:** `GET /api/admin/cap_estimate` (admin, só banco, sem rede; `?payload=0`).
+- **Retenção R1 (MAN-C3-F2C):** `cap_estimate.prune_runs`, na transação que grava uma execução
+  nova, apaga as execuções da mesma temporada-base, do mesmo conjunto de semanas (`weeks_json`)
+  e da mesma versão de método. Fica uma por conjunto de semanas — a mais recente.
 - ⛔ **Isolamento:** a estimativa nunca escreve na coluna oficial, no store, no log de imports ou
   no `app_config`. Ela não satisfaz o gate de ESPN definitiva e não move a temporada-alvo do
   planejador (teste).
 
 **Declaração para os projetos que leem o `dynasty.db`:** tabela nova e aditiva
 **`cap_estimate_runs`**.
-- Uma linha por execução, **imutável**.
+- Uma linha por execução, **imutável**; desde o MAN-C3-F2C, **uma por conjunto de semanas**
+  (as substituídas são apagadas — retenção R1).
 - `run_id` = sha256 dos insumos; colunas de temporada base e alvo, semanas, curva, contratos e
   versão do método; `summary_json` e `payload_json` (cerca de 150 KB por execução).
 - **É estimativa, não valor ESPN.** ⛔ Não ler como `espn_ref_value` nem como tabela oficial.
@@ -564,7 +576,9 @@ que manter (e errar) o mapa. Roda tudo.
   e o **planejador de elenco** (`/cap_projector`, montado por `fetch`), medido num **servidor
   efêmero** sobre a mesma cópia do banco (`servidor: True` + seletor `espera` em `core.PAGES`;
   config sem `espera` é recusada; desde a fase 1 do C2 a espera é `#proj-cap-bar`). `/trades`
-  segue fora.
+  segue fora. **C3 fatia 3:** o planejador **no modo de projeção** (`planejador_projecao`) entra
+  com `preparo` (13 semanas sintéticas + o estimador real, **só na cópia temporária**, com recusa
+  se o banco aberto não for ela) e `clique` no seletor depois de `antes`.
 - Detalhe de cobertura, larguras e limites: `tools/visual_probe/README.md`.
 
 ## Conventions
@@ -597,7 +611,7 @@ fantasy_manager/
   trade_sim_test.py                 # C2 fase 1: simulação de troca no planejador (26)
   trades_preset_test.py             # UX15: jogadores pré-selecionados na tela de trades (10)
   cap_projector_scenario_test.py    # UX30: troca de time no projector começa de cenário limpo +
-                                    #   board de rookies em dois estados (8)
+                                    #   board de rookies em dois estados + alternar o modo (9)
   contract_horizon.py               # C2: horizonte de contratos (núcleo puro; cadeia do rollover
                                     #   real, piso com ESPN zero, régua única) — fora da tela na
                                     #   fase 1, base da fase 2; só a marca de último ano é consumida
@@ -612,9 +626,12 @@ fantasy_manager/
   cap_estimate_test.py              # C3 fatia 2: método, cadeia, isolamento, referência local (25)
   cap_estimate_fixtures_2025.json   # C3 fatia 2: produção 2025 do Sleeper por jogador (teste)
   tools/cap_estimate.py             # C3 fatia 2: CLI alternativo + --latest (só leitura)
+  cap_projection.py                 # C3 fatia 3: modo de projeção do planejador — leitura da
+                                    #   última execução e textos prontos (sem regra de salário)
+  cap_projecao_test.py              # C3 fatia 3: disponibilidade, faixa, textos, retenção (27)
   tools/production_collect.py       # C3 fatia 1: CLI de recuperação + --status (só leitura)
   contract_horizon_test.py          # C2: núcleo puro, horizonte fora da resposta, isolamento,
-                                    #   guarda de cliente (18)
+                                    #   guarda de cliente (20)
   late_drop_test.py                 # OFF26-10: urna do late drop + keeper sheet via sync (64)
   poka_yoke_test.py                 # OFF26-23: gates da ordem rollover→import→passo 5 (15)
   template_js_test.py               # OFF26-23-FIX: JS inline de todo template parseia (3)
@@ -627,7 +644,7 @@ fantasy_manager/
   tools/visual_probe/               # O7: sonda de validação visual (núcleo puro + driver Playwright;
                                     #   geometria + assinatura de anatomia; ⭐ `--css` = controle
                                     #   positivo; gate de CSS/template — ver README local)
-  visual_probe_test.py              # O7: núcleo puro da sonda (30 testes, sem browser)
+  visual_probe_test.py              # O7: núcleo puro da sonda (34 testes, sem browser)
   janela_ensaio_test.py             # OFF26-1: runner do ensaio/reset da janela e da urna (22)
   ensaio_janela_selada.py           # OFF26-1/10: status · banner · reset (janela E urna)
   keeper_audit_fixtures.py          # material de TESTE congelado (NÃO é a keeper sheet real)

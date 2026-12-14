@@ -36,12 +36,18 @@ NODE = shutil.which("node")
 _SCRIPT_RE = re.compile(r"\{% block scripts %\}\s*<script>(.*?)</script>", re.S)
 
 
-def _script_of(template_text: str) -> str:
+# C3 fatia 3 (MAN-C3-F2C): metadados da projeção quando o modo é oferecido.
+PROJ_META_JS = ('{"disponivel": true, "base_season": 2026, "target_season": 2027, '
+                '"n_weeks": 13, "execucao": "14/12/2026", "texto": "TEXTO-ESTIMATIVA"}')
+
+
+def _script_of(template_text: str, proj_meta: str = "null") -> str:
     m = _SCRIPT_RE.search(template_text)
     if not m:
         raise AssertionError("bloco <script> do cap_projector não encontrado")
     js = m.group(1)
     js = js.replace("{{ mode | tojson }}", '"projetado"')
+    js = js.replace("{{ projecao | tojson }}", proj_meta)
     js = re.sub(r"\{\{.*?\}\}", "0", js)
     js = re.sub(r"\{%.*?%\}", "", js)
     return js
@@ -78,7 +84,8 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
   const els = {};
   const el = (id) => els[id] || (els[id] = {
     id, innerHTML: '', textContent: '', className: '', style: {}, value: '',
-    addEventListener() {},
+    addEventListener() {}, dataset: {},
+    classList: {toggle(c, on) { el(id)['cls_' + c] = on; }},
   });
   el('proj-team').value = initialTeam;
   const requests = [];
@@ -86,9 +93,13 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
   const hold = new Set();
   function respond(url, opts) {
     if (url === '/api/cap_projector/rookies') return {rookies};
-    const m = url.match(/^\/api\/cap_projector\/([^/]+)(\/budget)?$/);
+    const m = url.match(/^\/api\/cap_projector\/([^/?]+)(\/budget)?(\?projecao=1)?$/);
     const team = decodeURIComponent(m[1]);
-    if (!m[2]) return {team: {name: team}, players: TEAMS[team].map(player),
+    // C3 fatia 3: com `?projecao=1`, cada jogador vem com `proj` pronto do servidor.
+    const projRow = (p) => m[3] ? {...p, proj: {piso: p.salary, estimativa: p.salary + 1,
+      sobe: true, gatilho_texto: 'sobe se ESPN ≥ $4', sal_texto: 'TXT-SAL', avisos: [],
+      sem_estimativa: false}} : p;
+    if (!m[2]) return {team: {name: team}, players: TEAMS[team].map(player).map(projRow),
                        espn_status: null};
     const body = JSON.parse(opts.body);
     const inc = body.incoming_ids || [], out = body.out_ids || [];
@@ -103,7 +114,11 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
       out_ids: out, trade_links: [{team: 'C', url: '/trades?team_a=' + team + '&team_b=C'}]} : {};
     // UX15: os avisos vêm montados do servidor; o cliente só exibe.
     const avisos = sal > 200 ? [{tipo: 'over_cap', texto: 'estouro'}] : [];
-    return {...extra, avisos, team, cap_pct: sal / 2, shortfall: 0,
+    // C3 fatia 3: com `projecao: true`, a faixa vem pronta (textos e larguras).
+    const proj = body.projecao ? {projecao: {disponivel: true, texto: 'TEXTO-ESTIMATIVA'},
+      faixa: {textos: {folha: `piso $${sal} · estimativa $${sal + 5}`, restante: 'R', bid: 'B'},
+              rotulo_folha: 'Folha 2027 (projeção)', barra: {piso_pct: 10, extra_pct: 3}}} : {};
+    return {...extra, ...proj, avisos, team, cap_pct: sal / 2, shortfall: 0,
             scenario_count: body.rookie_sids.length,
             scenario_salary_total: body.rookie_sids.reduce((s, r) => s + SAL[r], 0),
             roster: {active: n, ir: 0, limit: 22, cut_needed: Math.max(0, n - 22)},
@@ -115,7 +130,7 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
   }
   const ctx = {
     console, Math, JSON, Set, Promise, parseInt, encodeURIComponent, decodeURIComponent,
-    document: {getElementById: el},
+    document: {getElementById: el, querySelector: () => null},
     renderPlayerPhoto: () => '', renderPlayerNameLink: (p) => p.name,
     escapeHtml: (v) => String(v), createPlayerSearch: () => null,
     formatLocalDT: () => '',
@@ -188,17 +203,46 @@ const lastBody = (env, team) => { const b = env.budgets(team); return b.length ?
   out.boardFull = {board: directA.el('rookie-board').style.display,
                    line: directA.el('rookie-empty').style.display || 'none'};
 
+  // C3 fatia 3 (MAN-C3-F2C): alternar o modo preserva o cenário; trocar de time zera.
+  if (process.argv[3] === 'proj') {
+    const pe = makeEnv('A'); await flush();
+    pe.run("toggleRookie('r1'); toggleKeep(1);"); await flush();
+    pe.run("addIncoming({id: 9, name: 'P9'}); toggleOut(2);"); await flush();
+    const foto = {body: lastBody(pe, 'A'), bar: pe.bar()};
+    pe.run("setModo(true)"); await flush();
+    out.proj = {
+      foto,
+      body: lastBody(pe, 'A'), bar: pe.bar(),
+      getUrl: pe.requests.filter(q => q.url.startsWith('/api/cap_projector/A?')).pop().url,
+      table: pe.el('proj-table-wrap').innerHTML,
+      label: pe.el('proj-total-label').textContent,
+      nota: pe.el('proj-nota').textContent,
+      zone: pe.el('rookie-zone').style.display,
+      barra: [pe.el('proj-bar').style.width, pe.el('proj-bar-extra').style.width],
+    };
+    pe.run("setModo(false)"); await flush();
+    out.proj.back = {body: lastBody(pe, 'A'), bar: pe.bar(),
+                     zone: pe.el('rookie-zone').style.display,
+                     table: pe.el('proj-table-wrap').innerHTML.includes('Gatilho')};
+    pe.run("setModo(true)"); await flush();
+    pe.run("loadTeam('B')"); await flush();
+    out.proj.teamB = {body: lastBody(pe, 'B'),
+                      url: pe.requests.filter(q => q.url.startsWith('/api/cap_projector/B') && !q.url.includes('/budget')).pop().url};
+  }
+
   console.log(JSON.stringify(out));
 })().catch(e => { console.error(e && e.stack || e); process.exit(3); });
 """
 
 
-def _run(template_text: str) -> dict:
+def _run(template_text: str, proj: bool = False) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        (tmp / "script.js").write_text(_script_of(template_text), encoding="utf-8")
+        js = _script_of(template_text, PROJ_META_JS if proj else "null")
+        (tmp / "script.js").write_text(js, encoding="utf-8")
         (tmp / "harness.js").write_text(_HARNESS, encoding="utf-8")
-        r = subprocess.run([NODE, str(tmp / "harness.js"), str(tmp / "script.js")],
+        r = subprocess.run([NODE, str(tmp / "harness.js"), str(tmp / "script.js")]
+                           + (["proj"] if proj else []),
                            capture_output=True, text=True, encoding="utf-8", timeout=60)
     if r.returncode != 0:
         raise AssertionError(f"harness node falhou (rc={r.returncode}):\n{r.stderr}")
@@ -232,7 +276,7 @@ def _violations(out: dict) -> list:
 
 def _without_fix(text: str) -> str:
     """O template com o fix do UX30 removido — base do controle positivo."""
-    mutated = text.replace("  resetScenario();\n  const seq = ++loadSeq;", "  const seq = ++loadSeq;")
+    mutated = text.replace("  resetScenario();\n  fetchTeam(name);", "  fetchTeam(name);")
     mutated = mutated.replace("      if (seq !== loadSeq) return;", "")
     assert mutated != text, "controle positivo não conseguiu remover o fix — o teste está cego"
     return mutated
@@ -252,6 +296,40 @@ class TestCenarioDoTime(unittest.TestCase):
         self.assertTrue(any("troca p/ B" in x for x in v), joined)
         self.assertTrue(any("volta a A" in x for x in v), joined)
         self.assertTrue(any("corrida" in x for x in v), joined)
+
+
+class TestModoDeProjecao(unittest.TestCase):
+    """C3 fatia 3 (MAN-C3-F2C, T1 e R-a): alternar fotografia ↔ projeção preserva corte,
+    saída e chegada, esconde o board de rookies (estado guardado) e volta aos números da
+    fotografia; trocar de time na projeção zera o cenário e mantém o modo."""
+
+    @unittest.skipUnless(NODE, "node ausente: camada comportamental NÃO rodou")
+    def test_alternar_preserva_o_cenario(self):
+        out = _run(TEMPLATE.read_text(encoding="utf-8"), proj=True)["proj"]
+        foto = out["foto"]["body"]
+        self.assertNotIn("projecao", foto)              # fotografia: corpo de sempre
+        self.assertEqual(foto["rookie_sids"], ["r1"])
+        esperado = {**foto, "rookie_sids": [], "projecao": True}
+        self.assertEqual(out["body"], esperado)
+        self.assertTrue(out["getUrl"].endswith("?projecao=1"))
+        self.assertIn("Gatilho de alta", out["table"])
+        self.assertIn("TXT-SAL", out["table"])
+        self.assertIn("SAI NA TROCA", out["table"])
+        self.assertEqual(out["label"], "Folha 2027 (projeção)")
+        self.assertEqual(out["nota"], "TEXTO-ESTIMATIVA")
+        self.assertTrue(out["bar"].startswith("piso $"), out["bar"])
+        self.assertEqual(out["zone"], "none")
+        self.assertEqual(out["barra"], ["10%", "3%"])
+        back = out["back"]
+        self.assertEqual(back["body"], foto)
+        self.assertEqual(back["bar"], out["foto"]["bar"])
+        self.assertEqual(back["zone"], "")
+        self.assertFalse(back["table"])
+        self.assertEqual(out["teamB"]["body"]["kept_ids"], [3, 4, 5])
+        self.assertEqual((out["teamB"]["body"]["incoming_ids"],
+                          out["teamB"]["body"]["out_ids"]), ([], []))
+        self.assertTrue(out["teamB"]["body"]["projecao"])
+        self.assertTrue(out["teamB"]["url"].endswith("?projecao=1"))
 
 
 class TestBoardDeRookies(unittest.TestCase):
@@ -293,7 +371,10 @@ class TestGuardaEstatica(unittest.TestCase):
         self.assertIn("scenarioSeq++", body)
 
     def test_carga_do_time_tem_guarda_de_ordem(self):
-        self.assertIn("if (seq !== loadSeq) return;", self._body("loadTeam"))
+        # C3 fatia 3: a carga saiu para `fetchTeam` (reusada ao alternar o modo, sem
+        # reiniciar o cenário); `loadTeam` = reinício + carga.
+        self.assertIn("if (seq !== loadSeq) return;", self._body("fetchTeam"))
+        self.assertIn("fetchTeam(name);", self._body("loadTeam"))
 
     def test_carga_inicial_depois_das_declaracoes(self):
         # o reset toca `scenario` de forma síncrona: chamar loadTeam antes do `const scenario`

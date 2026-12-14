@@ -6457,3 +6457,32 @@ alterado.
   - 2027 na cópia local: liga $2.343 → $2.561 (37 gatilhos); Cangaceiros $129 → $149
     (1 gatilho, Jonah Coleman).
 - **Estado:** C3 🔲 (fatia 1 ✅, fatia 2 ⚠️ aguardando verificação em produção, fatia 3 pendente).
+
+### MAN-C3-F2C — engine de previsão, fatia 3: modo de projeção no planejador de elenco (14/12/2026, Opus 5.5) · código + testes + docs
+
+- **Fatia 2 ✅** verificada em produção pelo owner: semanas 1–13, 1 execução; liga 283 contratos,
+  $2.311 / $2.540, 39 altas; Cangaceiros 23, $150 / $170, 1 alta.
+- **Decisões do owner sobre o parecer, com motivo:**
+  - **Texto do erro "cerca de $9 por time (pior $21)":** é o medido do método adotado ($9,3
+    contra $10,6 do piso); os $6 do planejamento eram da variante de média de valor, não
+    adotada.
+  - **Decisão 4 revista:** gatilho só no modo de projeção; antes da semana 13 a tela é a de
+    hoje.
+  - **T1:** seletor no cliente, cenário preservado ao alternar.
+  - **R-a:** board de rookies oculto na projeção, porque a classe do board não é a de 2027.
+  - **S1:** a tela lê a execução gravada; contrato alterado conta o piso nos dois extremos, com
+    etiqueta.
+  - **G2:** poucos jogos proporcional às semanas, coincidindo com o limiar medido no fim da
+    temporada.
+  - **Q5:** aviso de troca de time adiado, sem fonte; pendência com prazo antes de março de 2027.
+  - **R1:** retenção de uma execução por conjunto de semanas.
+  - **U1:** sem as condições, nenhum seletor.
+  - **V1:** a sonda cobre o modo com preparação só na cópia e clique.
+  - **L-a:** valor ESPN estimado por jogador fora da tela.
+  - **Texto:** "sobe se ESPN ≥ $X".
+  - **Composição:** `compose_budget(base=...)`, com o padrão idêntico.
+- **Resultado:** Cangaceiros 129/149, Coleman "$1 → $21 (est.)" com gatilho 4, Harrison sem
+  alta, corte de Coleman 128/128, Chase 188/208 igual à consulta independente, fotografia
+  idêntica ao voltar, `/league` e `/team` idênticos (49 respostas byte a byte).
+- **Estado:** C3 🔲 (fatias 1 e 2 ✅, fatia 3 ⚠️ aguardando smoke); C2 🔲 (fase 2 ⚠️ aguardando
+  smoke).

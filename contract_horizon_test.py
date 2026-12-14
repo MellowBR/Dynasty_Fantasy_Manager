@@ -302,7 +302,10 @@ class TestRotas(unittest.TestCase):
 # 3. Guarda de cliente — nenhuma regra de negócio no JS do planejador
 # ══════════════════════════════════════════════════════════════════════════════
 
-_CAMPOS_SAL = r"(?:salary|next_salary|piso|hipotese|delta)"
+# C3 fatia 3 (MAN-C3-F2C): os campos do modo de projeção entram na guarda — piso,
+# estimativa, gatilho, valor ESPN estimado e as larguras da faixa vêm prontos do servidor.
+_CAMPOS_SAL = (r"(?:salary|next_salary|piso|hipotese|delta|estimativa|estimate|"
+               r"trigger_adj|est_adj|piso_pct|extra_pct)")
 _OP = r"[-+*/%]"
 _CMP = r"(?:[<>]=?|[=!]==?)"
 
@@ -380,6 +383,9 @@ def violacoes_cliente(js: str) -> list:
     for rx, motivo in (
         (campo + r"\s*" + _OP + r"(?!=)", "aritmética sobre salário/Δ"),
         (_OP + r"=?\s*" + campo, "aritmética sobre salário/Δ"),   # inclui `+=`
+        # C3 fatia 3: comparar salário/estimativa no cliente é decidir estouro ou alta.
+        (campo + r"\s*" + _CMP, "comparação sobre salário/Δ"),
+        (_CMP + r"\s*" + campo, "comparação sobre salário/Δ"),
         (r"\bcontract_year\b\s*(?:" + _CMP + "|" + _OP + ")", "regra sobre ano de contrato"),
         ("(?:" + _CMP + "|" + _OP + r")\s*(?:[\w$\]]+\.)*contract_year\b",
          "regra sobre ano de contrato"),
@@ -420,6 +426,27 @@ class TestGuardaDeCliente(unittest.TestCase):
                        "const d = `${p.hipotese - p.salary}`;"):
             with self.subTest(trecho):
                 self.assertTrue(violacoes_cliente(trecho), trecho)
+
+    def test_controle_positivo_campos_da_projecao(self):
+        """C3 fatia 3: conta sobre os campos do modo de projeção PRECISA disparar."""
+        for trecho in ("const sobe = p.proj.estimativa - p.proj.piso;",
+                       "const t = 2 * (p.salary + 1);",
+                       "if (x.estimativa > 200) alerta();",
+                       "const g = p.proj.trigger_adj / 2;",
+                       "w = fx.barra.piso_pct + fx.barra.extra_pct;",
+                       "folha += row.estimate;",
+                       "const v = r.est_adj * 0.5;",
+                       "el.textContent = `${x.estimativa - x.piso}`;"):
+            with self.subTest(trecho):
+                self.assertTrue(violacoes_cliente(trecho), trecho)
+
+    def test_exibicao_dos_campos_da_projecao_e_liberada(self):
+        """Exibir o texto pronto e as larguras do servidor não é conta."""
+        for trecho in ("bar.style.width = `${fx.barra.piso_pct}%`;",
+                       "td.textContent = x.sal_texto; if (x.sobe) marca();",
+                       "el.textContent = fx ? fx.textos.folha : y;"):
+            with self.subTest(trecho):
+                self.assertEqual(violacoes_cliente(trecho), [])
 
     def test_template_sem_horizonte(self):
         """C2 fase 1: a tela não referencia mais horizonte, legenda nem comprometido."""

@@ -52,6 +52,15 @@ nascida de um defeito que a anterior **aprovou**:
     `overflow_documento` (a tabela transbordava a página); com o atual, verde.
     Desde a fase 1 do C2 (MAN-C2-F2B, 14/12/2026) a espera é `#proj-cap-bar`, que fica
     visível quando o `/budget` responde (a legenda do horizonte saiu da tela).
+  - **Coberta (C3 fatia 3, MAN-C3-F2C, 14/12/2026):** o planejador **no modo de projeção**
+    (`planejador_projecao`). Duas chaves novas na config:
+    - `preparo` — nome de uma preparação do driver (`cli.PREPAROS`; nome desconhecido é
+      recusado pela validação). `projecao_sintetica` grava 13 semanas de produção sintética e
+      roda o estimador real **só na cópia temporária**, e recusa se o banco aberto não for ela;
+    - `clique` — seletor clicado depois de `antes` ficar visível (sem `antes` a config é
+      recusada); a medição espera `espera` (`#proj-nota`, o texto da estimativa).
+    Controle positivo medido: com o seletor forçado a 520px por `--css`, 390px acusa
+    `overflow_documento` com culpado `div.modo-seletor`; com o CSS atual, verde.
   - **Fora:** `/trades` (9 fetches) — não pedido; mesma receita quando for.
 
 `--list` imprime a cobertura vigente e a justificativa de cada largura.
