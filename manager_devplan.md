@@ -6340,3 +6340,21 @@ alterado.
     convenções; Optimizer replica a valorização.
 - **Pendente do owner:** método, armazenamento, substituição, tela, renovação, conversão,
   snapshots, destino do [[M6]], estatísticas, fatiamento (10 decisões). C3 e C2 seguem 🔲.
+
+### MAN-C3-F1B — engine de previsão: medição do método de produção relativa (14/12/2026, Opus 5.5) · read-only + docs
+
+- **Escopo:** medir, sem implementar, a proposta do owner: ordenar por posição pela produção da
+  temporada e converter cada colocação pelo valor da tabela ESPN do mesmo ano, como estimativa da
+  tabela seguinte. Teste 2025 → 2026 nos mesmos 270 contratos da F1. ⛔ Nada arbitrado; banco em
+  `mode=ro`; API do Sleeper só em GET; nenhuma estimativa gravada.
+- **Achados:**
+  - Fonte: o endpoint de estatísticas do Sleeper (não documentado, por `sleeper_id`) cobre 266/270
+    contratos em 2025 e 268/282 rosterados em 2026 até a semana 13; o Manager não o usa hoje.
+  - O método puro acerta 224 (piso 245, repetir 242) e erra a folha em $21,3 por time. Nenhuma
+    variação supera o piso em acertos. As médias com a tabela anterior acertam 234 e têm o melhor
+    erro líquido do time ($5,8–8,6; pior $12–17).
+  - Só em RB a produção ordena a tabela seguinte melhor que a tabela anterior. O maior erro
+    sistemático é o 2º ano; seguem poucos jogos, 29+ anos, troca de time e QB.
+  - O sinal parcial se estabiliza na semana 13.
+- **Pendente do owner:** P0–P3, variação, fonte, regra de 2º ano, semana de exibição, medir de novo
+  em junho de 2027 (6 decisões, somadas às 10 da F1). C3 e C2 seguem 🔲.
