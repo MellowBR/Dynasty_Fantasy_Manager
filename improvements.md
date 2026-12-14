@@ -6211,6 +6211,9 @@ As medições sustentam as decisões com um limite explícito:
 - **Questões em aberto para o parecer:**
   - O limiar exato de "poucos jogos".
   - A fonte da troca de time. A troca medida é a da intertemporada; ver a observação da decisão 5.
+  - **Retenção das execuções guardadas do estimador** (registrada pelo owner em 14/12/2026, no
+    MAN-C3-F2B; ⛔ não implementar antes do parecer da fatia 3): cada execução em
+    `cap_estimate_runs` ocupa cerca de 148 KB, e toda mudança de contrato gera uma nova.
 
 ##### Correspondência com as opções das medições
 
@@ -6454,6 +6457,14 @@ O C3 segue 🔲: falta a fatia 3 (tela). Nenhuma tela consome a estimativa.
   jogos ou sem produção); 544 jogadores ranqueados.
 - **Tamanho:** o payload tem 148 KB por execução. O parecer estimava menos de 100 KB, porque
   não contava os 544 valores ranqueados.
+
+##### Pendência para a fatia 3 (owner, 14/12/2026)
+
+- **Definir a retenção das execuções guardadas.** Cada uma ocupa cerca de 148 KB, e toda
+  mudança de contrato (troca, ajuste de salário) gera uma execução nova, além de cada semana
+  nova. Hoje nada é apagado: a tabela é imutável por desenho. A regra de retenção precisa
+  preservar as execuções que a medição de erro da decisão 7 usa. Registrada também nas
+  questões em aberto da fatia 3. ⛔ Não implementada nesta fatia.
 
 ##### Verificação em produção (owner)
 
