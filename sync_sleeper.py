@@ -441,6 +441,15 @@ def _production_step(league_data: dict, players_db: dict) -> None:
     except Exception as e:   # collect já não levanta; cinto de segurança
         db.session.rollback()
         print(f"[sync] coleta de produção falhou: {e}")
+    # C3 fatia 2 (MAN-C3-F2B, D4): estimador ao fim da coleta, mesma variável, transação e
+    # tratamento de erro próprios. Insumos iguais → nada gravado. Falha aqui não afeta a
+    # coleta (já gravada) nem o retorno do sync.
+    try:
+        from cap_estimate import run_estimate
+        run_estimate(pool=players_db)
+    except Exception as e:
+        db.session.rollback()
+        print(f"[sync] estimador de cap hit falhou: {e}")
 
 
 PICK_ROUNDS = [1, 2, 3]

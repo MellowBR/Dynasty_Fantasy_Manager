@@ -1494,3 +1494,27 @@ class ProductionCollectLog(db.Model):
             "errors": json.loads(self.errors_json or "[]"),
             "created_at": utc_iso(self.created_at) if self.created_at else None,
         }
+
+
+class CapEstimateRun(db.Model):
+    """C3 fatia 2 (MAN-C3-F2B): uma execução do estimador de cap hit, IMUTÁVEL.
+    `run_id` = sha256 dos insumos (semanas com hash e revisão, curva, contratos, avisos,
+    versão do método): mesmos insumos → mesmo id → nada gravado. Nenhuma linha é
+    atualizada nem apagada pelo estimador. Escrita só por `cap_estimate.py`.
+    ⛔ Isolada de `players.espn_ref_value`, do `espn_value_store`, do `espn_import_log` e
+    do `app_config`: a estimativa nunca satisfaz o gate de ESPN definitiva nem move a
+    temporada-alvo do planejador."""
+    __tablename__ = "cap_estimate_runs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    run_id = db.Column(db.String(64), nullable=False, unique=True)
+    base_season = db.Column(db.Integer, nullable=False)
+    target_season = db.Column(db.Integer, nullable=False)
+    method_version = db.Column(db.String(40), nullable=False)
+    weeks_json = db.Column(db.Text, nullable=False)        # [[week, content_hash, revision]]
+    curve_source = db.Column(db.String(60), nullable=False)
+    curve_hash = db.Column(db.String(64), nullable=False)
+    contracts_hash = db.Column(db.String(64), nullable=False)
+    summary_json = db.Column(db.Text, nullable=False)
+    payload_json = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

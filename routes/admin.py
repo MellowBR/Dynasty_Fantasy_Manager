@@ -184,6 +184,16 @@ def production_status():
     return jsonify(status(season))
 
 
+@admin_bp.route("/api/admin/cap_estimate")
+@admin_required
+def cap_estimate_latest():
+    """C3 fatia 2 (MAN-C3-F2B): última execução guardada do estimador de cap hit (piso,
+    estimativa, gatilho e avisos por contrato). Só leitura do banco: não calcula, não
+    grava e não faz chamada de rede. Sem botão em tela. `?payload=0` omite as linhas."""
+    from cap_estimate import latest
+    return jsonify(latest(include_payload=request.args.get("payload") != "0"))
+
+
 @admin_bp.route("/api/admin/sync_freeze", methods=["POST"])
 @admin_required
 def toggle_sync_freeze():

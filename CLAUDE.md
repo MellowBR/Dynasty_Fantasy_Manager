@@ -110,12 +110,21 @@ python contract_horizon_test.py
 # passo do sync com e sem COLETA_PRODUCAO; fonte simulada, ORM em memória)
 python production_collect_test.py
 
+# Run estimador de cap hit (C3 fatia 2, MAN-C3-F2B — 25 testes; método, cadeia, gatilho
+# numérico, execuções congeladas, isolamento, endpoint, passo do sync; inclui a REFERÊNCIA LOCAL
+# da medição F1B — 233/9/15/13 — que lê o PDF de 2025 e o CSV local e vira SKIP sem eles)
+python cap_estimate_test.py
+
+# Estimador pela linha de comando (alternativa ao sync) / última execução (só leitura)
+python tools/cap_estimate.py --db <abs>
+python tools/cap_estimate.py --latest --db <abs> [--payload]
+
 # Coleta pela linha de comando (alternativa ao sync) / estado da coleta (só leitura)
 python tools/production_collect.py --db <abs> [--max-weeks 3]
 python tools/production_collect.py --status --db <abs>
 
 # Demais suítes do repo (MAN-C2-F2A, 11/12/2026: esta lista não as nomeava, e o UX30 rodou só
-# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 38 arquivos, 1029 testes:
+# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 39 arquivos, 1054 testes:
 #   for f in *_test.py; do python "$f"; done
 python contract_year_correction_test.py   # OFF26-20-FIX: porta de correção de contract_year (20)
 python espn_prov_badge_test.py            # UX26: badge PROV por jogador no projector (6)
@@ -253,7 +262,7 @@ Ordem real do boot (verificada contra o código — cada passo cita a âncora em
 | trades | `/trades`, `/trades/proposta/<uuid>` | Trade simulador puro (T1), preview com dynasty + redraft delta-pointing bars (T2/T3), descrição "de/para" 2-colunas, query params pré-seleção (M14), propostas compartilháveis. **UX15 (✅ smoke em prod 14/12):** `player_a`/`player_b` repetíveis pré-marcam jogadores, validados no servidor pelo molde das picks (M9-FIX: existe, não dropado, do time do lado — senão ignorado em silêncio); usados pelo link do planejador e pelo botão do perfil; sem eles a tela é a de antes |
 | picks | `/picks`, `/picks/lottery/<season>` | Grid navegável de picks (M9), auditoria pública do lottery (M8), legenda de odds audit-first — pesos do audit canônico, senão config (M15/M15-FIX), projeção do draft: R1 = lottery, R2/R3 = standings invertido (M16) |
 | auction | `/auction` | FA auction & rookie draft registration |
-| admin | `/admin`, `/admin/users`, `/admin/review`, `/admin/keeper_audit`, `/admin/arbitragem`, `/api/admin/production_status` (C3 fatia 1: só leitura, sem botão) | Sleeper sync, ESPN import, season rollover, user↔team management (M12), trade backfill (S1), PlayerHistory canonical rebuild (F8), dynasty values refresh (T2), revisão admin auditável Cat A/B (M2), **auditoria de keepers pré-leilão (OFF26-4 — read-only, ver `keeper_audit.py`)**, **fila de arbitragem de contrato (OFF26-42 — comissário real×manobra e sinais divergentes vivo×morto; molde M2 c/ race guard 409; veredito sugerido nunca se aplica sozinho)** |
+| admin | `/admin`, `/admin/users`, `/admin/review`, `/admin/keeper_audit`, `/admin/arbitragem`, `/api/admin/production_status` (C3 fatia 1) e `/api/admin/cap_estimate` (C3 fatia 2) — só leitura, sem botão | Sleeper sync, ESPN import, season rollover, user↔team management (M12), trade backfill (S1), PlayerHistory canonical rebuild (F8), dynasty values refresh (T2), revisão admin auditável Cat A/B (M2), **auditoria de keepers pré-leilão (OFF26-4 — read-only, ver `keeper_audit.py`)**, **fila de arbitragem de contrato (OFF26-42 — comissário real×manobra e sinais divergentes vivo×morto; molde M2 c/ race guard 409; veredito sugerido nunca se aplica sozinho)** |
 | offseason | `/offseason` | 7-step offseason workflow com lottery auditável (M8), 6 seeds via fonte única (M15), editor de pesos reativo com render single-source JS (M15-FIX) |
 | draft_import | `/draft_import` | OFF26-3: importa drafts via API read-only — **rookie linear (roda na liga REAL)** / **FA auction (roda na liga fantasma permanente)**; preview→confirm, match por sleeper_player_id, idempotente, escreve só via `record_acquisition`. **OFF26-11 ⚠️ (modo auction SÓ):** a keeper sheet **congelada** é **lista de exclusão** — keeper do mesmo time do pick não é ingerido; keeper de **outro** time, pick sem id e roster não mapeado viram **pendência que bloqueia a confirmação**; sheet ausente/provisória/não-congelada **bloqueia o import** (⛔ nunca degradar para "ingerir tudo"). Congelamento: `POST /api/draft_import/exclusion/freeze` (ver `keeper_exclusion.py`). **Modo linear intocado.** Jogador dropado e recomprado resolve-se por *"Reativar (ano 1)"* — nunca "criar novo" |
 | late_drop | `/late_drop` | **OFF26-10: a URNA do late drop (22/08) — única porta de declaração do Manager em 2026.** Um bilhete por time (um jogador do próprio roster **ou** passo), lista de **escolha única**; janela por **horário do admin** (`late_drop_opens_at`/`closes_at`); lock + hash + revelação simultânea reusando `compute_cut_snapshot_hash`; hierarquia owner > admin (recusa seca 409). **Sigilo: o selado é QUEM e O QUÊ** — a contagem agregada "N/12 depositaram" é pública e conta **drop e passo indistintamente** (nem inclinação vaza); `/api/late_drop/state` devolve **números, não times**. ⛔ **Bloqueio mútuo com o rollover** (bilhete é escopado por `current_season`): rollover recusado com urna viva e não revelada; agendamento recusado com `rollover_done` pendente — escape pelo banner de ensaio. A revelação produz a **lista de drops a executar**; ⛔ **a execução é MANUAL no Sleeper**. Flag admin "bloquear rookie de 1ª rodada" nasce **OFF**. ⛔ Nenhum `window.confirm()` no caminho de declaração (`confirmarInline`) |
@@ -262,7 +271,7 @@ Ordem real do boot (verificada contra o código — cada passo cita a âncora em
 
 ### Models (models.py)
 
-28 SQLAlchemy models (24 medidos no `models.py` em 21/09/2026 + 4 da produção semanal do C3, MAN-C3-F2A: `ScoringRules`, `PlayerWeekProduction`, `ProductionWeekStatus`, `ProductionCollectLog`). Key ones: **User** (email, team_id, is_admin), Team, Player, SalaryHistory, Pick, AuctionLog, Trade, ESPNValue, AppConfig (key-value global state), SeasonStandings, DraftLotteryResult, PlayerHistory, **TradeProposal** (T1 — UUID + assets JSON + TTL 7d), **LotteryAudit** (M8 — seed + weights_json + pool_json + result_hash + is_canonical + previous_audit_id), **F8PlayerBackup** (rollback do F8a), **RookieEspnValue** (E2/DP3 — valor ESPN de entrante não-Player + `in_class` = membership da classe entrante, ver seção própria), **EspnValueStore** (E4-c — store canônico de valor ESPN por `(sleeper_id, season)`), **CutDeclaration** (OFF26-1 — declaração privada/editável de cortes por `(season, team_id)`, `cut_ids_json`; keepers = complemento), **CutWindowAudit** (OFF26-1 — snapshot canônico molde M8: `declarations_json` + `is_canonical` + `previous_audit_id` + `reason` + `result_hash`), **LateDropDeclaration** (OFF26-10 — o bilhete da urna: `player_id` nullable, onde `None` + `declared` = passo explícito e ausência de row = silêncio; 1 por `(season, team_id)`), **LateDropAudit** (OFF26-10 — snapshot da urna, mesmo molde M8 e **mesmo `compute_cut_snapshot_hash`**), **ContractPendency** (OFF26-42 — pendência de contrato do sync, tabela `contract_pendencies`; alimenta a fila `/admin/arbitragem`).
+29 SQLAlchemy models (24 medidos no `models.py` em 21/09/2026 + 4 da produção semanal do C3, MAN-C3-F2A: `ScoringRules`, `PlayerWeekProduction`, `ProductionWeekStatus`, `ProductionCollectLog` + 1 do estimador, MAN-C3-F2B: `CapEstimateRun`). Key ones: **User** (email, team_id, is_admin), Team, Player, SalaryHistory, Pick, AuctionLog, Trade, ESPNValue, AppConfig (key-value global state), SeasonStandings, DraftLotteryResult, PlayerHistory, **TradeProposal** (T1 — UUID + assets JSON + TTL 7d), **LotteryAudit** (M8 — seed + weights_json + pool_json + result_hash + is_canonical + previous_audit_id), **F8PlayerBackup** (rollback do F8a), **RookieEspnValue** (E2/DP3 — valor ESPN de entrante não-Player + `in_class` = membership da classe entrante, ver seção própria), **EspnValueStore** (E4-c — store canônico de valor ESPN por `(sleeper_id, season)`), **CutDeclaration** (OFF26-1 — declaração privada/editável de cortes por `(season, team_id)`, `cut_ids_json`; keepers = complemento), **CutWindowAudit** (OFF26-1 — snapshot canônico molde M8: `declarations_json` + `is_canonical` + `previous_audit_id` + `reason` + `result_hash`), **LateDropDeclaration** (OFF26-10 — o bilhete da urna: `player_id` nullable, onde `None` + `declared` = passo explícito e ausência de row = silêncio; 1 por `(season, team_id)`), **LateDropAudit** (OFF26-10 — snapshot da urna, mesmo molde M8 e **mesmo `compute_cut_snapshot_hash`**), **ContractPendency** (OFF26-42 — pendência de contrato do sync, tabela `contract_pendencies`; alimenta a fila `/admin/arbitragem`).
 
 ### Salary Cap Rules
 
@@ -385,6 +394,39 @@ Insumo do engine de previsão do [[C3]] (fatias 2 e 3). Hoje nenhuma tela o cons
   `season_ppr`/`fantasy_points` do Optimizer, que vêm do PFF.
 - **Efeito no Optimizer:** o contrato do Optimizer (`dynasty_contract.py`) não as exige, e a
   réplica cresce cerca de 1,5–2 MB por temporada coletada.
+
+### Estimador de cap hit — C3 fatia 2 (MAN-C3-F2B, 14/12/2026) ⚠️
+
+Estima o valor ESPN ajustado do ano seguinte e, daí, o cap hit de cada contrato em elenco.
+Nenhuma tela consome o resultado ainda; a tela é a fatia 3.
+
+- **Núcleo puro `cap_estimator.py`:** é a definição **única** de ranking por posição e de
+  colocação → valor.
+  - Produção por jogo, só quem tem ≥ 4 jogos; desempate por `sleeper_id`.
+  - Valor = ajustado da colocação na curva; o bruto vai só como metadado.
+  - O cap hit vem de `contract_horizon.player_horizon` → `apply_season_rollover`. ⛔ Nenhuma
+    regra de salário nem conversão bruto → ajustado no módulo (guardas AST).
+  - Gatilho numérico = o primeiro ajustado inteiro que a cadeia leva acima do piso (busca na
+    função canônica, sem fórmula própria).
+- **IO `cap_estimate.py`:**
+  - curva = `espn_value_store` da temporada corrente + `players.espn_ref_value` de quem falta
+    no store, só leitura;
+  - disponível só com as semanas 1..N contínuas e N ≥ 13;
+  - `years_exp` do pool em cache, sem rede.
+- **Disparo:** ao fim do `_production_step` do sync, sob a mesma `COLETA_PRODUCAO=1`, com
+  try/except próprio. O CLI `tools/cap_estimate.py` é a alternativa.
+- **Conferência:** `GET /api/admin/cap_estimate` (admin, só banco, sem rede; `?payload=0`).
+- ⛔ **Isolamento:** a estimativa nunca escreve na coluna oficial, no store, no log de imports ou
+  no `app_config`. Ela não satisfaz o gate de ESPN definitiva e não move a temporada-alvo do
+  planejador (teste).
+
+**Declaração para os projetos que leem o `dynasty.db`:** tabela nova e aditiva
+**`cap_estimate_runs`**.
+- Uma linha por execução, **imutável**.
+- `run_id` = sha256 dos insumos; colunas de temporada base e alvo, semanas, curva, contratos e
+  versão do método; `summary_json` e `payload_json` (cerca de 150 KB por execução).
+- **É estimativa, não valor ESPN.** ⛔ Não ler como `espn_ref_value` nem como tabela oficial.
+- O contrato do Optimizer não a exige.
 
 ### Rookie ESPN value store (E2)
 
@@ -564,6 +606,12 @@ fantasy_manager/
   production_collect.py             # C3 fatia 1: coleta da produção semanal (Sleeper stats)
   production_collect_test.py        # C3 fatia 1: coleta, falhas, isolamento, status, sync (31)
   production_fixtures_2025.json     # C3 fatia 1: estatísticas Sleeper dos 6 de referência (teste)
+  cap_estimator.py                  # C3 fatia 2: núcleo puro do estimador (ranking e colocação →
+                                    #   valor ÚNICOS; cap hit pela cadeia do contract_horizon)
+  cap_estimate.py                   # C3 fatia 2: insumos do banco + execuções congeladas
+  cap_estimate_test.py              # C3 fatia 2: método, cadeia, isolamento, referência local (25)
+  cap_estimate_fixtures_2025.json   # C3 fatia 2: produção 2025 do Sleeper por jogador (teste)
+  tools/cap_estimate.py             # C3 fatia 2: CLI alternativo + --latest (só leitura)
   tools/production_collect.py       # C3 fatia 1: CLI de recuperação + --status (só leitura)
   contract_horizon_test.py          # C2: núcleo puro, horizonte fora da resposta, isolamento,
                                     #   guarda de cliente (18)

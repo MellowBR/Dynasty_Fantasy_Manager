@@ -6434,3 +6434,26 @@ alterado.
   - coleta repetida idêntica, falhas sem gravação;
   - sync e páginas idênticos.
 - **Estado:** C3 🔲 (fatia 1 ⚠️ aguardando verificação em produção).
+
+### MAN-C3-F2B — engine de previsão, fatia 2: estimador da tabela ESPN e do cap hit (14/12/2026, Opus 5.5) · código + testes + docs
+
+- **Fatia 1 ✅** verificada em produção pelo owner: 13 semanas, 9.487 registros, carga completa,
+  log sem erros.
+- **Decisões do owner sobre o parecer, com motivo:**
+  - **D1:** variante por jogo com mínimo de 4 jogos; abaixo disso, piso; desempate por
+    `sleeper_id`. É a variante medida, e o desempate não muda nenhum número.
+  - **D2:** rookies da classe seguinte sem tratamento (sem contrato), lesionados no piso, K e DEF
+    pelo mesmo método.
+  - **D3:** curva = store + `espn_ref_value` de quem falta no store. Recupera os rookies de 2026
+    sem ingestão nova.
+  - **D4:** disparo ao fim da coleta no sync (mesma variável, erro isolado), tabela única
+    imutável com id pelo hash dos insumos.
+  - **D5:** regressão sintética mais referência local com SKIP explícito; produção de 2025 como
+    fixture do Sleeper.
+  - **D6:** gatilho pela cadeia, com o valor numérico buscado na função canônica; rookie
+    corrente pelo pool; jogos guardados; poucos jogos e troca de time na fatia 3.
+- **Resultado:**
+  - reproduz 233/9/15/13 e os seis jogadores da F1B;
+  - 2027 na cópia local: liga $2.343 → $2.561 (37 gatilhos); Cangaceiros $129 → $149
+    (1 gatilho, Jonah Coleman).
+- **Estado:** C3 🔲 (fatia 1 ✅, fatia 2 ⚠️ aguardando verificação em produção, fatia 3 pendente).
