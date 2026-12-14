@@ -85,16 +85,18 @@ python player_search_test.py
 # Run estágio da sheet na auditoria (OFF26-22 — 25 testes; camada de LEITURA, não o núcleo)
 python keeper_audit_stage_test.py
 
-# Run cenário do cap projector é do time exibido (UX30 — 6 testes; o <script> real roda no
-# node com DOM/fetch falsos + controle positivo embutido; camada estática roda sem node)
+# Run cenário do cap projector é do time exibido (UX30 — 8 testes; o <script> real roda no
+# node com DOM/fetch falsos + controle positivo embutido; camada estática roda sem node;
+# C2 fase 1: os dois estados do board de rookies)
 python cap_projector_scenario_test.py
 
-# Run horizonte de contratos do planejador (C2 fatia 1 — 19 testes; fidelidade à cadeia do
-# rollover, piso, régua única, opt-in do /budget, isolamento /league e /team, guarda de cliente)
+# Run horizonte de contratos do planejador (C2 — 18 testes; núcleo puro: fidelidade à cadeia
+# do rollover, piso, régua única; C2 fase 1: horizonte FORA da resposta do GET e do /budget,
+# isolamento /league e /team, template sem horizonte, guarda de cliente)
 python contract_horizon_test.py
 
 # Demais suítes do repo (MAN-C2-F2A, 11/12/2026: esta lista não as nomeava, e o UX30 rodou só
-# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 35 arquivos, 959 testes:
+# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 35 arquivos, 960 testes:
 #   for f in *_test.py; do python "$f"; done
 python contract_year_correction_test.py   # OFF26-20-FIX: porta de correção de contract_year (20)
 python espn_prov_badge_test.py            # UX26: badge PROV por jogador no projector (6)
@@ -104,7 +106,7 @@ python off26_37_b_fix_test.py             # runner OFF26-37 grupo B (40)
 python off26_42_fix_test.py               # runner OFF26-42-FIX, reparo dos 5 contratos (31)
 python pick_consumed_test.py              # OFF26-29: pick consumida some da leitura (13)
 python picks_inventory_test.py            # UX22: inventário de picks sem ordem (5)
-python planning_target_test.py            # UX23: season-alvo do planejamento (12)
+python planning_target_test.py            # season-alvo do planejador, regra do C2 fase 1 (12)
 python roster_excess_test.py              # UX25: excesso de roster no card do Hub (9)
 python sync_freeze_test.py                # OPS2: freeze administrativo do sync (6)
 python sync_stub_season_test.py           # stub do sync lê a season canônica (6)
@@ -228,7 +230,7 @@ Ordem real do boot (verificada contra o código — cada passo cita a âncora em
 |-----------|-----|---------|
 | auth | `/login`, `/logout`, `/auth/callback` | Google OAuth authentication |
 | roster | `/`, `/player/<id>`, `/api/player/search` | Team rosters, cap bar, página dedicada por jogador (M13; O2-B1: header com time NFL + idade, link p/ `/team/<id>`, card de depth chart via `nfl_context.py` — pool lido do cache F13 **sem rede no caminho de página**, degradação silenciosa p/ dado ausente), banner de cap estourado em offseason (M1), banner informativo de IR (OFF26-16 — leitura, não controle). **IR-CLEANUP: não há toggle de IR** — o Sleeper é autoridade sobre `is_on_ir` e o sync sobrescreve. **M10:** `/api/player/search` é o backend ÚNICO da busca (navbar desktop+mobile e autocomplete da calculadora), servido pelo componente `createPlayerSearch` de `base.html` — payload `to_search_dict()`, ordem prefixo-primeiro, curingas do LIKE escapados. **M21-A:** FAs da liga (dropados) ENTRAM no resultado com badge "FA" no lugar da franquia, rosterado antes de FA no desempate; perfil de dropado sem botão de trade, salário rotulado "Último salário (histórico)" e tag IR suprimida (`is_on_ir` stale — sync intocado) |
-| salary | `/salary`, `/salary_history`, `/cap_projector` | **L3: `compose_budget` (fonte única da composição "salário-base → roster sintético → `draft_budget`") vive aqui** — era inline no POST `/budget`; hoje serve também `/league` e `/team/<id>`. Salary calculator **com autocomplete de jogador (M10 — preenche ESPN/ano/aquisição; ⛔ o campo ESPN é RAW e o banco é ajustado: o autofill divide por 1.2, e o valor do ano 1 NÃO é preenchido)**, cap projector, salary history com timeline clicável. **DP1/DP2/DP3:** board de planejamento de rookie draft no cap_projector — lista a **classe entrante capturada** (`RookieEspnValue.in_class=True`, snapshot da captura admin DP3, menos já-rosterados; valorados ESPN no topo, massa a $1 atrás de busca/filtro) via `/api/cap_projector/rookies`; cenário keep/corte + rookies num único POST ao `/budget` canônico (DP2 — o antigo `/simulate` foi removido), projeção pura sem escrever contrato. **C2 fatia 1 (MAN-C2-F2A, 11/12/2026, ⚠️ aguardando smoke): a página se chama "Planejador de elenco"** (título, `<title>`, navbar desktop e mobile, card do import ESPN; ⛔ as URLs `/cap_projector*` não mudam) e ganha o **horizonte de contratos** `current+1..+3`: o GET devolve por jogador `horizon` (células `{season, vencido, contract_year, piso, hipotese, igual}`), `last_year` e `delta`, mais `horizon_meta` (fonte da tabela ESPN de cada temporada = último import de qualquer season, via a leitura própria `latest_espn_import_any_season()`; ⛔ a leitura por season `latest_espn_import` é estrita e season nula falha fechada nela e no gate `espn_final_import` — MAN-C2-F2A-FIX); o POST `/budget` devolve `horizon_totals` (folha comprometida por temporada sobre o keep/corte) **só com `horizon: true`** — `/league` e `/team` não pagam nem mudam. Toda a regra vive em **`contract_horizon.py`** (núcleo puro): cadeia de `apply_season_rollover`, vencimento pelo **sinal de renovação do motor** (ano 1; o valor renovado é descartado no servidor), piso = a mesma cadeia com ESPN zero, soma pela régua única. ⛔ Nada de `full_contract_table`/`compute_salary_for_year`/`project_next_salary` no horizonte e nenhuma conta de salário/contrato no cliente (guarda em `contract_horizon_test.py`; ordenar por valor é liberado). ⚠️ A barra fixa segue em `compose_budget` (projeção de uma temporada) e pode divergir do horizonte nos casos do [[F16]] |
+| salary | `/salary`, `/salary_history`, `/cap_projector` | **L3: `compose_budget` (fonte única da composição "salário-base → roster sintético → `draft_budget`") vive aqui** — era inline no POST `/budget`; hoje serve também `/league` e `/team/<id>`. Salary calculator **com autocomplete de jogador (M10 — preenche ESPN/ano/aquisição; ⛔ o campo ESPN é RAW e o banco é ajustado: o autofill divide por 1.2, e o valor do ano 1 NÃO é preenchido)**, cap projector, salary history com timeline clicável. **DP1/DP2/DP3:** board de planejamento de rookie draft no cap_projector — lista a **classe entrante capturada** (`RookieEspnValue.in_class=True`, snapshot da captura admin DP3, menos já-rosterados; valorados ESPN no topo, massa a $1 atrás de busca/filtro) via `/api/cap_projector/rookies`; cenário keep/corte + rookies num único POST ao `/budget` canônico (DP2 — o antigo `/simulate` foi removido), projeção pura sem escrever contrato. **A página se chama "Planejador de elenco"** (C2 fatia 1: título, `<title>`, navbar desktop e mobile, card do import ESPN; ⛔ as URLs `/cap_projector*` não mudam). **C2 fase 1, fotografia do cap (MAN-C2-F2B, 14/12/2026, ⚠️ aguardando smoke):** a **temporada-alvo** é `models.planning_target_season()` (fonte única; consumidores só no planejador) — **pelo FATO:** existe import ESPN de `current+1` (provisório ou final, leitura estrita `latest_espn_import`) → `current+1`, modo projetado; senão → `current`, modo corrente (salários gravados, base D9). ⛔ Não lê `rollover_done`/`auction_done` nem evidência de leilão (a regra do UX23 e `AUCTION_EVIDENCE_MIN` saíram); reinicia sozinha porque o rollover avança `current_season`. **O horizonte saiu da tela e das respostas:** o GET não traz `horizon`/`horizon_meta` e o `/budget` ignora `horizon: true` (sem `horizon_totals`); o GET devolve por jogador `last_year` (sinal de renovação do motor por um horizonte **interno** de uma temporada) e `delta` = `next_salary − salary` calculado no servidor. Modo projetado: colunas "Sal `<alvo>`" (= `next_salary`, o mesmo valor que a barra soma) e Δ; modo corrente: só o salário gravado, texto neutro, **sem banner de ESPN**. Board de rookies sem classe capturada para o alvo → uma linha neutra (`#rookie-empty`), sem instrução de admin. **`contract_horizon.py` (núcleo puro) fica testado para a fase 2:** cadeia de `apply_season_rollover`, vencimento pelo sinal de renovação, piso com ESPN zero, régua única; `latest_espn_import_any_season()` fica **sem consumidor** até a fase 2 (⛔ a leitura por season é estrita e season nula falha fechada nela e no gate `espn_final_import` — MAN-C2-F2A-FIX). ⛔ Nenhuma conta de salário/contrato no cliente (guarda em `contract_horizon_test.py`; ordenar por valor é liberado). ⚠️ Nos casos do [[F16]] (ano 4 sem ESPN) a coluna e a barra repetem o salário enquanto o rollover renovaria a $1 — alcance zero hoje |
 | trades | `/trades`, `/trades/proposta/<uuid>` | Trade simulador puro (T1), preview com dynasty + redraft delta-pointing bars (T2/T3), descrição "de/para" 2-colunas, query params pré-seleção (M14), propostas compartilháveis |
 | picks | `/picks`, `/picks/lottery/<season>` | Grid navegável de picks (M9), auditoria pública do lottery (M8), legenda de odds audit-first — pesos do audit canônico, senão config (M15/M15-FIX), projeção do draft: R1 = lottery, R2/R3 = standings invertido (M16) |
 | auction | `/auction` | FA auction & rookie draft registration |
@@ -464,7 +466,8 @@ que manter (e errar) o mapa. Roda tudo.
 - **Cobertura (11/12/2026):** `/league`, `/team/<id>`, roster, `/picks` (HTML salvo em `file://`)
   e o **planejador de elenco** (`/cap_projector`, montado por `fetch`), medido num **servidor
   efêmero** sobre a mesma cópia do banco (`servidor: True` + seletor `espera` em `core.PAGES`;
-  config sem `espera` é recusada). `/trades` segue fora.
+  config sem `espera` é recusada; desde a fase 1 do C2 a espera é `#proj-cap-bar`). `/trades`
+  segue fora.
 - Detalhe de cobertura, larguras e limites: `tools/visual_probe/README.md`.
 
 ## Conventions
@@ -494,10 +497,13 @@ fantasy_manager/
                                     #   do cache F13 SEM rede; página nunca baixa o pool)
   nfl_context_test.py               # O2 B1: núcleo puro do contexto NFL (19)
   player_search_test.py             # M10: busca de jogador — endpoint + guardas de identidade (35)
-  cap_projector_scenario_test.py    # UX30: troca de time no projector começa de cenário limpo (6)
-  contract_horizon.py               # C2 fatia 1: horizonte de contratos do planejador (núcleo puro;
-                                    #   cadeia do rollover real, piso com ESPN zero, régua única)
-  contract_horizon_test.py          # C2 fatia 1: fidelidade, opt-in, isolamento, guarda de cliente (19)
+  cap_projector_scenario_test.py    # UX30: troca de time no projector começa de cenário limpo +
+                                    #   board de rookies em dois estados (8)
+  contract_horizon.py               # C2: horizonte de contratos (núcleo puro; cadeia do rollover
+                                    #   real, piso com ESPN zero, régua única) — fora da tela na
+                                    #   fase 1, base da fase 2; só a marca de último ano é consumida
+  contract_horizon_test.py          # C2: núcleo puro, horizonte fora da resposta, isolamento,
+                                    #   guarda de cliente (18)
   late_drop_test.py                 # OFF26-10: urna do late drop + keeper sheet via sync (64)
   poka_yoke_test.py                 # OFF26-23: gates da ordem rollover→import→passo 5 (15)
   template_js_test.py               # OFF26-23-FIX: JS inline de todo template parseia (3)

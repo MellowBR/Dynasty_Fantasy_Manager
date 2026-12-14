@@ -10,8 +10,10 @@ Decisões do owner protegidas aqui (MAN-C2-F2A, 11/12/2026):
 2. **Piso = a mesma cadeia com a tabela ESPN zerada.**
 3. **Folha comprometida pela régua única** (`roster_salary`): IR conta, cortado sai,
    vencido sai.
-4. **Opt-in (D3-b):** o `/budget` só calcula `horizon_totals` quando o planejador pede;
-   a `/league` e o `/team` não chamam nada do horizonte e não mudam de resposta.
+4. **Fora da resposta (C2 fase 1, MAN-C2-F2B, 14/12/2026):** o GET do planejador não traz
+   horizonte e o `/budget` nunca calcula `horizon_totals`, com ou sem a flag antiga; as
+   marcas (último ano, Δ) seguem vindo do servidor. A `/league` e o `/team` não chamam
+   nada do horizonte. O núcleo puro acima fica, testado, para a fase 2.
 5. **Nenhum cálculo no cliente.** A guarda proíbe aritmética sobre salário, comparação de
    ano de contrato e derivação de Δ no JS do planejador; **ordenar por valor numérico é
    liberado** (caso explícito abaixo). Controle positivo: os trechos do template anterior
@@ -175,7 +177,7 @@ class TestFolhaComprometida(unittest.TestCase):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 2. Rotas contra ORM em memória — opt-in do /budget e isolamento da /league e /team
+# 2. Rotas contra ORM em memória — horizonte fora da resposta e isolamento da /league e /team
 # ══════════════════════════════════════════════════════════════════════════════
 
 class TestRotas(unittest.TestCase):
@@ -232,54 +234,44 @@ class TestRotas(unittest.TestCase):
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         return r.get_json()
 
-    def test_get_traz_horizonte_pronto(self):
+    def test_get_sem_horizonte_na_resposta(self):
+        """C2 fase 1 (MAN-C2-F2B, D2): o horizonte saiu da resposta ao cliente. Falha se
+        `horizon` ou `horizon_meta` voltarem. As marcas continuam vindo do servidor."""
         r = self.client.get("/api/cap_projector/Cangaceiros%20da%20Colina")
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         d = r.get_json()
-        self.assertEqual(d["horizon_meta"]["seasons"], [2027, 2028, 2029])
+        self.assertNotIn("horizon_meta", d)
+        self.assertNotIn("horizon", json.dumps(d))
         por_nome = {p["name"]: p for p in d["players"]}
-        self.assertEqual([c["piso"] for c in por_nome["A"]["horizon"]], [29, None, None])
+        # último ano pelo sinal de renovação do motor (horizonte interno de 1 temporada)
         self.assertTrue(por_nome["D"]["last_year"])
-        self.assertIsNone(por_nome["D"]["delta"])
-        self.assertTrue(all(c["vencido"] for c in por_nome["D"]["horizon"]))
+        self.assertFalse(por_nome["A"]["last_year"])
+        # D3: Δ calculado no servidor sobre a mesma fonte que a barra soma
+        for p in d["players"]:
+            self.assertEqual(p["delta"], p["next_salary"] - p["salary"], p["name"])
 
-    def test_fonte_exibida_e_o_ultimo_import_de_qualquer_season(self):
-        """Premissa 2: o horizonte lê `espn_ref_value`, que TODO import materializa —
-        a fonte exibida é o último import registrado, seja de que season for."""
-        from datetime import datetime
-        from models import db, ESPNImportLog
-        db.session.add_all([
-            ESPNImportLog(season=2027, status="final", imported_at=datetime(2026, 8, 17)),
-            ESPNImportLog(season=2026, status="provisional", imported_at=datetime(2026, 9, 1)),
-        ])
-        db.session.commit()
-        fontes = self.client.get("/api/cap_projector/Cangaceiros%20da%20Colina") \
-                            .get_json()["horizon_meta"]["fontes"]
-        self.assertEqual([f["season"] for f in fontes], [2027, 2028, 2029])
-        for f in fontes:
-            self.assertEqual((f["tipo"], f["espn_season"], f["status"]),
-                             ("tabela_atual_repetida", 2026, "provisional"))
-
-    def test_budget_sem_flag_nao_calcula_horizonte(self):
+    def test_budget_nunca_calcula_horizonte(self):
+        """C2 fase 1: com ou sem `horizon: true`, o /budget não calcula nem devolve a folha
+        comprometida por temporada; o resto da resposta é idêntico."""
         ids = [self.a.id, self.b.id, self.c.id, self.d.id]
-        with mock.patch("routes.salary.player_horizon", side_effect=AssertionError(
-                "horizonte calculado sem ser pedido")):
-            sem = self._budget({"kept_ids": ids, "rookie_sids": [], "projected": True})
-        self.assertNotIn("horizon_totals", sem)
-        com = self._budget({"kept_ids": ids, "rookie_sids": [], "projected": True,
-                            "horizon": True})
-        # o campo `budget` e o resto da resposta não mudam com a flag
-        self.assertEqual({k: v for k, v in com.items() if k != "horizon_totals"}, sem)
-
-    def test_budget_com_flag_respeita_corte_e_ir(self):
-        ids = [self.a.id, self.b.id, self.c.id, self.d.id]
-        tot = self._budget({"kept_ids": ids, "rookie_sids": [], "horizon": True})["horizon_totals"]
-        # 2027: A ano4 $29 + B ano3 $7 + C (IR, waiver ano2: 0,8×1 → $1); D vencido
-        self.assertEqual([(t["season"], t["jogadores"], t["piso"]) for t in tot],
-                         [(2027, 3, 37), (2028, 2, 8), (2029, 1, 1)])
-        sem_a = self._budget({"kept_ids": [self.b.id, self.c.id, self.d.id],
-                              "rookie_sids": [], "horizon": True})["horizon_totals"]
-        self.assertEqual(sem_a[0]["piso"], 8)
+        respostas = []
+        # espiões nos DOIS lugares: o módulo e o nome importado em routes.salary
+        with mock.patch("contract_horizon.player_horizon", side_effect=AssertionError(
+                "horizonte calculado no /budget")), \
+             mock.patch("routes.salary.player_horizon", side_effect=AssertionError(
+                "horizonte calculado no /budget")), \
+             mock.patch("contract_horizon.horizon_totals", side_effect=AssertionError(
+                "folha comprometida calculada no /budget")):
+            for flag in ({}, {"horizon": True}):
+                respostas.append(self._budget({"kept_ids": ids, "rookie_sids": [],
+                                               "projected": True, **flag}))
+        for d in respostas:
+            self.assertNotIn("horizon_totals", d)
+        self.assertEqual(respostas[0], respostas[1])
+        src = (BASE_DIR / "routes" / "salary.py").read_text(encoding="utf-8")
+        corpo = src.split("def cap_projector_budget")[1].split("\ndef ")[0]
+        self.assertNotIn("horizon_totals(", corpo)
+        self.assertNotIn("player_horizon(", corpo)
 
     def test_league_e_team_nao_tocam_o_horizonte(self):
         """D3: a /league e o /team usam `compose_budget` e não podem ganhar custo nem
@@ -428,6 +420,18 @@ class TestGuardaDeCliente(unittest.TestCase):
                        "const d = `${p.hipotese - p.salary}`;"):
             with self.subTest(trecho):
                 self.assertTrue(violacoes_cliente(trecho), trecho)
+
+    def test_template_sem_horizonte(self):
+        """C2 fase 1: a tela não referencia mais horizonte, legenda nem comprometido."""
+        txt = (BASE_DIR / "templates" / "cap_projector.html").read_text(encoding="utf-8")
+        codigo = _codigo_js(_script_planejador())
+        for proibido in ("horizon_totals", "horizon_meta", "hz-legend", "hz-tot",
+                         "hz-col", "hzCell", "renderHorizonLegend"):
+            self.assertNotIn(proibido, txt, proibido)
+        self.assertNotIn(".horizon", codigo)
+        css = (BASE_DIR / "static" / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn(".hz-", css)
+        self.assertIn(".table-scroll", css)
 
     def test_texto_e_id_nao_sao_codigo(self):
         """Strings e o texto de template literal não são aritmética."""

@@ -106,13 +106,15 @@ PAGES = [
         "nome": "planejador",
         "rota": "/cap_projector",
         "servidor": True,
-        "espera": "#hz-legend",
-        "geometria": [".page-header", "#proj-cap-bar", ".toolbar", "#hz-legend"],
+        # C2 fase 1 (MAN-C2-F2B): a legenda do horizonte saiu da tela; a barra fica
+        # visível quando o /budget responde, que é o fim da montagem por fetch.
+        "espera": "#proj-cap-bar",
+        "geometria": [".page-header", "#proj-cap-bar", ".toolbar"],
         "anatomia": None,
-        "nota": "C2 fatia 1: conteúdo montado por fetch → servidor efêmero. A tabela do "
-                "horizonte fica fora da geometria (<table> alinha por construção) mas "
-                "ENTRA no overflow do documento: a 390px ela transbordava a página antes "
-                "do contêiner de rolagem.",
+        "nota": "C2: conteúdo montado por fetch → servidor efêmero. A tabela fica fora "
+                "da geometria (<table> alinha por construção) mas ENTRA no overflow do "
+                "documento: a 390px ela transbordava a página antes do contêiner de "
+                "rolagem.",
     },
 ]
 

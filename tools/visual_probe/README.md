@@ -50,6 +50,8 @@ nascida de um defeito que a anterior **aprovou**:
   - **Coberta:** o **planejador de elenco** (`/cap_projector`, C2 fatia 1, 11/12/2026).
     Controle positivo medido: com o CSS anterior à fatia, 390px acusa
     `overflow_documento` (a tabela transbordava a página); com o atual, verde.
+    Desde a fase 1 do C2 (MAN-C2-F2B, 14/12/2026) a espera é `#proj-cap-bar`, que fica
+    visível quando o `/budget` responde (a legenda do horizonte saiu da tela).
   - **Fora:** `/trades` (9 fetches) — não pedido; mesma receita quando for.
 
 `--list` imprime a cobertura vigente e a justificativa de cada largura.

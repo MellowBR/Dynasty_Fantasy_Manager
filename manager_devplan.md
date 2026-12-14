@@ -6214,3 +6214,35 @@ alterado.
   - A F2 terá de rever os testes de payload do `contract_horizon_test.py`, o `horizon: true` do
     `cap_projector_scenario_test.py` e o seletor de espera `#hz-legend` da sonda O7.
 - **Backlog:** Status Rápido 197 → 198, seções 93 → 94. Auditor com exit 0 e 0 avisos.
+
+### MAN-C2-F2B — planejador de elenco, fase 1: fotografia do cap (14/12/2026, Opus 5.5) · código + testes + docs
+
+- **Escopo:** o horizonte de três temporadas sai da tela e das respostas ao cliente.
+  `contract_horizon.py` e os testes do núcleo puro ficam para a fase 2. O planejador mostra a
+  temporada corrente com os salários gravados enquanto não existir tabela ESPN do ano seguinte.
+  A troca é a próxima F2.
+- **Decisões do owner no parecer:**
+  - **D1:** alvo pelo fato. Existe import ESPN de `current+1`, provisório ou final → `current+1`;
+    senão → `current`. *Motivo:* sem a tabela, projetar é repetir a atual. A regra não lê flag de
+    ciclo, que nunca é reiniciada, e se reinicia sozinha no rollover. Contar a provisória preserva
+    a projeção de junho a agosto e o board de rookies. ⛔ A regra do [[UX23]] ✅ foi substituída:
+    saem o ramo pós-leilão e `AUCTION_EVIDENCE_MIN`, porque esse ramo mirava o ano seguinte sem
+    tabela, que foi o defeito visto em campo.
+  - **D2:** último ano pelo horizonte interno de 1 temporada. *Motivo:* uma única definição de
+    "vence", a do motor.
+  - **D3:** "Sal `<alvo>`" no modo projetado = `next_salary`, com Δ no servidor. *Motivo:* a linha
+    soma o que a barra soma. A divergência possível do [[F16]] fica documentada (alcance zero).
+  - **D4:** texto neutro no modo corrente. *Motivo:* o modo agora vale durante a temporada.
+  - **D5:** banner ESPN só no modo projetado. *Motivo:* a fotografia não tem estimativa.
+  - **D6:** `latest_espn_import_any_season` fica sem consumidor até a fase 2.
+  - **D7:** CSS `.hz-*` removido.
+  - **Ajuste:** o board de rookies sem classe vira uma linha neutra.
+- **Validação em cópia do banco:**
+  - Cangaceiros em 2026: $129 de folha e $71 de restante. Nada do horizonte na tela nem nas
+    respostas, com ou sem a flag. Sem banner.
+  - Corte de $42: $129 → $87. A troca de time e a volta reiniciam o cenário.
+  - Com import provisório ou final de 2027, o alvo vira 2027 e Σ `next_salary` = barra.
+  - Board de rookies nos dois estados conferido. 0 erros de JS.
+  - 35 suítes / 960 testes verdes. O7 com exit 0, e o controle positivo `--css` acusa o
+    transbordo.
+- **Estado:** a fase 1 está parcialmente entregue, ⚠️ aguardando o smoke. O C2 segue 🔲.

@@ -68,16 +68,11 @@ function player(p) {
   return {...p, name: 'P' + p.id, position: 'WR', nfl_team: 'X', contract_display: 'Ano 1/4',
           contract_year: 1, next_salary: p.salary, espn_ref_value: 0, espn_prov: false,
           acquisition_type: 'auction_draft', needs_review: false,
-          // C2 fatia 1: o payload do GET traz o horizonte pronto do servidor
-          horizon: [2027, 2028, 2029].map(s => ({season: s, vencido: false, contract_year: 2,
-                     piso: p.salary, hipotese: p.salary, igual: true})),
+          // C2 fase 1 (MAN-C2-F2B): sem horizonte; marcas prontas do servidor
           last_year: false, delta: 0};
 }
-const HZ_META = {seasons: [2027, 2028, 2029],
-                 fontes: [2027, 2028, 2029].map(s => ({season: s, tipo: 'tabela_atual_repetida',
-                          espn_season: 2026, status: 'final', imported_at: null}))};
 
-function makeEnv(initialTeam) {
+function makeEnv(initialTeam, rookies = ROOKIES) {
   const els = {};
   const el = (id) => els[id] || (els[id] = {
     id, innerHTML: '', textContent: '', className: '', style: {}, value: '',
@@ -88,18 +83,18 @@ function makeEnv(initialTeam) {
   const held = {};   // url -> [resolve fns] (cargas seguradas para o caso de corrida)
   const hold = new Set();
   function respond(url, opts) {
-    if (url === '/api/cap_projector/rookies') return {rookies: ROOKIES};
+    if (url === '/api/cap_projector/rookies') return {rookies};
     const m = url.match(/^\/api\/cap_projector\/([^/]+)(\/budget)?$/);
     const team = decodeURIComponent(m[1]);
     if (!m[2]) return {team: {name: team}, players: TEAMS[team].map(player),
-                       espn_status: null, horizon_meta: HZ_META};
+                       espn_status: null};
     const body = JSON.parse(opts.body);
     const sal = TEAMS[team].filter(p => body.kept_ids.includes(p.id))
                            .reduce((s, p) => s + p.salary, 0)
               + body.rookie_sids.reduce((s, r) => s + SAL[r], 0);
     const n = body.kept_ids.length + body.rookie_sids.length;
     const spots = Math.max(0, 22 - n);
-    return {team, cap_pct: sal / 2, shortfall: 0, horizon_totals: [],
+    return {team, cap_pct: sal / 2, shortfall: 0,
             scenario_count: body.rookie_sids.length,
             scenario_salary_total: body.rookie_sids.reduce((s, r) => s + SAL[r], 0),
             roster: {active: n, ir: 0, limit: 22, cut_needed: Math.max(0, n - 22)},
@@ -171,6 +166,14 @@ const lastBody = (env, team) => { const b = env.budgets(team); return b.length ?
   out.race = {team: race.run('teamData && teamData.team.name'), bar: race.bar(),
               lastBudgetUrl: race.requests.filter(q => q.url.endsWith('/budget')).pop().url};
 
+  // C2 fase 1 (ajuste do owner): board de rookies nos dois estados.
+  const vazio = makeEnv('A', []); await flush();
+  out.boardEmpty = {board: vazio.el('rookie-board').style.display,
+                    line: vazio.el('rookie-empty').style.display,
+                    text: vazio.el('rookie-empty').textContent};
+  out.boardFull = {board: directA.el('rookie-board').style.display,
+                   line: directA.el('rookie-empty').style.display || 'none'};
+
   console.log(JSON.stringify(out));
 })().catch(e => { console.error(e && e.stack || e); process.exit(3); });
 """
@@ -193,7 +196,7 @@ def _violations(out: dict) -> list:
     v = []
     d = out["direct"]
     if out["sameTeam"]["body"] != {"kept_ids": [2], "rookie_sids": ["r1", "r2"],
-                                   "projected": True, "horizon": True}:
+                                   "projected": True}:
         v.append(f"sem troca: cenário não aplicado ({out['sameTeam']['body']})")
     if out["toB"]["body"] != d["B"]["body"]:
         v.append(f"troca p/ B: corpo {out['toB']['body']} ≠ chegada direta {d['B']['body']}")
@@ -233,6 +236,24 @@ class TestCenarioDoTime(unittest.TestCase):
         self.assertTrue(any("troca p/ B" in x for x in v), joined)
         self.assertTrue(any("volta a A" in x for x in v), joined)
         self.assertTrue(any("corrida" in x for x in v), joined)
+
+
+class TestBoardDeRookies(unittest.TestCase):
+    """C2 fase 1 (MAN-C2-F2B, ajuste do owner): sem classe capturada para o alvo, a seção
+    de rookie draft encolhe para uma linha neutra, sem instrução de admin; com a classe,
+    volta inteira."""
+
+    @unittest.skipUnless(NODE, "node ausente: camada comportamental NÃO rodou")
+    def test_dois_estados(self):
+        out = _run(TEMPLATE.read_text(encoding="utf-8"))
+        vazio, cheio = out["boardEmpty"], out["boardFull"]
+        self.assertEqual((vazio["board"], vazio["line"]), ("none", "block"), vazio)
+        self.assertIn("não capturada", vazio["text"])
+        self.assertNotIn("Admin", vazio["text"])
+        self.assertEqual((cheio["board"], cheio["line"]), ("block", "none"), cheio)
+
+    def test_sem_instrucao_de_admin_no_template(self):
+        self.assertNotIn("Capturar classe de rookies", TEMPLATE.read_text(encoding="utf-8"))
 
 
 class TestGuardaEstatica(unittest.TestCase):

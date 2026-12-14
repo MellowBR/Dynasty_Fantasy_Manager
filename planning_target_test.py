@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-planning_target_test.py — UX23: season-alvo de planejamento do cap projector.
+planning_target_test.py — season-alvo do planejador de elenco (fonte única desde o UX23).
 
-Fonte única `models.planning_target_season()`:
-  pré-rollover → current+1 · pós-rollover sem auction → current ·
-  auction realizada (evidência AuctionLog fa_auction ≥ AUCTION_EVIDENCE_MIN) → current+1.
+Regra do C2 fase 1 (MAN-C2-F2B, decisão D1 do owner, 14/12/2026), pelo FATO:
+  existe import ESPN de current+1 (provisório ou final) → current+1 (modo projetado);
+  senão → current (modo corrente, fotografia com os salários gravados).
+Nenhuma flag de ciclo é lida (`rollover_done`/`auction_done` nunca voltam a "false") e a
+evidência de leilão do UX23 saiu. Um caso por ramo abaixo.
 
 Guardas estáticas (molde OFF26-29): os sítios do projector NÃO podem voltar a derivar
 `get_current_season() + 1` inline — nem a rota, nem o template.
@@ -50,62 +52,73 @@ class _Base(unittest.TestCase):
         db.session.commit()
 
 
-class TestFases(_Base):
-    def test_pre_rollover_mira_a_proxima(self):
-        from models import db, set_config, planning_target_season
-        set_config("current_season", "2025")
-        set_config("rollover_done", "false")
-        db.session.commit()
-        self.assertEqual(planning_target_season(), 2026)
-
-    def test_pos_rollover_sem_auction_mira_a_corrente(self):
-        from models import db, set_config, planning_target_season
-        set_config("current_season", "2026")
-        set_config("rollover_done", "true")
-        db.session.commit()
-        self.assertEqual(planning_target_season(), 2026,
-                         "a janela operacional é a auction da season que acabou de virar")
-
-    def test_auction_realizada_volta_a_proxima(self):
-        from models import db, set_config, planning_target_season, AUCTION_EVIDENCE_MIN
-        set_config("current_season", "2026")
-        set_config("rollover_done", "true")
-        db.session.commit()
-        self._fa_logs(AUCTION_EVIDENCE_MIN)
-        self.assertEqual(planning_target_season(), 2027)
-
-
-class TestCalibracao(_Base):
-    """O limiar protege a janela 20-24/08 de um registro avulso no /auction."""
+class TestRegraPeloFato(_Base):
+    """Um caso por ramo da regra D1."""
 
     def setUp(self):
         super().setUp()
         from models import db, set_config
         set_config("current_season", "2026")
-        set_config("rollover_done", "true")
         db.session.commit()
 
-    def test_registro_avulso_nao_vira_a_chave(self):
-        from models import planning_target_season, AUCTION_EVIDENCE_MIN
-        self._fa_logs(AUCTION_EVIDENCE_MIN - 1)
-        self.assertEqual(planning_target_season(), 2026,
-                         "1-2 registros são assinatura de teste manual, não de leilão")
+    def _import(self, season, status, dia):
+        from datetime import datetime
+        from models import db, ESPNImportLog
+        db.session.add(ESPNImportLog(season=season, status=status,
+                                     imported_at=datetime(2026, 6, dia)))
+        db.session.commit()
 
-    def test_no_limiar_vira(self):
-        from models import planning_target_season, AUCTION_EVIDENCE_MIN
-        self._fa_logs(AUCTION_EVIDENCE_MIN)
+    def test_sem_import_do_ano_seguinte_mira_a_corrente(self):
+        from models import planning_target_season
+        self._import(2026, "final", 1)   # o estado de 14/12/2026: só a tabela corrente
+        self.assertEqual(planning_target_season(), 2026)
+
+    def test_import_provisorio_do_ano_seguinte_mira_o_ano_seguinte(self):
+        from models import planning_target_season
+        self._import(2027, "provisional", 8)
         self.assertEqual(planning_target_season(), 2027)
 
-    def test_rookie_draft_nao_conta_como_auction(self):
+    def test_import_final_do_ano_seguinte_mira_o_ano_seguinte(self):
         from models import planning_target_season
-        self._fa_logs(36, entry_type="rookie_draft")   # o estado real de prod hoje
-        self.assertEqual(planning_target_season(), 2026,
-                         "36 registros do draft não são evidência de FA auction")
+        self._import(2027, "final", 9)
+        self.assertEqual(planning_target_season(), 2027)
 
-    def test_fa_auction_de_outra_season_nao_conta(self):
-        from models import planning_target_season, AUCTION_EVIDENCE_MIN
-        self._fa_logs(AUCTION_EVIDENCE_MIN, season=2025)
+    def test_qualquer_status_do_mais_recente_vale(self):
+        from models import planning_target_season
+        self._import(2027, "final", 9)
+        self._import(2027, "provisional", 10)
+        self.assertEqual(planning_target_season(), 2027)
+
+    def test_import_da_corrente_ou_de_dois_anos_a_frente_nao_vira_a_chave(self):
+        from models import planning_target_season
+        self._import(2026, "final", 1)
+        self._import(2028, "provisional", 2)
         self.assertEqual(planning_target_season(), 2026)
+
+    def test_flags_de_ciclo_e_leilao_nao_pesam(self):
+        """As flags que nunca são reiniciadas e a evidência de leilão do UX23 não são
+        lidas: o estado de dezembro (rollover feito, leilão importado) fica na corrente."""
+        from models import db, set_config, planning_target_season
+        import models
+        set_config("rollover_done", "true")
+        set_config("auction_done", "true")
+        db.session.commit()
+        self._fa_logs(54)
+        self.assertEqual(planning_target_season(), 2026)
+        self.assertFalse(hasattr(models, "AUCTION_EVIDENCE_MIN"),
+                         "a constante do ramo 'depois do leilão' do UX23 voltou")
+
+    def test_reinicia_sozinha_no_rollover(self):
+        """O rollover avança `current_season`: a tabela que era do ano seguinte vira a
+        corrente e o alvo volta à fotografia até o import do próximo ano."""
+        from models import db, set_config, planning_target_season
+        self._import(2027, "final", 9)
+        self.assertEqual(planning_target_season(), 2027)
+        set_config("current_season", "2027")
+        db.session.commit()
+        self.assertEqual(planning_target_season(), 2027)
+        self._import(2028, "provisional", 20)
+        self.assertEqual(planning_target_season(), 2028)
 
 
 class TestEndpointMode(_Base):
@@ -134,9 +147,11 @@ class TestEndpointMode(_Base):
         self.assertEqual((d["target_season"], d["mode"]), (2026, "corrente"))
 
     def test_payload_em_modo_projetado(self):
-        from models import db, set_config, Team
+        from datetime import datetime
+        from models import db, set_config, Team, ESPNImportLog
         set_config("current_season", "2025")
-        set_config("rollover_done", "false")
+        db.session.add(ESPNImportLog(season=2026, status="provisional",
+                                     imported_at=datetime(2026, 6, 8)))
         db.session.add(Team(name="mongoloides"))
         db.session.commit()
         r = self.client.get("/api/cap_projector/mongoloides")
@@ -153,7 +168,7 @@ class TestEndpointMode(_Base):
         d = self.client.get("/api/cap_projector/rookies").get_json()
         self.assertEqual(d["season"], 2026)
         self.assertEqual(len(d["rookies"]), 1,
-                         "pós-rollover o board lê a season CORRENTE (o store só tem ela)")
+                         "sem tabela do ano seguinte, o board lê a classe da season CORRENTE")
 
 
 class TestGuardasEstaticas(unittest.TestCase):

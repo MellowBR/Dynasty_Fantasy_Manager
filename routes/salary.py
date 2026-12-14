@@ -7,10 +7,11 @@ from models import db, Player, Team, PlayerHistory, SALARY_CAP, MAX_ROSTER, sort
 from salary_engine import (
     full_contract_table, project_next_salary, draft_budget
 )
-# C2 fatia 1: horizonte de contratos — núcleo puro (cadeia do rollover real).
+# C2: horizonte de contratos — núcleo puro (cadeia do rollover real). Na fase 1
+# (MAN-C2-F2B) o horizonte saiu da tela e das respostas; daqui só sai a marca de
+# último ano de contrato, por um horizonte INTERNO de uma temporada (decisão D2).
 from contract_horizon import (
     horizon_seasons, player_horizon, repeated_table, is_last_year,
-    first_season_delta, horizon_totals,
 )
 from routes.auth import admin_required
 
@@ -135,24 +136,27 @@ def cap_projector_data(team_name):
     from models import contracted_player_ids
     contracted = contracted_player_ids(get_current_season())
 
-    # C2 fatia 1 — horizonte de contratos (cadeia do rollover real, núcleo puro em
-    # `contract_horizon`). Base = salário GRAVADO (`current_season`) em qualquer fase.
-    seasons = horizon_seasons(get_current_season())
+    # C2 fase 1 (MAN-C2-F2B, D2): a marca de último ano vem do sinal de renovação do
+    # motor, por um horizonte INTERNO de uma temporada — nada do horizonte vai para a
+    # resposta. Uma definição só de "vence" (⛔ nunca `contract_year >= 4`).
+    seasons = horizon_seasons(get_current_season(), length=1)
 
     player_data = []
     for p in players:
         sv = store_vals.get(p.sleeper_player_id)
-        cells = player_horizon(p, repeated_table(p, seasons))
+        next_sal = project_next_salary(p)
         player_data.append({
             **p.to_dict(),
-            "next_salary": project_next_salary(p),
+            # D3: a coluna "Sal <alvo>" do modo projetado é o MESMO valor que a barra soma
+            # (`compose_budget` → `project_next_salary`), e o Δ é calculado aqui. ⚠️ Nos
+            # casos do [[F16]] (ano 4 sem ESPN) a projeção repete o salário e o rollover
+            # renovaria a $1; alcance zero hoje, documentado no C2.
+            "next_salary": next_sal,
+            "delta": next_sal - p.salary,
             "espn_is_final": sv.is_final if sv else None,
             "espn_season": sv.season if sv else None,
             "espn_prov": bool(sv and sv.is_final is False and p.id not in contracted),
-            # D2-ii: a 1ª coluna do horizonte substitui "Sal <alvo>"; o Δ vem daqui.
-            "horizon": cells,
-            "last_year": is_last_year(cells),
-            "delta": first_season_delta(p, cells),
+            "last_year": is_last_year(player_horizon(p, repeated_table(p, seasons))),
         })
 
     budget = draft_budget(players)
@@ -178,26 +182,7 @@ def cap_projector_data(team_name):
         # UX23: o cliente rotula colunas/título por aqui — nenhuma derivação no JS.
         "target_season": target_season,
         "mode": mode,
-        "horizon_meta": _horizon_meta(seasons),
     })
-
-
-def _horizon_meta(seasons):
-    """Fonte da tabela ESPN de cada temporada do horizonte (decisão 1 do C2: insumo
-    trocável, fonte identificada na tela). Hoje há uma só: a tabela ATUAL repetida. Como a
-    coluna `espn_ref_value` é materializada por qualquer import (limite declarado do
-    [[OFF26-25]]), a fonte descreve o ÚLTIMO import registrado, de qualquer season."""
-    # OFF26-25: leitura pelo helper, nunca inline. Leitura PRÓPRIA (MAN-C2-F2A-FIX): a
-    # leitura por season é estrita e nulo não é curinga.
-    from models import latest_espn_import_any_season
-    last = latest_espn_import_any_season()
-    fonte = {
-        "tipo": "tabela_atual_repetida",
-        "espn_season": last.season if last else None,
-        "status": last.status if last else None,
-        "imported_at": utc_iso(last.imported_at) if last else None,
-    }
-    return {"seasons": seasons, "fontes": [{"season": s, **fonte} for s in seasons]}
 
 
 @salary_bp.route("/api/cap_projector/<path:team_name>/budget", methods=["POST"])
@@ -230,7 +215,7 @@ def cap_projector_budget(team_name):
     saiu daqui para o helper `compose_budget`, consumido também pela `/league` e pelo
     `/team/<id>`. Refactor puro — o payload deste endpoint não mudou.
     """
-    from models import get_current_season, rookie_espn_adjusted
+    from models import rookie_espn_adjusted
     from salary_engine import year1_salary
     team = Team.query.filter_by(name=team_name).first()
     if not team:
@@ -278,17 +263,9 @@ def cap_projector_budget(team_name):
     # vaga de ativo e entram na contagem. ⛔ Campo NOVO — `budget` (D9) intocado.
     active_kept = sum(1 for p in kept if not p.is_on_ir)
     ir_kept = len(kept) - active_kept
-    extra = {}
-    # C2 fatia 1 (D3-b): folha comprometida por temporada sobre o cenário keep/corte —
-    # SÓ quando o planejador pede (`horizon: true`). ⛔ `compose_budget`/`draft_budget` e o
-    # campo `budget` não mudam; /league e /team não passam por aqui. Rookies do cenário
-    # NÃO entram (aquisição é a fatia 2).
-    if data.get("horizon") is True:
-        seasons = horizon_seasons(get_current_season())
-        cells = {p.id: player_horizon(p, repeated_table(p, seasons)) for p in players}
-        extra["horizon_totals"] = horizon_totals(cells, kept_ids)
+    # C2 fase 1 (MAN-C2-F2B): a folha comprometida por temporada (`horizon_totals`) saiu
+    # da resposta — a flag `horizon` é ignorada. O cálculo segue em `contract_horizon`.
     return jsonify({
-        **extra,
         "team": team.name,
         "budget": budget,
         "cap_pct": min(100.0, budget["keeper_salaries"] / budget["salary_cap"] * 100.0),

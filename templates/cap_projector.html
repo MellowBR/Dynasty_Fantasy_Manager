@@ -3,20 +3,20 @@
 
 {% block content %}
 <div class="page-header">
-  {# UX23: o alvo vem do helper de FASE (planning_target_season), nunca de `+ 1` inline —
-     pós-rollover, com a auction da season corrente pendente, o alvo é a PRÓPRIA season e
-     a base é a folha corrente (D9). O título explicita o modo (decisão do owner). #}
-  {# C2 fatia 1 (D6): o nome exibido passa a "Planejador de elenco"; as URLs não mudam. #}
+  {# O alvo vem do helper único (planning_target_season), nunca de `+ 1` inline. C2 fase 1
+     (MAN-C2-F2B, D1): mira o ano seguinte só quando existe import ESPN desse ano; senão é a
+     fotografia da temporada corrente, com os salários gravados (base D9). D4: o modo
+     corrente tem texto neutro — ele vale durante a temporada, não só na janela do leilão. #}
+  {# C2 fatia 1 (D6): o nome exibido é "Planejador de elenco"; as URLs não mudam. #}
   <h1 class="page-title">📊 Planejador de elenco {{ target_season }}
-    {% if mode == 'corrente' %}<span class="tag tag-current" style="vertical-align:middle">FOLHA CORRENTE · AUCTION {{ target_season }}</span>{% endif %}
+    {% if mode == 'corrente' %}<span class="tag tag-current" style="vertical-align:middle">FOLHA CORRENTE</span>{% endif %}
   </h1>
   <p class="page-subtitle">
     {% if mode == 'corrente' %}
-    Salários {{ target_season }} já valorizados (pós-rollover). Simule keeper vs. corte e veja o budget da FA auction de {{ target_season }}.
+    Salários {{ target_season }} gravados. Simule keeper vs. corte e veja cap, restante e bid máximo do time.
     {% else %}
-    Simule keeper vs. corte e veja o draft budget disponível.
+    Projeção de {{ target_season }} com a tabela ESPN de {{ target_season }}. Simule keeper vs. corte e veja o draft budget disponível.
     {% endif %}
-    Abaixo, o horizonte dos contratos já assinados nas próximas temporadas.
   </p>
 </div>
 
@@ -70,15 +70,18 @@
 
 <div id="espn-banner"></div>
 
-{# C2 fatia 1: a tabela ganha rolagem PRÓPRIA — a 390px ela transbordava o documento
-   (medido antes do horizonte: 639px roláveis para 390 de viewport, culpada só a tabela). #}
+{# C2 fatia 1: a tabela tem rolagem PRÓPRIA — a 390px ela transbordava o documento
+   (medido: 639px roláveis para 390 de viewport, culpada só a tabela). Fica na fase 1. #}
 <div id="proj-table-wrap" class="table-scroll">
   <div class="loading-msg">Carregando...</div>
 </div>
-<div id="hz-legend" class="hz-legend" style="display:none"></div>
 
 <!-- DP1: planejamento de rookie draft (cenário multi-pick, simulado no backend) -->
-<div class="rookie-board" id="rookie-board" style="margin-top:2.5rem">
+{# C2 fase 1 (MAN-C2-F2B, ajuste do owner): sem classe capturada para o alvo, a seção
+   encolhe para UMA linha neutra (#rookie-empty) e o bloco inteiro (#rookie-board) fica
+   oculto; volta inteiro quando a classe existir. Sem instrução de admin na tela. #}
+<p id="rookie-empty" class="text-dim" style="display:none;margin-top:2rem"></p>
+<div class="rookie-board" id="rookie-board" style="margin-top:2.5rem;display:none">
   <div class="page-header" style="margin-bottom:.6rem">
     <h2 class="page-title" style="font-size:1.25rem">🏈 Planejamento de Rookie Draft</h2>
     <p class="page-subtitle">
@@ -158,29 +161,27 @@ function loadTeam(name) {
 function render() {
   if (!teamData) return;
   const pos_order = {QB:0,RB:1,WR:2,TE:3,K:4,DST:5,'D/ST':5};
-  // C2 fatia 1: toda célula do horizonte, o Δ e a marca de último ano vêm PRONTOS do
-  // servidor (contract_horizon.py). O cliente só escolhe o que exibir — nenhuma conta
-  // sobre salário, nenhuma comparação de ano de contrato, nenhum Δ derivado aqui.
-  // A ordenação por valor numérico é a única operação liberada (guarda do teste).
-  const seasons = teamData.horizon_meta.seasons;
-  // UX23: em modo corrente o desempate é o salário JÁ VALORIZADO; em projetado, o
-  // salário da 1ª temporada do horizonte (vencido → o salário atual, só para ordenar).
-  const salBase = (p) => (MODE === 'corrente' || p.horizon[0].vencido) ? p.salary : p.horizon[0].hipotese;
+  // C2 fase 1 (MAN-C2-F2B): fotografia do cap. O salário do alvo, o Δ e a marca de último
+  // ano vêm PRONTOS do servidor. O cliente só escolhe o que exibir — nenhuma conta sobre
+  // salário, nenhuma comparação de ano de contrato, nenhum Δ derivado aqui. A ordenação
+  // por valor numérico é a única operação liberada (guarda do teste).
+  // Desempate: em modo corrente, o salário gravado; em projetado, o salário do alvo
+  // (`next_salary`, o mesmo valor que a barra soma — D3).
+  const salBase = (p) => MODE === 'corrente' ? p.salary : p.next_salary;
   const sorted = [...teamData.players].sort((a, b) => {
     const pa = pos_order[a.position] ?? 9;
     const pb = pos_order[b.position] ?? 9;
     return pa !== pb ? pa - pb : salBase(b) - salBase(a);
   });
 
-  // D2 (opção ii): a 1ª coluna do horizonte SUBSTITUI a antiga "Sal próximo"; o Δ vem
-  // logo depois dela, só em modo projetado (UX23: em corrente a folha já é a final).
-  const hzHead = seasons.map((s, i) =>
-    `<th class="hz-col">${s}</th>${(i === 0 && MODE === 'projetado') ? '<th>Δ</th>' : ''}`).join('');
-  let html = `<table class="data-table hz-table">
+  // D3: só no modo projetado entram "Sal <alvo>" e Δ (em corrente a folha gravada já é a
+  // do alvo). Sem colunas de temporadas futuras — o horizonte é a fase 2.
+  const projHead = MODE === 'projetado' ? `<th>Sal ${SEASON_PROJ}</th><th>Δ</th>` : '';
+  let html = `<table class="data-table">
     <thead><tr>
       <th style="width:44px">Keep</th>
       <th>Pos</th><th>Jogador</th><th>Equipe NFL</th>
-      <th>Contrato</th><th>Sal ${SEASON_ATUAL}</th><th>ESPN Ref</th>${hzHead}<th>Tipo</th>
+      <th>Contrato</th><th>Sal ${SEASON_ATUAL}</th><th>ESPN Ref</th>${projHead}<th>Tipo</th>
     </tr></thead><tbody>`;
 
   sorted.forEach(p => {
@@ -201,61 +202,22 @@ function render() {
       <td>${p.contract_display}</td>
       <td>$${Math.round(p.salary)}</td>
       <td class="text-dim">${p.espn_ref_value ? '$' + Math.round(p.espn_ref_value) : '—'}${p.espn_prov ? ' <span class="tag tag-prov">PROV</span>' : ''}</td>
-      ${p.horizon.map((c, i) => hzCell(c, keep) + ((i === 0 && MODE === 'projetado') ? deltaCell(p.delta) : '')).join('')}
+      ${MODE === 'projetado' ? `<td class="${keep ? '' : 'text-dim'}">$${p.next_salary}</td>${deltaCell(p.delta)}` : ''}
       <td class="acq-${p.acquisition_type}">${p.acquisition_type}</td>
     </tr>`;
   });
 
-  html += '</tbody>';
-  // Folha comprometida por temporada: preenchida pelo /budget (horizon_totals), que
-  // respeita o keep/corte do cenário. Rótulo distinto da barra do topo (premissa 3).
-  const pad = (fill) => seasons.map((s, i) =>
-    `<td class="hz-col" id="${fill}-${s}">—</td>${(i === 0 && MODE === 'projetado') ? '<td></td>' : ''}`).join('');
-  html += `<tfoot>
-    <tr class="hz-total"><td colspan="7">Comprometido sob contrato — piso (mín.)</td>${pad('hz-tot-piso')}<td></td></tr>
-    <tr class="hz-total"><td colspan="7">Comprometido sob contrato — hipótese</td>${pad('hz-tot-hip')}<td></td></tr>
-    <tr class="hz-total"><td colspan="7">Jogadores sob contrato</td>${pad('hz-tot-n')}<td></td></tr>
-  </tfoot></table>`;
+  html += '</tbody></table>';
   document.getElementById('proj-table-wrap').innerHTML = html;
-  renderHorizonLegend(teamData.horizon_meta);
   refreshScenario();
 }
 
-// D4 (opção b, com o ajuste do owner): o número único é sempre PISO — "mín $X" —, nunca
-// "certo" nem salário previsto. A hipótese aparece em separado só quando difere.
-function hzCell(c, keep) {
-  if (c.vencido) {
-    return '<td class="hz-col"><span class="hz-vencido" title="O contrato termina antes desta temporada; o valor da renovação não é previsto">vencido</span></td>';
-  }
-  const hip = c.igual ? '' : `<span class="hz-hip">hip. $${c.hipotese}</span>`;
-  return `<td class="hz-col ${keep ? '' : 'text-dim'}"><span class="hz-piso">mín $${c.piso}</span>${hip}<span class="hz-ano">ano ${c.contract_year}</span></td>`;
-}
-
-// Δ do SERVIDOR (first_season_delta). null = contrato vencido → sem Δ.
+// Δ do SERVIDOR (D3: `next_salary − salary`, calculado lá). O cliente só escolhe cor e sinal.
 function deltaCell(d) {
   if (d === null || d === undefined) return '<td class="text-dim">—</td>';
   const cls = d > 0 ? 'text-warn' : (d < 0 ? 'text-ok' : 'text-dim');
   const sinal = d > 0 ? '+' : (d < 0 ? '−' : '');
   return `<td class="${cls}">${sinal}$${Math.abs(d)}</td>`;
-}
-
-function renderHorizonLegend(meta) {
-  const el = document.getElementById('hz-legend');
-  const fontes = meta.fontes.map(f => {
-    const quando = f.imported_at ? ` de ${formatLocalDT(f.imported_at, 'date')}` : '';
-    const st = f.status ? `, ${f.status === 'final' ? 'final' : 'provisória'}` : '';
-    return `<strong>${f.season}</strong>: tabela ESPN atual repetida (import ${f.espn_season ?? '—'}${st}${quando})`;
-  }).join(' · ');
-  el.innerHTML = `
-    <p><strong>Horizonte dos contratos.</strong> Fonte do valor ESPN em cada temporada — ${fontes}.</p>
-    <p><span class="hz-piso">mín $X</span> = <em>piso</em>: o que o contrato já garante mesmo se o valor ESPN zerar.
-       <span class="hz-hip">hip. $Y</span> = <em>hipótese</em> com a tabela atual repetida; quando coincide com o piso
-       (o caso normal enquanto a fonte for a tabela atual repetida) a célula mostra só o mínimo.
-       <span class="hz-vencido">vencido</span> = o contrato termina antes da temporada; o valor da renovação não é previsto.</p>
-    <p>Rookies do cenário <strong>não entram</strong> no horizonte. A barra do topo é outra grandeza: o cap projetado
-       inclui os rookies do cenário e, para contratos no ano 4, o salário estimado da renovação — o
-       <em>comprometido sob contrato</em> não inclui nenhum dos dois.</p>`;
-  el.style.display = 'block';
 }
 
 function toggleKeep(id) {
@@ -281,22 +243,14 @@ function refreshScenario() {
   fetch('/api/cap_projector/' + encodeURIComponent(teamData.team.name) + '/budget', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    // UX23: modo corrente usa a base D9 (salário JÁ valorizado — projected:false, o
-    // parâmetro que a janela de cortes sempre usou); modo projetado segue o default.
-    // C2 fatia 1 (D3): `horizon: true` pede a folha comprometida por temporada — o campo
-    // é opt-in, só o planejador o solicita (a /league e o /team não pagam o custo).
+    // UX23: modo corrente usa a base D9 (salário gravado — projected:false, o parâmetro
+    // que a janela de cortes sempre usou); modo projetado segue o default.
     body: JSON.stringify({kept_ids: keptIds, rookie_sids: [...scenario],
-                          projected: MODE === 'projetado', horizon: true}),
+                          projected: MODE === 'projetado'}),
   })
     .then(r => r.json())
     .then(d => {
       if (seq !== scenarioSeq || d.error) return;   // resposta obsoleta (toggle mais novo em voo)
-      (d.horizon_totals || []).forEach(t => {
-        const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-        set('hz-tot-piso-' + t.season, `mín $${t.piso}`);
-        set('hz-tot-hip-' + t.season, `$${t.hipotese}`);
-        set('hz-tot-n-' + t.season, `${t.jogadores}`);
-      });
       const b = d.budget;
       // ── barra sticky: budget integrado (cortes + rookies) ──
       document.getElementById('proj-total').textContent = '$' + b.keeper_salaries;
@@ -365,9 +319,13 @@ function refreshScenario() {
     });
 }
 
+// C2 fase 1 (MAN-C2-F2B, D5): o banner de ESPN só existe no modo projetado. A fotografia
+// da temporada corrente usa salários gravados — não há estimativa para qualificar.
 function renderEspnBanner(status) {
   const el = document.getElementById('espn-banner');
-  if (!status) {
+  if (MODE !== 'projetado') {
+    el.innerHTML = '';
+  } else if (!status) {
     el.innerHTML = '<div class="alert alert-dim" style="margin-bottom:1rem">ℹ️ Valores ESPN nao importados — projecoes baseadas em dados anteriores</div>';
   } else if (status.status === 'final') {
     el.innerHTML = `<div class="alert alert-ok" style="margin-bottom:1rem">✅ Valores ESPN finais de ${formatLocalDT(status.date, 'datetime')}</div>`;
@@ -424,10 +382,19 @@ function rkMass()   { return rookieList.filter(r => !(r.espn_ref_value > 0)); }
 
 function renderRookies() {
   const wrap = document.getElementById('rookie-list-wrap');
+  const board = document.getElementById('rookie-board');
+  const empty = document.getElementById('rookie-empty');
+  // C2 fase 1 (ajuste do owner): sem classe capturada, a seção encolhe para uma linha
+  // neutra — sem instrução de admin — e volta inteira quando a classe existir.
   if (!rookieList.length) {
-    wrap.innerHTML = '<div class="alert alert-dim">Nenhuma classe entrante capturada para a season. Admin: Importar ESPN → “Capturar classe de rookies”.</div>';
+    board.style.display = 'none';
+    empty.textContent = `Planejamento de rookie draft: classe de ${SEASON_PROJ} não capturada.`;
+    empty.style.display = 'block';
+    wrap.innerHTML = '';
     return;
   }
+  empty.style.display = 'none';
+  board.style.display = 'block';
   const valued = rkValued(), mass = rkMass();
   const positions = [...new Set(mass.map(r => r.position).filter(Boolean))].sort();
   wrap.innerHTML = `
