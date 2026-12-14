@@ -57,10 +57,6 @@
       <span class="cap-value" id="proj-remaining">—</span>
     </div>
     <div class="cap-summary-item">
-      <span class="cap-label">Budget Draft Bruto</span>
-      <span class="cap-value" id="proj-budget">—</span>
-    </div>
-    <div class="cap-summary-item">
       <span class="cap-label" title="Teto de lance: o que sobra depois de reservar $1 por vaga ainda vazia — é o limite que a plataforma aceita">Bid Máximo</span>
       <span class="cap-value" id="proj-usable">—</span>
     </div>
@@ -246,7 +242,7 @@ function rowTail(p, ativo) {
 }
 
 // C2 troca (D3): o grupo de chegadas e os links (D5) vêm da resposta do /budget.
-function renderIncoming(rows, links) {
+function renderIncoming(rows, links, nota) {
   const body = document.getElementById('incoming-rows');
   if (body) {
     body.innerHTML = rows.length
@@ -265,8 +261,10 @@ function renderIncoming(rows, links) {
     </tr>`).join('')
       : '';
   }
+  // UX15: os links levam os jogadores (montados no servidor); a nota de M1 também vem de lá.
   document.getElementById('trade-links').innerHTML = links.map(l =>
-    `<a class="btn btn-secondary btn-sm" href="${l.url}">Montar troca com ${escapeHtml(l.team)} →</a>`).join(' ');
+    `<a class="btn btn-secondary btn-sm" href="${escapeHtml(l.url)}">Montar troca com ${escapeHtml(l.team)} →</a>`).join(' ') +
+    (nota ? `<div class="trade-links-nota text-dim">${escapeHtml(nota)}</div>` : '');
 }
 
 function setTradeMsg(txt) {
@@ -350,12 +348,11 @@ function refreshScenario() {
         return;
       }
       if (d.error) return;
-      renderIncoming(d.incoming || [], d.trade_links || []);
+      renderIncoming(d.incoming || [], d.trade_links || [], d.trade_links_nota);
       const b = d.budget;
       // ── barra sticky: budget integrado (cortes + rookies) ──
       document.getElementById('proj-total').textContent = '$' + b.keeper_salaries;
       document.getElementById('proj-remaining').textContent = '$' + b.raw_budget;
-      document.getElementById('proj-budget').textContent = '$' + b.raw_budget;
       document.getElementById('proj-usable').textContent = '$' + b.usable_draft_budget;
       document.getElementById('proj-spots').textContent = b.empty_spots + ' (min $' + b.min_required_for_spots + ')';
 
@@ -400,15 +397,11 @@ function refreshScenario() {
       // nada — a mesma classe de erro do `<= 0` da liga. O amarelo (>80%) fica: aviso.
       bar.className = 'cap-bar-fill ' + (b.over_cap ? 'cap-danger' : d.cap_pct > 80 ? 'cap-warn' : 'cap-ok');
 
-      const warnings = [];
-      if (b.over_cap) warnings.push(`⚠️ Projeção acima do cap de $${b.salary_cap}!`);
-      if (b.insufficient_budget) warnings.push(`⚠️ Budget insuficiente: faltam $${d.shortfall} para preencher ${b.empty_spots} spots.`);
-      // UX18: o estado que passava calado — teto de lance abaixo do mínimo de $1 COM
-      // vaga aberta. Sem `insufficient_budget` (que exige budget negativo), o cenário
-      // "$2 para 3 vagas" ficava sem aviso nenhum.
-      else if (b.cannot_fill_roster) warnings.push(`⚠️ Cenário inviável: com $${b.raw_budget} não dá para preencher ${b.empty_spots} spot(s) a $1 cada — o teto de lance é $${b.usable_draft_budget}.`);
-      document.getElementById('proj-warnings').innerHTML =
-        warnings.map(w => `<div class="alert alert-warn" style="margin-top:.5rem">${w}</div>`).join('');
+      // UX15 (pendências 1 e 2 do C2): os avisos vêm MONTADOS do servidor
+      // (`_budget_avisos` em routes/salary.py) — quais saem e com que texto ("Folha" ×
+      // "Projeção"; budget só com vaga). O cliente só exibe. Cross-ref UX18.
+      document.getElementById('proj-warnings').innerHTML = (d.avisos || [])
+        .map(w => `<div class="alert alert-warn" style="margin-top:.5rem">${escapeHtml(w.texto)}</div>`).join('');
       document.getElementById('proj-cap-bar').style.display = 'block';
 
       // ── board DP1: só campos próprios do cenário (nº rookies + custo) ──

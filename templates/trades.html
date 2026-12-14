@@ -20,7 +20,9 @@
 
   <div class="trade-layout"
        data-preset-pick-a="{{ preset_pick_a or '' }}"
-       data-preset-pick-b="{{ preset_pick_b or '' }}">
+       data-preset-pick-b="{{ preset_pick_b or '' }}"
+       data-preset-players-a="{{ preset_players_a | join(',') }}"
+       data-preset-players-b="{{ preset_players_b | join(',') }}">
     <!-- Team A -->
     <div class="trade-side">
       <div class="trade-side-header">
@@ -312,7 +314,7 @@ function loadSide(side, teamName) {
         // de staleness registrada na seção UX11.
         return `
         <label class="asset-item">
-          <input type="checkbox" onchange="toggleAsset('${side}','players',${p.id})">
+          <input type="checkbox" data-player-id="${p.id}" onchange="toggleAsset('${side}','players',${p.id})">
           <span class="pos-badge pos-${p.position.replace('/','')}">${p.position}</span>
           ${renderPlayerPhoto(p, 'player-photo-sm')}
           <a class="asset-name player-link" href="/player/${p.id}" target="_blank"
@@ -322,6 +324,22 @@ function loadSide(side, teamName) {
           ${dvBadge}
         </label>`;
       }).join('');
+
+      // UX15: se veio ?player_<side>=<id> (validado no servidor), marca os checkboxes.
+      // Mesmo molde do M9-FIX das picks: consome e limpa o data-attr para não remarcar.
+      const layoutP = document.querySelector('.trade-layout');
+      if (layoutP) {
+        const presetKey = `presetPlayers${side.toUpperCase()}`;
+        const ids = (layoutP.dataset[presetKey] || '').split(',').filter(Boolean);
+        ids.forEach(id => {
+          const cb = div.querySelector(`input[data-player-id="${id}"]`);
+          if (cb && !cb.checked) {
+            cb.checked = true;
+            selected.players[side].add(parseInt(id));
+          }
+        });
+        layoutP.dataset[presetKey] = '';
+      }
       updateDynastyBar();
       updateRedraftBar();
     });

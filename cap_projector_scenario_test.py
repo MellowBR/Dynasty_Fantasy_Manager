@@ -101,7 +101,9 @@ function makeEnv(initialTeam, rookies = ROOKIES) {
     const extra = (inc.length || out.length) ? {
       incoming: inc.map(i => ({...player({id: i, salary: FORA[i]}), origin_team: 'C'})),
       out_ids: out, trade_links: [{team: 'C', url: '/trades?team_a=' + team + '&team_b=C'}]} : {};
-    return {...extra, team, cap_pct: sal / 2, shortfall: 0,
+    // UX15: os avisos vêm montados do servidor; o cliente só exibe.
+    const avisos = sal > 200 ? [{tipo: 'over_cap', texto: 'estouro'}] : [];
+    return {...extra, avisos, team, cap_pct: sal / 2, shortfall: 0,
             scenario_count: body.rookie_sids.length,
             scenario_salary_total: body.rookie_sids.reduce((s, r) => s + SAL[r], 0),
             roster: {active: n, ir: 0, limit: 22, cut_needed: Math.max(0, n - 22)},

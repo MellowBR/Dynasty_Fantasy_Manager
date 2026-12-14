@@ -8681,6 +8681,9 @@ certo; a leitura é que estava errada. Corrigido para conferir as duas bases exp
 regra de não recalcular limiar na tela), [[OFF26-13]] (o excesso de roster, fora daqui),
 [[O7]] (o gate que não precisou disparar).
 
+**↔ 14/12/2026 ([[UX15]], MAN-UX15):** os avisos da barra do planejador passaram a vir montados
+do servidor; o de budget insuficiente só sai com vaga a preencher (motor e flags intocados).
+
 ---
 ### UX20 — Board global de picks ilegível quando a ordem do round difere da ordem das linhas
 ✅ **FECHADO 17/08/2026 (MAN-UX20-DONE) — smoke de produção aprovado pelo owner** sobre o hash

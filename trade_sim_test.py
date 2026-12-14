@@ -9,7 +9,11 @@ Decisões do owner protegidas aqui (14/12/2026):
 - **D2:** "sai na troca" é estado próprio, mas o efeito na folha é o do corte — mesma régua.
 - **D3:** a linha de quem chega é montada pelo MESMO helper do GET (`_player_row`).
 - **D4:** quem chega em IR conta como IR, na régua que a barra já usa, e entra na folha.
-- **D5:** um link para `/trades` por time de origem, só com os dois times.
+- **D5:** um link para `/trades` por time de origem.
+- **UX15 (D1 = M1):** o link leva quem chega daquela origem (`player_b`); quem sai
+  (`player_a`) só vai quando há UM time de origem — com mais de um, a resposta traz a nota.
+- **UX15 (D3):** os avisos da barra vêm montados do servidor (`avisos`): estouro diz "Folha"
+  no modo corrente e "Projeção" no projetado; budget insuficiente só com vaga a preencher.
 - **Simulação pura:** nenhuma escrita no banco (evento `before_flush` + commit espionado +
   retrato das tabelas antes e depois) e nenhuma porta de aquisição chamada.
 - **Sem réplica:** folha, vagas, roster e estouro saem das contas que o `/budget` já tinha
@@ -192,15 +196,99 @@ class TestLinhasELinks(_Base):
         linha_get = next(p for p in get["players"] if p["id"] == self.chase.id)
         self.assertEqual(chegada, linha_get)
 
-    def test_um_link_por_time_de_origem(self):
+    @staticmethod
+    def _q(link):
         from urllib.parse import parse_qs, urlparse
+        u = urlparse(link["url"])
+        assert u.path == "/trades", u.path
+        return parse_qs(u.query)
+
+    def test_um_link_por_time_de_origem(self):
         d = self.budget(incoming_ids=[self.chase.id, self.bijan.id])
         self.assertEqual([l["team"] for l in d["trade_links"]],
                          ["Pitbull do Samba", "rafaelferreirap"])
         for l in d["trade_links"]:
-            u = urlparse(l["url"])
-            self.assertEqual(u.path, "/trades")
-            self.assertEqual(parse_qs(u.query), {"team_a": [TEAM], "team_b": [l["team"]]})
+            q = self._q(l)
+            self.assertEqual((q["team_a"], q["team_b"]), ([TEAM], [l["team"]]))
+        self.assertIsNone(d["trade_links_nota"])          # ninguém sai: nota irrelevante
+
+    def test_uma_origem_leva_quem_chega_e_quem_sai(self):
+        d = self.budget(incoming_ids=[self.chase.id], out_ids=[self.harrison.id])
+        self.assertEqual(self._q(d["trade_links"][0]),
+                         {"team_a": [TEAM], "team_b": ["Pitbull do Samba"],
+                          "player_b": [str(self.chase.id)], "player_a": [str(self.harrison.id)]})
+        self.assertIsNone(d["trade_links_nota"])
+
+    def test_uma_origem_sem_saida(self):
+        d = self.budget(incoming_ids=[self.chase.id])
+        q = self._q(d["trade_links"][0])
+        self.assertEqual(q["player_b"], [str(self.chase.id)])
+        self.assertNotIn("player_a", q)
+
+    def test_duas_origens_quem_sai_fica_fora_com_nota(self):
+        from routes.salary import TRADE_LINKS_NOTA
+        d = self.budget(incoming_ids=[self.chase.id, self.bijan.id], out_ids=[self.harrison.id])
+        por_time = {l["team"]: self._q(l) for l in d["trade_links"]}
+        self.assertEqual(por_time["Pitbull do Samba"]["player_b"], [str(self.chase.id)])
+        self.assertEqual(por_time["rafaelferreirap"]["player_b"], [str(self.bijan.id)])
+        for q in por_time.values():
+            self.assertNotIn("player_a", q)
+        self.assertEqual(d["trade_links_nota"], TRADE_LINKS_NOTA)
+
+
+class TestAvisos(_Base):
+    """UX15, pendências 1 e 2 do smoke do C2 (cross-ref UX18): avisos montados no servidor."""
+
+    def _encher_casa(self, extra_salarios):
+        """Completa o elenco da casa até 22 com os salários dados (lista de 18)."""
+        from models import db, Player
+        assert len(extra_salarios) == 18
+        for i, sal in enumerate(extra_salarios):
+            p = Player(name=f"Fill {i}", position="WR", team_id=self.casa.id, salary=sal,
+                       contract_year=1, acquisition_type="auction_draft")
+            db.session.add(p)
+        db.session.commit()
+        self.casa_ids = [p.id for p in Player.query.filter_by(team_id=self.casa.id).all()]
+
+    def test_sem_avisos_na_base(self):
+        self.assertEqual(self.budget()["avisos"], [])
+
+    def test_estouro_com_zero_vagas_da_um_aviso_so(self):
+        self._encher_casa([1] * 18)                     # 22 no elenco, $147
+        d = self.budget(incoming_ids=[self.chase.id, self.bijan.id])
+        b = d["budget"]
+        self.assertEqual((b["empty_spots"], b["over_cap"]), (0, True))
+        self.assertTrue(b["insufficient_budget"], "motor intocado: a flag segue acesa")
+        self.assertEqual(d["avisos"], [{"tipo": "over_cap",
+                                        "texto": "⚠️ Folha acima do cap de $200!"}])
+
+    def test_modo_projetado_diz_projecao(self):
+        self._encher_casa([1] * 18)
+        d = self.budget(incoming_ids=[self.chase.id, self.bijan.id], projected=True)
+        self.assertTrue(d["budget"]["over_cap"])
+        self.assertTrue(d["avisos"][0]["texto"].startswith("⚠️ Projeção acima do cap"))
+
+    def test_budget_insuficiente_so_com_vaga(self):
+        d = self.budget(incoming_ids=[self.chase.id, self.bijan.id])    # 6 no elenco
+        b = d["budget"]
+        self.assertGreater(b["empty_spots"], 0)
+        self.assertEqual([a["tipo"] for a in d["avisos"]], ["over_cap", "insufficient_budget"])
+        falta = int(-b["usable_draft_budget"])
+        self.assertEqual(d["avisos"][1]["texto"],
+                         f"⚠️ Budget insuficiente: faltam ${falta} para preencher "
+                         f"{b['empty_spots']} spots.")
+
+    def test_cenario_inviavel_como_antes(self):
+        # 21 no elenco com folha exatamente $200: 1 vaga, bid $0
+        self._encher_casa([1] * 16 + [55, 1])
+        ids = [i for i in self.casa_ids]
+        from models import Player
+        um = Player.query.filter_by(name="Fill 17").one().id
+        d = self.budget(kept_ids=[i for i in ids if i != um])
+        b = d["budget"]
+        self.assertEqual((b["keeper_salaries"], b["empty_spots"]), (200, 1))
+        self.assertEqual([a["tipo"] for a in d["avisos"]], ["cannot_fill_roster"])
+        self.assertIn("não dá para preencher 1 spot(s)", d["avisos"][0]["texto"])
 
 
 class TestSimulacaoPura(_Base):
@@ -255,6 +343,20 @@ class TestCliente(unittest.TestCase):
         self.assertIn("incoming_ids", js)
         self.assertIn("out_ids", js)
         self.assertEqual(violacoes_cliente(js), [])
+
+    def test_avisos_nao_sao_montados_no_cliente(self):
+        """UX15 D3: o cliente só exibe `d.avisos` — nada de escolher aviso por flag nem de
+        texto fixo de estouro; e o "Budget Draft Bruto" (D4) saiu da barra."""
+        from contract_horizon_test import _script_planejador
+        from pathlib import Path
+        js = _script_planejador()
+        self.assertIn("d.avisos", js)
+        for proibido in ("warnings.push", "Projeção acima", "Budget insuficiente",
+                         "proj-budget"):
+            self.assertNotIn(proibido, js)
+        html = (Path(__file__).resolve().parent / "templates" / "cap_projector.html").read_text(
+            encoding="utf-8")
+        self.assertNotIn("Budget Draft Bruto", html)
 
     def test_reset_zera_chegadas_e_saidas(self):
         from contract_horizon_test import _script_planejador

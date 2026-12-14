@@ -6286,3 +6286,25 @@ alterado.
 - **Pendências de acabamento registradas no C2, sem correção:** aviso de budget insuficiente com
   zero vagas; "projeção" acima do cap no modo corrente; "Budget Draft Bruto" duplicando o
   "Restante"; salário de quem sai sem o risco.
+
+### MAN-UX15 — jogadores pré-selecionados na tela de trades + acabamento da fase 1 do planejador (14/12/2026, Opus 5.5) · código + testes + docs
+
+- **Escopo:** `/trades` abre com jogadores marcados vindos do link (planejador e perfil do
+  jogador); as 4 pendências de acabamento do smoke do [[C2]] resolvidas.
+- **Decisões do owner no parecer:**
+  - **D1 — M1:** cada link leva quem chega daquela origem; quem sai só com um único time de
+    origem; com mais de um, nota do servidor. *Motivo:* a tela compara dois times e o destino de
+    quem sai fica indefinido; repetir a saída em todos os links engana.
+  - **D2:** `player_a`/`player_b` repetíveis, validados no servidor pelo molde das picks;
+    jogador alheio ignorado em silêncio. *Motivo:* uma engrenagem só de pré-seleção.
+  - **D3:** avisos montados no servidor; budget só com vaga; "Folha" × "Projeção"; motor
+    intocado. *Motivo:* nenhuma escolha de aviso no cliente, e a flag do motor serve a outras
+    telas. Cross-ref [[UX18]].
+  - **D4:** "Budget Draft Bruto" sai da barra (mesmo número do "Restante").
+  - **D5:** amarelo de budget baixo fora do escopo.
+  - Pendência 4: causa confirmada pelo estilo calculado (contraste); correção só em CSS.
+- **Validação em cópia:** link do planejador com Chase e Harrison marcados nos lados certos; só
+  o Chase; perfil; jogador alheio ignorado; `/trades` sem parâmetro igual ao HEAD salvo atributos
+  vazios; estouro com zero vagas com um aviso só ("Folha"); risco visível; duas origens com nota;
+  md5 da cópia e do banco local inalterados. 37 suítes / 998 testes; O7 exit 0.
+- **Estado:** [[UX15]] ⚠️ aguardando smoke; acabamento do C2 ⚠️ aguardando smoke. C2 segue 🔲.

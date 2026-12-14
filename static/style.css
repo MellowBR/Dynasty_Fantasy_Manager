@@ -655,7 +655,11 @@ code {
 .row-cut     { opacity: .4; }
 /* C2 fase 1, troca (MAN-C2-F2C): o que é simulação se distingue do elenco real. */
 .row-out     { opacity: .55; }
-.row-out td:not(.keep-cell) { text-decoration: line-through; text-decoration-color: rgba(59,130,246,.6); }
+/* UX15 (pendência 4 do C2): o risco azul semitransparente sumia sobre texto claro e
+   denso ($42) e sobre o texto já colorido do tipo de aquisição — estilo calculado medido:
+   line-through presente, cor rgba(59,130,246,.6) sobre rgb(226,232,240). O risco passa a
+   ter a cor do próprio texto e espessura fixa. */
+.row-out td:not(.keep-cell) { text-decoration: line-through currentColor 2px; }
 .row-incoming { background: rgba(59,130,246,.07); }
 .incoming-head td { font-size: .75rem; font-weight: 700; color: var(--accent); background: rgba(59,130,246,.12); }
 .incoming-rows tr:last-child td { border-bottom: 2px solid var(--border2); }
@@ -667,6 +671,7 @@ code {
 .trade-toolbar { flex-wrap: wrap; }
 .trade-toolbar .ps-wrap input { min-width: 220px; }
 .trade-links { display: flex; flex-wrap: wrap; gap: .4rem; margin: -.4rem 0 .8rem; }
+.trade-links-nota { flex-basis: 100%; font-size: .85rem; }
 .salary-cell { font-weight: 700; color: var(--green); }
 .small-text  { font-size: .78rem; }
 

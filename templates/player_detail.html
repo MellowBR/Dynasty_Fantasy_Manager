@@ -44,7 +44,7 @@
     {% if can_propose_trade %}
     <div style="margin-left:auto">
       <a class="btn btn-primary"
-         href="{{ url_for('trades.trades_page', team_a=my_team_name, team_b=team.name) }}">
+         href="{{ url_for('trades.trades_page', team_a=my_team_name, team_b=team.name, player_b=player.id) }}">
         ⇄ Propor Trade
       </a>
     </div>

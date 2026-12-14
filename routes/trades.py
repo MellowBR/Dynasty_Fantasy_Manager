@@ -98,6 +98,30 @@ def trades_page():
     preset_pick_a = _resolve_preset_pick("pick_a", preset_a)
     preset_pick_b = _resolve_preset_pick("pick_b", preset_b)
 
+    # UX15: aceita ?player_a=<id>&player_b=<id> (repetíveis) para pré-marcar jogadores.
+    # Mesmo mecanismo das picks: o jogador precisa existir, não estar dropado e pertencer
+    # ao time pré-selecionado daquele lado (comparação por id). O que falhar é ignorado
+    # em silêncio. Nada é gravado: a tela continua simulação pura.
+    def _resolve_preset_players(arg_name, team_name):
+        team_id = team_ids_by_name.get(team_name) if team_name else None
+        if not team_id:
+            return []
+        ids = []
+        for raw in request.args.getlist(arg_name):
+            try:
+                pid = int(raw)
+            except (ValueError, TypeError):
+                continue
+            if pid in ids:
+                continue
+            player = db.session.get(Player, pid)
+            if player and not player.is_dropped and player.team_id == team_id:
+                ids.append(pid)
+        return ids
+
+    preset_players_a = _resolve_preset_players("player_a", preset_a)
+    preset_players_b = _resolve_preset_players("player_b", preset_b)
+
     return render_template("trades.html",
                            teams=teams,
                            recent_trades=recent,
@@ -106,7 +130,9 @@ def trades_page():
                            preset_team_a=preset_a,
                            preset_team_b=preset_b,
                            preset_pick_a=preset_pick_a,
-                           preset_pick_b=preset_pick_b)
+                           preset_pick_b=preset_pick_b,
+                           preset_players_a=preset_players_a,
+                           preset_players_b=preset_players_b)
 
 
 # ── API ──────────────────────────────────────────────────────────────────────

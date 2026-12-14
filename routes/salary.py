@@ -327,6 +327,7 @@ def cap_projector_budget(team_name):
         **extra,
         "team": team.name,
         "budget": budget,
+        "avisos": _budget_avisos(budget, projected),
         "cap_pct": min(100.0, budget["keeper_salaries"] / budget["salary_cap"] * 100.0),
         "shortfall": max(0, -budget["usable_draft_budget"]),
         "scenario_count": len(scenario),
@@ -340,24 +341,75 @@ def cap_projector_budget(team_name):
     })
 
 
+def _money(v):
+    """Valor monetário no texto de um aviso: inteiro quando não tem fração ($129, não
+    $129.0) — o mesmo que o `${...}` do template exibia antes do UX15."""
+    v = float(v)
+    return str(int(v)) if v.is_integer() else str(v)
+
+
+def _budget_avisos(budget, projected):
+    """UX15 (pendências 1 e 2 do smoke do C2): os avisos da barra do planejador vêm
+    MONTADOS do servidor; o cliente só exibe a lista. Lê as flags canônicas do
+    `draft_budget` (UX18) — ⛔ o motor fica intocado: a regra "budget só com vaga" vive
+    aqui porque `insufficient_budget` também serve ao `/league` e ao `draft_import`.
+
+    - estouro: "Folha" no modo corrente, "Projeção" no modo projetado;
+    - budget insuficiente: só com vaga a preencher. Com zero vagas o bid máximo é o
+      próprio restante, e a flag acende junto do estouro — era uma duplicata dele com o
+      texto "para preencher 0 spots";
+    - cenário inviável: como antes (`cannot_fill_roster` já exige vaga)."""
+    b, avisos = budget, []
+    cap = _money(b["salary_cap"])
+    if b["over_cap"]:
+        rotulo = "Projeção" if projected else "Folha"
+        avisos.append({"tipo": "over_cap", "texto": f"⚠️ {rotulo} acima do cap de ${cap}!"})
+    if b["insufficient_budget"] and b["empty_spots"] > 0:
+        falta = _money(max(0, -b["usable_draft_budget"]))
+        avisos.append({"tipo": "insufficient_budget",
+                       "texto": f"⚠️ Budget insuficiente: faltam ${falta} para preencher "
+                                f"{b['empty_spots']} spots."})
+    elif b["cannot_fill_roster"]:
+        avisos.append({"tipo": "cannot_fill_roster",
+                       "texto": f"⚠️ Cenário inviável: com ${_money(b['raw_budget'])} não dá "
+                                f"para preencher {b['empty_spots']} spot(s) a $1 cada — o teto "
+                                f"de lance é ${_money(b['usable_draft_budget'])}."})
+    return avisos
+
+
+TRADE_LINKS_NOTA = ("Com mais de um time de origem, quem sai não vai no link: escolha na "
+                    "tela de trades.")
+
+
 def _trade_payload(team, incoming, out_ids):
     """C2 fase 1, troca: linhas de quem chega (helper único do GET, D3) com o time de
-    origem, os ids de quem sai e um link para `/trades` por time de origem (D5: só os
-    dois times — a tela de trades não pré-seleciona jogador até o [[UX15]])."""
+    origem, os ids de quem sai e um link para `/trades` por time de origem (D5).
+
+    UX15 (D1 = M1): cada link leva quem chega daquela origem em `player_b`. Quem sai vai
+    em `player_a` só quando há UM time de origem — com mais de um, o destino de quem sai
+    é indefinido (a tela de trades compara dois times), e a resposta traz a nota
+    `trade_links_nota` para o cliente exibir. A tela de trades revalida cada jogador."""
     from urllib.parse import urlencode
     target_season, _mode = _planning_ctx()
     ctx = _row_ctx(target_season)
     rows = [{**_player_row(p, ctx), "origin_team": p.fantasy_team_name,
              "origin_team_id": p.team_id} for p in incoming]
-    origens, links = set(), []
+    por_origem = {}
     for p in incoming:
-        if p.team_id in origens:
-            continue
-        origens.add(p.team_id)
-        links.append({"team": p.fantasy_team_name,
-                      "url": "/trades?" + urlencode({"team_a": team.name,
-                                                     "team_b": p.fantasy_team_name})})
-    return {"incoming": rows, "out_ids": sorted(out_ids), "trade_links": links}
+        por_origem.setdefault(p.team_id, []).append(p)
+    unica = len(por_origem) == 1
+    saem = sorted(out_ids)
+    links = []
+    for jogadores in por_origem.values():
+        origem = jogadores[0].fantasy_team_name
+        params = [("team_a", team.name), ("team_b", origem)]
+        params += [("player_b", p.id) for p in jogadores]
+        if unica:
+            params += [("player_a", pid) for pid in saem]
+        links.append({"team": origem, "url": "/trades?" + urlencode(params)})
+    nota = TRADE_LINKS_NOTA if (len(por_origem) > 1 and saem) else None
+    return {"incoming": rows, "out_ids": saem, "trade_links": links,
+            "trade_links_nota": nota}
 
 
 # ── DP1: board de planejamento de cap pré-draft (rookies) ─────────────────────
