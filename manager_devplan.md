@@ -6176,3 +6176,41 @@ alterado.
 - **Validação:** `espn_gate_test.py` 33 → 38, os 33 antigos sem edição; ⭐ os testes de season
   nula falham contra o `models.py` do `8169237`; fonte do planejador idêntica numa cópia do
   banco; 35 suítes / 959 testes verdes. Sem schema, dados ou template.
+
+### MAN-C2-REFINE2 — planejador de elenco respecificado em duas fases (14/12/2026, Opus 5.5) · docs-only
+
+- **Feedback de campo (11/12):** o owner usou a fatia 1 do [[C2]] em produção (`8169237` +
+  `a13b3eb`) e achou a tela confusa. As três colunas de temporada repetem o mesmo número (com a
+  tabela atual repetida, a valorização já está no salário gravado), os contratos aparecem como
+  vencidos sem opção de renovar, e a troca, que era o pedido principal, não foi entregue.
+- **Decisões do owner (11 e 14/12):**
+  1. **Duas fases:** a fase 1 é a fotografia do cap e a fase 2 é a projeção do ano seguinte.
+     *Motivo:* separar o que se responde hoje com dado gravado do que depende de previsão.
+  2. **Fase 1, tela:** o horizonte sai da tela e das respostas ao cliente. O código e os testes
+     ficam. *Motivo:* sem tabela prevista, o horizonte é ruído, mas o cálculo é fiel ao rollover e
+     é a base da fase 2.
+  3. **Fase 1, temporada:** a corrente, com os salários gravados, enquanto não houver tabela ESPN
+     do ano seguinte. A regra exata vai ao parecer da F2, com opções, e a decisão é do owner.
+     *Motivo:* projetar sem a tabela é repetir a atual.
+  4. **Fase 1, troca:** jogador de outro time entra com o contrato gravado. A barra recalcula cap,
+     restante, bid máximo e vagas, só do time exibido. Quem sai é marcado na lista, e há link
+     para `/trades`. *Motivo:* era o pedido principal, e o contrato viaja na trade (6.7).
+  5. **Leilão e waiver** ficam para depois da troca. *Motivo:* priorizar o pedido principal.
+  6. **Permanecem:** o nome, a rolagem estreita, o reset de cenário ([[UX30]]), o FIX do gate e
+     as marcações do servidor. *Motivo:* cada um corrige um defeito medido.
+  7. **Fase 2:** projeção com relevância por estágio, sobre o engine de previsão de cap hit
+     **[[C3]]** (novo, 🔲 Média, 5 questões em aberto). A renovação pertence a esta fase.
+     *Motivo:* renovação e valorização só têm número útil com uma tabela prevista.
+- **Superadas, com o histórico preservado:**
+  - REFINE 1 (lado a lado), REFINE 2 (renovação na fatia 3), REFINE 4 (canais da fatia 2) e
+    REFINE 7 (ordem das fatias);
+  - REFINE 9, ajustada pela decisão 4;
+  - D2, D3 e D4 da fatia 1, superadas na tela.
+- **Análise prévia:** nenhuma decisão contradiz fato medido nem colide com item aberto.
+  - A decisão 3 revê o último trecho da regra do [[UX23]] ✅ (pós-leilão → `current+1`). Os
+    consumidores de `planning_target_season` são só do planejador.
+  - A decisão 4 reusa as vagas da barra, como os rookies, sem terceira leitura; o [[UX31]] segue
+    aberto.
+  - A F2 terá de rever os testes de payload do `contract_horizon_test.py`, o `horizon: true` do
+    `cap_projector_scenario_test.py` e o seletor de espera `#hz-legend` da sonda O7.
+- **Backlog:** Status Rápido 197 → 198, seções 93 → 94. Auditor com exit 0 e 0 avisos.
