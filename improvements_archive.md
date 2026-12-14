@@ -10351,4 +10351,102 @@ declarações. ⛔ Nada no servidor, no cálculo de budget, no motor nem na list
 live é o commit desta F2.
 
 ---
+### UX15 — Jogador pré-selecionado na página de trade
+> ✅ **FECHADO 14/12/2026: smoke de produção confirmado pelo owner** (MAN-UX15-CLOSE) — deploy com o `277b33c`, Cangaceiros da Colina: link do planejador com o Chase chegando e o Harrison saindo abriu `/trades` com os dois marcados, cada um no seu lado; link só com a chegada marcou apenas o Chase; o botão de troca do perfil do Chase o trouxe marcado; planejador com o Chase: folha $209, restante −$9, um único aviso "Folha acima do cap de $200!", barra sem "Budget Draft Bruto", 23/22 ativos com "cortar ≥1"; salário de quem sai riscado; `/trades` pelo menu igual a antes, sem nada marcado. Seção movida verbatim (regra O3).
+⚠️ **IMPLEMENTADO 14/12/2026 (MAN-UX15) — aguardando smoke em produção do owner (gate [[PROC1]])**
+— Registrado 10/08/2026 (MAN-ARC-BUSCA-DONE) — Prioridade **Baixa** — registro original
+preservado abaixo do bloco da implementação.
+
+#### Implementação (MAN-UX15, 14/12/2026) — ⚠️ aguardando smoke em produção
+
+##### Parecer (contra o código real)
+
+- **Como a tela recebia parâmetros:** times (`team_a`/`team_b`, [[M14]]) e uma pick por lado
+  (`pick_a`/`pick_b`, M9-FIX: existe, pertence ao time do lado por id, não consumida; o que
+  falha é ignorado em silêncio; o id vai num `data-*` e o JS marca o checkbox depois do fetch e
+  consome o atributo). **Jogador por parâmetro não existia** — nem replicado em outro ponto.
+- **Pontos de entrada:** perfil do jogador (dois times), detalhe de time (dois times), picks
+  (times + pick), planejador do [[C2]] (dois times). Proposta compartilhada volta sem parâmetro.
+- **Premissas contraditas pelo código:** a pendência 4 do C2 não era falta de risco, era
+  contraste; a pendência 1 era duplicata do estouro (com zero vagas, budget insuficiente ⟺ cap
+  estourado); a restrição "nenhuma regra de exibição no cliente" já tinha uma exceção antiga (o
+  amarelo de budget baixo, mantido no UX18).
+
+##### Decisões do owner
+
+- **D1 — M1.** Cada link do planejador leva quem chega daquela origem (`player_b`); quem sai
+  (`player_a`) só vai quando há **um único** time de origem. Com mais de um, a nota do servidor
+  aparece sob os links. *Motivo:* a tela de trades compara dois times; com várias origens o
+  destino de quem sai é indefinido, e levá-lo em todos os links ofereceria o mesmo jogador a
+  dois times (M2); escolher destino por jogador (M3) seria interface nova.
+  - Detalhe de implementação: a nota só sai quando, além de várias origens, **alguém sai** —
+    sem saída ela não diz nada.
+- **D2 — `player_a`/`player_b` repetíveis por lado,** validados no servidor pelo mecanismo das
+  picks: existe, não dropado, `team_id` = time pré-selecionado do lado. O que falhar (outro
+  time, lado errado, dropado, inexistente, não numérico, lado sem time) é ignorado em silêncio;
+  repetido entra uma vez. *Motivo:* uma engrenagem só de pré-seleção.
+- **D3, D4, D5:** pendências de acabamento do [[C2]] — ver o bloco "Pendências de acabamento
+  resolvidas" na seção dele.
+- **Seção 4 do parecer:** o perfil do jogador leva o jogador; o detalhe de time fica como está.
+
+##### O que mudou
+
+- **[routes/trades.py](routes/trades.py):** `_resolve_preset_players` + `preset_players_a/b`.
+- **[templates/trades.html](templates/trades.html):** `data-preset-players-a/b` (vazios sem
+  pré-seleção); checkbox de jogador com `data-player-id`; no `loadSide`, depois do fetch do
+  elenco, marca os ids e consome o atributo (molde M9-FIX). Cálculo de cap intocado.
+- **[templates/player_detail.html](templates/player_detail.html):** o botão "⇄ Propor Trade"
+  leva `player_b=<id>`.
+- **[routes/salary.py](routes/salary.py):** `_trade_payload` monta os links com os jogadores e a
+  nota `trade_links_nota` (D1).
+- **Testes:** `trades_preset_test.py` (novo, 10): servidor (atributos vazios sem parâmetro;
+  válidos nos dois lados; inválidos ignorados com HTML **idêntico** ao da página sem eles; lado
+  sem time; repetido; nada escrito), perfil (o link leva o jogador e abre com ele marcado) e
+  cliente (o `<script>` real no node marca os presets e consome o atributo; ⭐ controle positivo:
+  sem o bloco do UX15 o roteiro falha). `trade_sim_test.py` (17 → 26) cobre os links e os
+  avisos.
+
+##### Validação (cópia do banco, sync e bootstrap do CSV neutralizados)
+
+| Caso | Obtido |
+|---|---|
+| Planejador: Chase chega, Harrison sai → link | `/trades` com Cangaceiros × Pitbull, Chase marcado no lado do Pitbull, Harrison no do Cangaceiros ✓ |
+| Só o Chase → link | Chase marcado; nada no lado do Cangaceiros ✓ |
+| Perfil do Chase → "Propor Trade" | link com `player_b=194`; abre com o Chase marcado ✓ |
+| Jogador alheio no link (Bijan no lado do Pitbull, Chase no do Cangaceiros) | ignorados, nada marcado, sem erro ✓ |
+| `/trades` sem parâmetro de jogador × template do HEAD | diferença só nos dois atributos (vazios), no `data-player-id` e no bloco de JS inerte sem preset ✓ |
+| Duas origens com Harrison saindo | links só com `player_b` de cada origem; nota exibida ✓ |
+| Banco | md5 da cópia igual; tabelas idênticas por consulta independente; `dynasty.db` local inalterado; 0 erros de JS ✓ |
+
+- **37 suítes, 998 testes, todas verdes.** Sonda O7 exit 0 nas 4 larguras, com controle positivo.
+  ⚠️ A sonda **não cobre `/trades`** (limite já registrado no O7).
+
+**Para ✅:** smoke do owner em produção, depois de confirmar no painel do Render que o deploy
+live é o commit desta sessão.
+
+#### Registro original (MAN-ARC-BUSCA-DONE, 10/08/2026)
+
+🔲 **Registrado 10/08/2026 (MAN-ARC-BUSCA-DONE)** — Prioridade **Baixa** — **registro apenas;
+nenhuma diagnose feita**
+
+**Pedido do owner (smoke de 10/08):** o botão "⇄ Propor Trade" do perfil ([[M14]]) já navega com
+**os dois times pré-selecionados**; falta **o jogador chegar marcado** no quadro — hoje o usuário
+re-encontra na lista o jogador de cujo perfil veio.
+
+**Enquadramento:** refinamento do **campo 3 do [[UX12]]** ("link p/ trade com o time já
+pré-selecionado" — requisitos no archive, seção UX12); o campo fechou como "já existe" porque a
+pré-seleção de times existia, e este item registra o degrau seguinte. **Provável F2 direta** — a
+confirmar na F1 a **réplica**: a pré-seleção via query params existe em **quantos caminhos de
+entrada** da página de trade (perfil, [[M9]]/picks, outros)? O novo param deve entrar na mesma
+engrenagem, não criar um caminho paralelo.
+
+**Cross-refs:** [[M14]] (query params existentes), [[UX12]] (origem do campo 3, archive),
+[[M13]] (o botão no perfil), [[T1]] (o simulador onde o quadro vive).
+
+**14/12/2026 (MAN-C2-F2C):** o planejador do [[C2]] ganhou links "Montar troca com X" para
+`/trades`, hoje só com os dois times. **Quando este item for feito, os jogadores que chegam e os
+que saem na simulação passam a ir no link** — pela mesma engrenagem de query params, não por um
+caminho paralelo.
+
+---
 

@@ -6308,3 +6308,15 @@ alterado.
   vazios; estouro com zero vagas com um aviso só ("Folha"); risco visível; duas origens com nota;
   md5 da cópia e do banco local inalterados. 37 suítes / 998 testes; O7 exit 0.
 - **Estado:** [[UX15]] ⚠️ aguardando smoke; acabamento do C2 ⚠️ aguardando smoke. C2 segue 🔲.
+
+### MAN-UX15-CLOSE — smoke em produção do UX15 e do acabamento da fase 1 do planejador (14/12/2026, Opus 5.5) · docs-only
+
+- **Smoke do owner** em produção, 14/12, sobre o deploy com o `277b33c` (Cangaceiros da Colina):
+  link do planejador com Chase e Harrison marcados nos lados certos; só a chegada marca só o
+  Chase; perfil do Chase o traz marcado; com o Chase no cenário, folha $209, restante −$9, um
+  único aviso "Folha acima do cap de $200!", sem "Budget Draft Bruto", 23/22 com "cortar ≥1";
+  salário de quem sai riscado; `/trades` pelo menu igual a antes.
+- **Fechado:** [[UX15]] ✅ 14/12/2026, seção migrada para o archive. **[[C2]]:** as 4 pendências
+  de acabamento ✅ validadas em produção; marcadores antigos de "aguardando smoke" na seção
+  (fatia 0, fatia 1, F2B) atualizados. O C2 segue 🔲: a fase 2 ([[C3]]) é o único trabalho
+  restante. C3 e [[F16]] intocados.
