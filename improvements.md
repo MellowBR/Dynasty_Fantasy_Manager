@@ -1,12 +1,12 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 14/12/2026-pt15 (sessão **MAN-C3-F1E**, **read-only no produto + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`; um arquivo de draft baixado para fora dos repositórios**). Medição de pedigree e papel no time para o 2º ano no **[[C3]]**: três variantes fixadas antes de rodar, cada par avaliado fora do ajuste. Controles: 233/9/15/13, $9,3/$21, 7 altas perdidas de 2º ano; 282 de 282 em 2026. **Nenhuma variante melhora de forma consistente:** P1 (pedigree como piso) não muda nenhum contrato real e piora o erro; P2 (participação no lugar de pontos) piora; P3 (modelo com estimativa, draft e participação) recupera 6 de 7 altas de 2º ano nos contratos reais, com 5 alarmes falsos novos, 229 acertos em vez de 233 e folha $8,8 em vez de $9,3 — troca de erro, não ganho de precisão. Draft não existe no Sleeper; participação existe na fonte, mas a coleta não a grava. Hoje, Tate $12 → $13 na P3. ⛔ Nada arbitrado; C2 e C3 sem mudança de estado. Sub-bloco `F1E` na seção do C3.
 > Atualizado em: 14/12/2026-pt14 (sessão **MAN-C3-F1D**, **read-only no produto + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`**). Medição da produção recente e da correção de 2º ano no **[[C3]]**, cinco variantes fixadas antes de rodar, quatro pares de anos. Controles: o método atual reproduz 233/9/15/13 e $9,3/$21, e os 282 contratos de 2026 batem com a execução gravada. **Nenhuma variante melhora de forma consistente:** A, B, D e E são melhora instável (tiram o viés dos rookies, mas o erro absoluto não cai; contratos reais seguem em 233 acertos e o pior time vai de $21 para $28 ou mais); C piora os veteranos em todos os pares. Egbuka e Judkins produziram menos na segunda metade de 2025, então a hipótese não explica os casos de referência. Hoje, Tate iria de $12 para $25 a $39 conforme a variante, apoiado em 4 jogos. ⛔ Nada arbitrado; C2 e C3 sem mudança de estado. Sub-bloco `F1D` na seção do C3.
 > Atualizado em: 14/12/2026-pt13 (sessão **MAN-C3-F2C**, **código + testes + docs; sem schema novo; a retenção apaga execuções antigas do estimador**). Fatia 2 do **[[C3]]** ✅ verificada em produção pelo owner (semanas 1–13, 1 execução; liga 283 contratos, piso $2.311, estimativa $2.540, 39 altas; Cangaceiros 23, $150 / $170, 1 alta). **Fatia 3 ⚠️ aguardando smoke:** modo de projeção no planejador de elenco, alternável com a fotografia (seletor só com execução da temporada corrente, ≥ 13 semanas e sem import ESPN do ano seguinte); faixa piso × estimativa na barra, recalculada no servidor pela mesma composição (`compose_budget(base=...)`), com corte, saída e chegada nos dois extremos; por jogador, "sobe se ESPN ≥ $X" / "sem alta possível", Sal 2027 e as etiquetas "2º ANO EM 2027" e "POUCOS JOGOS · n de N" (limiar G2); texto da estimativa com o erro medido do método adotado (cerca de $9 por time, pior $21); retenção R1 (uma execução por conjunto de semanas); aviso de troca de time adiado com prazo antes de março de 2027; decisão 4 revista (gatilho só no modo de projeção). Sonda O7 cobre o modo a 390–1280px. Suítes: 40 arquivos, 1088 testes. C2 e C3 seguem 🔲.)
 > Atualizado em: 14/12/2026-pt12 (sessão **MAN-C3-F2B**, **código + testes + docs; schema aditivo: 1 tabela nova**). Fatia 1 do **[[C3]]** ✅ verificada em produção pelo owner (13 semanas, 9.487 registros, carga completa, log sem erros). Fatia 2 entregue: `cap_estimator.py` (núcleo puro, ranking por posição e colocação → valor, cap hit pela cadeia do rollover via `contract_horizon`), `cap_estimate.py` (insumos, disponibilidade ≥ 13 semanas, execuções imutáveis em `cap_estimate_runs` pelo hash dos insumos), disparo ao fim da coleta no sync, `/api/admin/cap_estimate` e CLI. Decisões D1–D6 no bloco da fatia. Reproduz 233/9/15/13 e os seis jogadores da F1B. 2027 (cópia local): liga $2.343 piso × $2.561 estimativa, 37 gatilhos; Cangaceiros $129 × $149, 1 gatilho (Jonah Coleman). 39 suítes / 1054 testes. C3 segue 🔲.
 > Atualizado em: 14/12/2026-pt11 (sessão **MAN-C3-F2A**, **código + testes + docs; schema aditivo: 4 tabelas novas**). Fatia 1 do **[[C3]]**: coleta da produção semanal pela API de estatísticas do Sleeper, pontuação da liga num núcleo único (`league_scoring.py`), armazenamento versionado por semana (`production_collect.py`), passo ao fim do sync ligado por `COLETA_PRODUCAO=1`, CLI de recuperação e endpoint `/api/admin/production_status`. Decisões D1–D7 do owner no bloco da fatia. Validação local: 6/6 referências de 2025, 622 jogadores com soma igual à fonte e zero exceções, cobertura 268/282, coleta repetida idêntica, falhas sem gravação, sync e páginas idênticos. 38 suítes / 1029 testes. C3 segue 🔲 (fatia 1 ⚠️ aguardando prod).
-> Atualizado em: 14/12/2026-pt10 (sessão **MAN-C3-REFINE**, **docs-only — zero código, template, CSS, schema e banco**). Especificação vigente do **[[C3]]** e da fase 2 do **[[C2]]** a partir das três medições: 12 decisões do owner, cada uma com motivo e medição (faixa piso × estimativa; produção por jogo com mínimo de 4 da API do Sleeper, pontuação da liga no Manager; semana 13; gatilho + três avisos; armazenamento próprio congelado; substituição pelo 1º import do ano seguinte; valor ajustado; renovação fora; tabelas em `espn_tables`; modo alternável). Fatias 1 → 3 com escopo, dependências, o que fica fora e questões. Ressalva: contratos reais só em 2025 → 2026. C2 aponta para o C3. **[[M6]] → ✅ por absorção**, seção migrada para o archive. 198 rows; seções 92 → 91; auditor exit 0.)
-> 📁 Entradas anteriores em **`improvements_sessions.md`** (129 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
+> 📁 Entradas anteriores em **`improvements_sessions.md`** (130 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
 
@@ -7909,6 +7909,261 @@ metade.
 2. Se o caso Tate pede algo na tela: reforçar a marca de 2º ano com o texto do risco (a
    estimativa de rookie tende a ficar abaixo), ou a segunda linha da sugestão 1.
 3. Se alguma das sugestões merece medição própria (cada uma seria um prompt novo).
+
+#### F1E (MAN-C3-F1E, 14/12/2026) — pedigree e papel no time para o 2º ano; ⛔ nada arbitrado
+
+> Read-only no produto: banco local em `mode=ro` (md5 igual antes e depois), nada gravado em banco,
+> zero código, template, CSS e schema. Script de medição fora do commit. Um arquivo novo baixado
+> (picks do draft, nflverse), guardado em `Fantasy/espn_tables/nflverse_draft/`, fora de qualquer
+> repositório, com a procedência em `PROCEDENCIA.md` da mesma pasta. Mesmos dados e medidas da F1C
+> e da F1D.
+
+**Origem.** A F1D concluiu que nem a produção recente nem um fator genérico corrigem o 2º ano, e
+levantou a leitura de que a ESPN paga pedigree e papel esperado. O owner pediu em 14/12/2026 para
+tentar replicar esse critério com dados.
+
+##### Controles, antes de qualquer variante
+
+- Método atual nos contratos reais 2025→2026: **233 / 9 / 15 / 13, $9,3 por time, pior $21**, com
+  **7 altas perdidas de 2º ano** — igual à referência.
+- Método atual nas 13 semanas de 2026: 282 de 282 contratos iguais à execução gravada.
+
+##### Premissas do prompt conferidas contra os dados
+
+1. **Posição no draft: existe para os quatro pares, mas não na fonte de produção.** O arquivo local
+   do nflverse traz rodada e pick das classes de 2022 a 2025 e **nada** da classe de 2026. A tabela
+   de picks baixada nesta sessão cobre 2022 a 2026; 400 dos 402 jogadores de ataque draftados
+   casaram com o Sleeper (1 de 2025 e 1 de 2026 ficaram de fora). **O pool do Sleeper, que o
+   Manager usa, não tem campo de draft.**
+2. **Participação no ataque: existe na fonte, não no banco.** O mesmo endpoint de estatísticas
+   semanais do Sleeper traz snaps do jogador, snaps ofensivos do time, alvos e corridas, de 2022 a
+   2026. Mas a coleta do Manager grava só as estatísticas que pontuam; a participação **não está
+   em `player_week_production`** hoje.
+3. **Não há total de alvos nem de corridas do time na fonte.** A participação foi medida sobre os
+   snaps ofensivos do time, que vêm em cada linha.
+4. **Skattebo não é caso de alta perdida.** O método atual o estima em 36, contra 21 pagos: é
+   superestimado. Ele não tem jogo na segunda metade de 2025.
+5. **As células de pedigree são pequenas.** Em três anos há de 1 a 3 RB e de 1 a 3 TE por faixa de
+   1ª rodada. O valor típico é baixo porque muito rookie de 1ª e 2ª rodada some da tabela no 2º
+   ano (WR de 2ª rodada: mediana entre 0 e 0,5).
+6. **Girar o par de fora usa anos posteriores no ajuste** (por exemplo, ajustar em 2023 a 2025 para
+   avaliar 2022). É o que o prompt pede e vale para medir; em produção só existem anos anteriores.
+   A variante D segue como na F1D (só anos anteriores; em 2022→2023 é igual ao método atual).
+7. "Hoje" usa a cópia local de validação (282 contratos; a produção tem 283).
+
+##### Definições fixadas antes de rodar
+
+- **Universo de rookies de um par:** posições de ataque, e (draftado ou com estimativa atual > 0
+  ou presente na tabela do ano seguinte). São 84, 85, 78 e 87 rookies.
+- **Faixas de draft:** R1a = picks 1 a 16; R1b = resto da 1ª rodada; R2; R3; D3 = rodadas 4 a 7;
+  não draftado = sem faixa.
+- **Participação no ataque**, somada nos jogos disputados da segunda metade (semanas 10 a 18, ou
+  7 a 13 com 13 semanas), dividida pelos snaps ofensivos do time nesses jogos: QB = snaps do
+  jogador; RB = corridas + alvos; WR e TE = alvos. Janela válida com 2 jogos ou mais.
+- **P1:** rookie = o maior entre a estimativa atual e o valor típico. Típico = mediana do valor
+  real de 2º ano (zero se fora da tabela) dos rookies draftados da mesma posição e faixa nos
+  outros três pares. Célula com menos de 3 jogadores não dá piso.
+- **P2:** todos os jogadores da posição são ordenados pela participação na janela; o rookie
+  recebe o valor da curva na colocação que ocupa nessa ordem. Veteranos ficam com a estimativa
+  atual. Rookie sem janela válida fica no método atual.
+- **P3:** mínimos quadrados, um modelo para todas as posições, ajustado nos outros três pares:
+  `real = b0 + b1 × estimativa atual + b2 × capital + b3 × percentil de participação`, com
+  capital = 1 − ln(pick) / ln(262) (não draftado = 0) e percentil pela ordem da P2 (sem janela =
+  0). Previsão truncada em zero.
+
+Coeficientes da P3 (b0, estimativa, capital, participação), por par deixado de fora:
+
+| Par de fora | Ajustado em | b0 | Estimativa | Capital | Participação | Rookies no ajuste |
+|---|---|---|---|---|---|---|
+| 2022→23 | 2023, 2024, 2025 | −1,65 | 0,94 | 8,53 | 2,89 | 250 |
+| 2023→24 | 2022, 2024, 2025 | −2,10 | 0,82 | 8,33 | 4,81 | 249 |
+| 2024→25 | 2022, 2023, 2025 | −1,95 | 0,71 | 10,29 | 3,51 | 256 |
+| 2025→26 | 2022, 2023, 2024 | −1,98 | 0,79 | 8,96 | 3,94 | 247 |
+
+Leitura dos coeficientes: a pick 1 soma cerca de $9 ao valor bruto, a pick 19 cerca de $4, a pick
+105 cerca de $1,5; a maior participação da posição soma de $3 a $5.
+
+Valor típico da P1 (mediana, bruto), ajustado nos quatro pares: WR R1a $11 (10 jogadores), WR R1b
+$4 (11), RB R1a $43 (3), RB R2 $4,5 (8), RB R3 $1 (11), TE R1a $13 (3), QB R1a $1,5 (10); as demais
+células dão zero ou têm menos de 3 jogadores.
+
+##### Erro de valor dos rookies (bruto, em $) — temporada completa
+
+Erro absoluto médio; entre parênteses o viés (negativo = estimou abaixo do real).
+
+| Par avaliado (fora do ajuste) | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| 2022→23 (45 rookies) | 3,33 (−1,64) | = atual | 3,78 (−0,36) | 4,18 (+1,47) | 3,62 (+0,04) |
+| 2023→24 (47) | 3,32 (−1,11) | 3,82 (+0,65) | 3,53 (−0,72) | 4,96 (−1,98) | 4,17 (+1,19) |
+| 2024→25 (42) | 3,17 (−2,83) | 2,73 (−1,75) | 3,49 (−1,75) | 3,02 (−1,83) | 4,17 (−0,46) |
+| 2025→26 (52) | 2,92 (−1,92) | 2,84 (−0,80) | 3,08 (−1,62) | 4,54 (+1,08) | 3,13 (+0,12) |
+
+Com 13 semanas: atual 2,98 / 4,09 / 3,57 / 2,44; P1 3,53 / 4,30 / 3,93 / 2,60; P2 3,64 / 5,04 /
+4,31 / 3,90; P3 3,01 / 4,81 / 4,51 / 2,98.
+
+O erro absoluto dos rookies **piora nos quatro pares** em P1 e em P3, e em três de quatro em P2.
+A P3 zera o viés (a estimativa deixa de ficar abaixo na média), mas espalha o erro.
+
+##### Cap hit nos elencos hipotéticos — temporada completa
+
+Acertos / altas perdidas / alarmes falsos / valores errados · erro líquido por time (pior time).
+
+Carteira A (salário = metade do valor):
+
+| Par | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| 2022→23 | 225/20/22/23 · $8,8 (34) | = atual | 222/19/25/24 · $9,8 (26) | 221/19/26/24 · $9,7 (32) | 218/18/30/24 · $9,8 (33) |
+| 2023→24 | 230/12/17/31 · $13,0 (29) | 230/12/17/31 · $14,6 (31) | 228/12/19/31 · $13,2 (29) | 230/15/19/26 · $15,7 (31) | 221/9/28/32 · $13,3 (31) |
+| 2024→25 | 220/9/23/31 · $14,4 (37) | 221/9/23/30 · $13,8 (43) | 213/8/30/32 · $15,1 (37) | 220/8/23/32 · $14,4 (48) | 214/6/31/32 · $15,7 (35) |
+| 2025→26 | 235/14/20/25 · $16,2 (29) | 233/14/23/24 · $15,9 (30) | 234/14/21/25 · $16,3 (29) | 229/14/26/25 · $19,0 (36) | 228/10/28/28 · $16,4 (30) |
+
+Carteira B ($1):
+
+| Par | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| 2022→23 | 192/19/22/57 · $13,1 (22) | = atual | 190/17/24/59 · $14,4 (26) | 189/17/25/59 · $16,2 (47) | 186/16/29/59 · $14,5 (25) |
+| 2023→24 | 201/13/15/61 · $24,7 (58) | 201/13/15/61 · $25,8 (63) | 199/12/17/62 · $24,9 (58) | 201/15/17/57 · $24,6 (56) | 192/10/26/62 · $24,6 (59) |
+| 2024→25 | 191/10/18/64 · $14,8 (40) | 192/9/18/64 · $15,9 (46) | 184/8/25/66 · $15,2 (40) | 191/8/18/66 · $15,8 (51) | 185/7/26/65 · $15,9 (38) |
+| 2025→26 | 202/16/20/56 · $19,5 (40) | 202/16/21/55 · $18,9 (30) | 202/15/21/56 · $20,0 (40) | 198/15/24/57 · $21,1 (38) | 197/11/27/59 · $19,7 (39) |
+
+##### Altas perdidas de 2º ano: recuperadas e alarmes falsos acrescentados — carteira A
+
+"Recuperada" = deixou de ser alta perdida; entre parênteses, quantas com o valor certo.
+
+| Par | Perdidas no método atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| 2022→23 | 6 | — | 1 (0) · +3 falsos | 1 (0) · +4 | 2 (1) · +8 |
+| 2023→24 | 4 | 0 · 0 | 0 · +2 | 0 · +2 | 3 (2) · +11 |
+| 2024→25 | 3 | 0 · 0 | 1 (0) · +7 | 2 (0) · +1 | 3 (2) · +8 |
+| 2025→26 | 5 | 0 · +3 | 0 · +1 | 1 (0) · +6 | 4 (1) · +8 |
+| **Soma** | **18** | 0 · +3 | 2 (0) · +13 | 4 (0) · +13 | **12 (6) · +35** |
+
+##### Contratos reais 2025→2026 (270 contratos; ajuste em 2022, 2023 e 2024)
+
+| | Acertos | Altas perdidas | Alarmes falsos | Valores errados | Erro líquido por time | Pior time | 2º ano: recuperadas de 7 | Falsos novos |
+|---|---|---|---|---|---|---|---|---|
+| Atual | 233 | 9 | 15 | 13 | $9,3 | $21 | — | — |
+| D | 233 | 7 | 16 | 14 | $9,8 | $29 | 2 (0 com valor certo) | 1 |
+| P1 | 233 | 9 | 15 | 13 | $9,3 | $21 | 0 | 0 |
+| P2 | 230 | 7 | 18 | 15 | $12,1 | $28 | 2 (0) | 3 |
+| P3 | 229 | 3 | 20 | 18 | $8,8 | $24 | 6 (1) | 5 |
+
+Com 13 semanas: atual 227/12/19/12 · $9,5 (24); D 226/11/20/13 · $11,5 (25); P1 igual ao atual;
+P2 224/13/22/11 · $10,5 (25); P3 224/7/23/16 · $9,5 (26), com 5 de 6 altas de 2º ano recuperadas
+(1 com valor certo) e 4 alarmes falsos novos.
+
+A P1 não muda nenhum contrato real: o piso de pedigree quase nunca passa da estimativa atual.
+
+Casos nominais (valor bruto; real = tabela final de 2026):
+
+| | Draft | Participação na 2ª metade | Real | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|---|---|---|
+| Emeka Egbuka (WR) | 1ª rodada, pick 19 | 0,105 alvo por snap do time em 9 jogos — 33º de 207 WR | 19 | 7 | 10 | 7 | 7 | 11,1 |
+| Quinshon Judkins (RB) | 2ª rodada, pick 36 | 0,307 corrida+alvo por snap em 7 jogos — 14º de 123 RB | 20 | 4 | 5,7 | 4 | 22 | 7,9 |
+| Cam Skattebo (RB) | 4ª rodada, pick 105 | sem jogo na 2ª metade | 21 | 36 | 51,4 | 36 | 36 | 27,8 |
+
+Com 13 semanas (janela de 6, 6 e 2 jogos): atual 30 / 7 / 33; P2 52 / 48 / 3; P3 29,7 / 10,6 / 28,6.
+
+##### Qual sinal carrega o resultado
+
+- **Pedigree sozinho (P1): nada.** O valor típico por faixa é baixo demais para servir de piso.
+- **Papel sozinho (P2): piora.** A participação acerta Judkins (22 contra 20) e erra o conjunto;
+  com 13 semanas oscila de 3 a 52 no mesmo jogador.
+- **Só a combinação (P3) recupera altas de 2º ano**, e de forma repetida nos quatro pares (12 de
+  18 nos elencos hipotéticos, 6 de 7 nos contratos reais). Pelos coeficientes, o capital de draft
+  pesa cerca do dobro da participação.
+- **O ganho da P3 é uma troca, não uma melhora de precisão.** Ela soma alguns dólares à estimativa
+  de rookies bem draftados; como rookie tem salário baixo, isso basta para cruzar o gatilho. As
+  altas perdidas caem, os alarmes falsos sobem mais do que elas caem (35 novos para 12
+  recuperadas), os acertos exatos caem em todos os pares (−4 a −9) e o erro de valor piora. O
+  erro líquido da folha fica parecido ($8,8 contra $9,3 nos contratos reais; pior em três dos
+  quatro pares hipotéticos).
+
+##### Aplicado hoje — 13 semanas de 2026 (ajuste nos quatro pares)
+
+Coeficientes da P3 de hoje: b0 −1,43; estimativa 0,80; capital 8,02; participação 3,30.
+
+| | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| Liga: folha estimada 2027 (piso $2.343) | $2.561 | $2.578 | $2.567 | $2.575 | $2.574 |
+| Liga: contratos com alta | 37 | 39 | 39 | 39 | 43 |
+| Liga: contratos cuja estimativa muda | — | 6 (todos sobem) | 2 (sobem) | 9 (6 sobem, 3 descem) | 10 (9 sobem, 1 desce) |
+| Cangaceiros: folha estimada (piso $129) | $149 | $161 | $149 | $147 | $148 |
+
+| Carnell Tate (WR) — salário $12, gatilho ESPN ≥ $26 | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| Valor ESPN estimado (ajustado) | 21 | 30,6 | 21 | 16 | 26 |
+| Cap hit 2027 | $12 | $15 | $12 | $12 | $13 |
+
+Tate: 1ª rodada, pick 4 (faixa R1a). Participação na janela: 0,110 alvo por snap do time em 4
+jogos, 24º de 196 WR. Na P3 ele fica exatamente no gatilho.
+
+| Jonah Coleman (RB) — salário $1, gatilho ESPN ≥ $4 | Atual | D | P1 | P2 | P3 |
+|---|---|---|---|---|---|
+| Valor ESPN estimado (ajustado) | 42 | 61,2 | 42 | 39 | 37 |
+| Cap hit 2027 | $21 | $30 | $21 | $19 | $18 |
+
+Coleman: 4ª rodada, pick 108 (faixa D3). Participação: 0,290 corrida+alvo por snap em 6 jogos,
+13º de 117 RB.
+
+Outras mudanças da P3 hoje, todas de $1 a $4: Makai Lemon $1 → $3, Omar Cooper $2 → $4, Denzel
+Boston $1 → $3, Fernando Mendoza $1 → $5, KC Concepcion $3 → $5, Caleb Douglas $3 → $4, Antonio
+Williams $1 → $2, Germie Bernard $1 → $2.
+
+##### Conclusão, variante por variante
+
+| Variante | Conclusão | Base |
+|---|---|---|
+| P1 | **Piora** (leve) | Erro dos rookies pior nos quatro pares; acertos iguais ou menores em todos; zero efeito nos contratos reais; 2 altas recuperadas para 13 alarmes falsos. |
+| P2 | **Piora** | Erro dos rookies pior em três de quatro pares; contratos reais de 233 para 230 acertos e folha de $9,3 para $12,1; instável com 13 semanas. |
+| P3 | **Melhora instável** | Recupera altas de 2º ano nos quatro pares (e com 13 semanas), mas com mais alarmes falsos do que altas recuperadas, menos acertos exatos em todos os pares e erro de valor pior. Folha dos contratos reais $9,3 → $8,8; pior em três dos quatro pares hipotéticos. |
+| D (referência) | Melhora instável | Como na F1D. |
+
+**Nenhuma variante melhora de forma consistente.** A P3 é a única com um efeito repetido, e esse
+efeito é trocar altas perdidas por alarmes falsos.
+
+##### Parecer (⛔ não é escolha)
+
+- **A leitura do pedigree tem fundamento, mas é fraca como previsão.** O draft entra no modelo com
+  sinal estável nos quatro ajustes, só que vale poucos dólares e não separa quem sobe de quem
+  some da tabela.
+- **Os casos nominais não são resolvidos.** Egbuka vai de 7 para 11 (real 19), Judkins de 4 para 8
+  (real 20). A alta deles é "recuperada" na direção, com o valor errado.
+- **Para o planejamento de cap, a P3 muda o tipo de erro.** Hoje o risco é a alta que a tela não
+  avisa; com a P3 passa a ser o aviso que não se confirma, em maior número. Qual dos dois o owner
+  prefere é decisão de uso, não de medição.
+- **O efeito prático hoje é pequeno:** a folha da liga muda $13 e a do Cangaceiros $1; Tate vai
+  de $12 para $13.
+
+##### O que seria preciso para levar a P3 à produção (se escolhida)
+
+1. **Draft:** dado novo, que o Sleeper não fornece. Fonte: `draft_picks.csv` do nflverse, uma
+   atualização por ano, depois do draft de abril. Exige guardar rodada e pick por jogador e casar
+   por nome e posição, porque o `gsis_id` do pool vem vazio para rookies (Tate é um deles).
+2. **Participação:** mesma fonte e mesma frequência da coleta atual, mas a coleta precisa passar a
+   guardar snaps do jogador, snaps ofensivos do time, alvos e corridas, e reconsultar as semanas
+   já gravadas.
+3. **Coeficientes:** reajuste uma vez por ano, quando a tabela final nova existe. O ajuste depende
+   das tabelas finais antigas, que hoje vivem só na pasta de medição, fora do app.
+4. **Versão de método nova** no estimador e nova rodada de validação; a tela precisaria dizer que
+   a estimativa de rookie inclui pedigree.
+
+##### Sugestões que surgiram (⛔ não medidas)
+
+1. Em vez de mudar o número, marcar na tela o rookie de 1ª ou 2ª rodada como "alta provável no 2º
+   ano", ao lado da marca "2º ANO" que já existe.
+2. Modelo de duas etapas: primeiro a chance de o rookie continuar na tabela, depois o valor.
+3. Modelo por posição, ou com o capital de draft multiplicando a estimativa em vez de somar.
+4. Usar a preliminar da ESPN de maio para os rookies assim que ela sai (já previsto na F1C).
+
+##### Decisões que dependem do owner
+
+1. Manter o método atual para rookies, ou aceitar a troca da P3 (menos altas perdidas, mais
+   alarmes falsos, menos acertos exatos).
+2. Se a P3 interessar: aceitar os dois dados novos e o reajuste anual descritos acima.
+3. Se o caminho for sinalizar em vez de corrigir (sugestão 1), que não exige participação, só o
+   draft.
+4. Se alguma sugestão merece medição própria.
 ---
 
 ### F16 — `project_next_salary` diverge do rollover quando não há ESPN (renovação)

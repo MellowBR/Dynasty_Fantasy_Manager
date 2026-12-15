@@ -6506,3 +6506,25 @@ alterado.
 - **Parecer:** o erro de 2º ano não é de janela de produção; segue como ponto cego conhecido,
   candidato a sinalização. ⛔ Nada arbitrado.
 - **Estado:** C3 e C2 inalterados. Detalhe no sub-bloco `F1D` da seção do C3 (`improvements.md`).
+
+### MAN-C3-F1E (14/12/2026) — medição: pedigree e papel no time para o 2º ano (read-only + docs)
+
+- **Origem:** a F1D levantou que a ESPN paga o 2º ano por pedigree e papel esperado; o owner pediu
+  para tentar replicar o critério com dados.
+- **O que se mediu:** P1 (valor típico por posição e faixa de draft como piso), P2 (colocação pela
+  participação no ataque na segunda metade) e P3 (mínimos quadrados com estimativa atual, capital
+  de draft e participação), cada par avaliado fora do ajuste, com 18 e 13 semanas, mais 2026 hoje.
+- **Dados:** draft das classes de 2022 a 2026 pelo `draft_picks.csv` do nflverse (baixado para
+  `Fantasy/espn_tables/nflverse_draft/`, fora dos repositórios); participação pelo mesmo endpoint
+  de estatísticas do Sleeper. O pool do Sleeper não tem draft, e a coleta do Manager não grava a
+  participação.
+- **Controles:** 233/9/15/13, $9,3/$21, 7 altas perdidas de 2º ano; 282 de 282 em 2026.
+- **Resultado:** nenhuma variante melhora de forma consistente. P1 piora de leve e não muda
+  contrato real; P2 piora (233 → 230 acertos, folha $12,1); P3 recupera altas de 2º ano nos
+  quatro pares (6 de 7 nos contratos reais, 12 de 18 nos hipotéticos), mas com 35 alarmes falsos
+  novos para 12 recuperadas, menos acertos exatos em todos os pares (233 → 229 nos reais) e erro
+  de valor pior; folha $9,3 → $8,8.
+- **Hoje:** Tate $12 → $13 na P3 (exatamente no gatilho), Coleman $21 → $18; folha da liga +$13.
+- **Parecer:** o pedigree tem sinal estável e fraco; a P3 troca altas perdidas por alarmes falsos.
+  ⛔ Nada arbitrado.
+- **Estado:** C3 e C2 inalterados. Detalhe no sub-bloco `F1E` da seção do C3 (`improvements.md`).
