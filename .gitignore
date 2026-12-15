@@ -32,6 +32,8 @@ Thumbs.db
 # Project-specific
 .claude/
 .sleeper_players_cache.json
+# OPS1-F2A: perfil de navegador do board fantasma (cookies de sessão), em qualquer profundidade
+.phantom_board_profile/
 
 # Data files
 *.csv

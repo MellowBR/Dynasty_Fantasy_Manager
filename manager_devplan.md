@@ -6602,3 +6602,15 @@ alterado.
   e no OFF26-19.
 - **Divergências anotadas no C7:** o aviso do roster e o OFF26-19 falam em "renovar ou cortar"; o
   gatilho do C7 (semana 13 de 2027) é compatível com retomar depois do rollover de 2027.
+
+### MAN-OPS1-F2A (15/12/2026) — proteção do perfil do board fantasma (fatia destacada do OPS1)
+
+- **Decisões do owner (15/12, sobre o MAN-OPS1-PARECER):** ignorar `.phantom_board_profile` em
+  qualquer profundidade; apagar a sobra da raiz; limpar os objetos soltos do `.git` local; **não**
+  encerrar as sessões do Sleeper. O resto do [[OPS1]] fica para depois; o item segue 🔲.
+- **Feito:** regra `.phantom_board_profile/` no `.gitignore` da raiz; sobra da raiz (11/08, 135 MB,
+  1663 arquivos) apagada pelo caminho completo. Pasta viva de `tools/phantom_board/` intocada.
+- **Parado para decisão do owner:** a limpeza dos objetos soltos. A verificação prévia achou um
+  stash descartado de 10/08 (`a7cdb5a`, mexe em `templates/offseason.html`), 12 commits órfãos
+  ainda no reflog e 196 blobs que não são do perfil. Os 1445 blobs com cópia do perfil seguem no
+  `.git` local.
