@@ -1,11 +1,11 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 15/12/2026-pt21 (sessão **MAN-OPS1-REG**, **docs-only — zero código, template, CSS, schema, banco, ignore e objetos do git**). Fatia de proteção do **[[OPS1]]** encerrada (item segue 🔲). Correção do MAN-OPS1-PARECER: o perfil da ferramenta entrou no commit `a161bdf` (incidente de 11/08, force-push), que segue acessível no GitHub pelo hash. Medição do planejamento: 0 logins, 16 cookies cifrados (13 do Sleeper, nenhum de sessão), 1 token de notificações expirado em 18/08/2026. Owner: sem troca de senha, sem pedido ao GitHub, sem limpeza dos objetos soltos locais.
 > Atualizado em: 15/12/2026-pt20 (sessão **MAN-OPS1-F2A**, **`.gitignore` + docs — zero código, template, CSS, schema e banco**). Fatia destacada do **[[OPS1]]** (segue 🔲): `.phantom_board_profile/` ignorado em qualquer profundidade; sobra do perfil na raiz (11/08, 135 MB) apagada; pasta viva de `tools/phantom_board/` intocada. Limpeza dos objetos soltos do `.git` **parada para decisão do owner**: há um stash descartado de 10/08 (`a7cdb5a`) e blobs que não são do perfil.
 > Atualizado em: 15/12/2026-pt19 (sessão **MAN-C7-REG**, **docs-only — zero código, template, CSS, schema e banco**). Decisão do owner sobre a renovação registrada no **[[C7]]** (status 🔲 e prioridade Média mantidos): renovar ou não é flag por jogador; o não renovado vai ao Auction; vencimento e renovação estimada no planejador e na página do jogador, sem colunas de vários anos; retomar depois do rollover de 2027, primeiro uso no rollover de 2028. Questões em aberto listadas sem arbítrio. Cross-refs mínimos em [[F16]] e [[OFF26-19]]. Divergências anotadas no C7: o aviso do roster e a seção do OFF26-19 falam em "renovar ou cortar"; gatilho do C7 (semana 13 de 2027) compatível com retomar depois do rollover de 2027.
 > Atualizado em: 15/12/2026-pt18 (sessão **MAN-C3-CLOSE**, **docs-only — zero código, template, CSS, schema e banco**). Smoke de produção do MAN-C3-F2E ✅ em 15/12 (Cangaceiros: piso $150 · estimativa $170; Odunze $14 · est. $11 · gatilho 50; Tate, Jacobs, Maye, Coleman e Harrison conferidos). **[[C2]] e [[C3]] → ✅ 15/12/2026**, seções migradas verbatim para o archive. Desdobramentos registrados como itens próprios: [[C4]] (aviso de troca de time, antes de março de 2027), [[C5]] (erro contra as tabelas de 2027), [[C6]] (nova medição da P3 da F1E) e [[C7]] (renovação na projeção). Status Rápido 198 → 202 rows; seções 91 → 93; auditor exit 0.
 > Atualizado em: 15/12/2026-pt17 (sessão **MAN-C3-F2E**, **código + testes + docs; sem schema nem banco; nenhum número muda**). Smoke do ajuste MAN-C3-F2D ✅ passou em 15/12. Decisão do owner: no modo de projeção do planejador, a coluna de ESPN da temporada corrente, o estimado e o gatilho ficam na **unidade da tabela publicada pela ESPN**, para o gatilho ser comparado direto com o PDF (Odunze: "est. $11 · sobe se ≥ $50", coluna $14). Conversão só pela função do import, extraída do leitor do PDF sem mudar a regra (`publicado_para_ajustado`); publicado não guardado é recuperado pela mesma conversão; colocação listada sem valor = "est. $0". Validado em cópia: 37 de 38 respostas idênticas byte a byte ao e616ffb (só o HTML do planejador), as 36 da projeção iguais fora os textos, 221/221 gatilhos pela cadeia e 282/282 decisões de cruzar inalteradas; 1100 testes; sonda exit 0. ⚠️ Aguardando smoke.
-> Atualizado em: 14/12/2026-pt16 (sessão **MAN-C3-F2D**, **código + testes + docs; sem schema nem banco; nenhum número muda**). Fatia 3 do **[[C3]]** ✅ verificada em produção (smoke do owner em 14/12). Decisão do owner depois da F1D e da F1E: o método do estimador não muda. Ajuste de tela no modo de projeção do planejador: estimado ao lado do gatilho ("est. $21 · sobe se ≥ $26", arredondado para baixo), coluna "ESPN 2026 (aj.)" e frase da unidade só na projeção, dica do 2º ano com o fato medido (o "1,3 a 1,5" era o fator acumulado da variante D; por temporada, 1,2 a 1,7) e textos para quem não tem estimado numérico. Validado em cópia: 37 de 38 respostas idênticas byte a byte ao 6f90289 (só o HTML do planejador muda) e as 24 da projeção iguais fora os textos; 1093 testes; sonda exit 0. ⚠️ Aguardando smoke.
 > 📁 Entradas anteriores em **`improvements_sessions.md`** (133 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
@@ -138,7 +138,7 @@
 | AUD1 | Auditoria estrutural read-only do codebase: 6 lentes de incidentes históricos (F1-only — achados viram itens próprios; Lente 6 = test drive do MAN-METH-REG) — MAN-AUD1-REG/F1 | Alta | ✅ 11/06/2026 (achados absorvidos: F11, F12, E4-d, M19, M20, DOC1) |
 | PROC1 | Processo: gate de ✅ com smoke de prod exige confirmar que o hash deployado live é o commit validado (não basta commitado/pushado) — casos-âncora E1 + E4-a (927831a×97b90ed) — MAN-PROC1-REG/F1/DONE | Média | ✅ 23/06/2026 (Forma 1: regra afinada no bullet de gate da "Checklist de fim de sessão" do DEV_METHODOLOGY, transversal; robustez extra → PROC2; detalhe no archive) |
 | PROC2 | Surfacear o commit deployado (`RENDER_GIT_COMMIT`) em superfície administrativa (provável `/admin`) — robustez além da disciplina do [[PROC1]] (follow-up da ressalva F1; é código). **Repriorizado Baixa → Média em 14/08/2026 (MAN-CLOSE-LOTE-14-08):** a sessão MAN-UX-BID0-F2 **não conseguiu provar o PROC1 por artefato servido** — o diff era só Python + templates autenticados, **nenhum arquivo público mudou** — e a confirmação degradou para **evidência circunstancial de restart**. Este item elimina a classe inteira de lacuna (prova direta, independente de o diff ter tocado arquivo público) — MAN-PROC2 | Média | 🔲 |
-| OPS1 | Higiene do working tree local: `dynasty.db` aparece **modificado** a cada sessão (banco vivo de dev versionado como seed), **6 handoffs soltos** na raiz (1 modificado + 5 untracked) e **2 backups pré-[[O5]]** untracked. Decidir, item a item, o que vai para `.gitignore`, o que migra para pasta de archive e o que é **descartado** — o ruído hoje polui todo `git status` e todo diffstat de fim de sessão, que é o instrumento de conferência do push. ⚠️ **Registro apenas — nenhuma ação de limpeza executada** (`dynasty.db` é o artefato consumido pelo `fantasy_optimizer`/`predictor` **e** o seed do 1º deploy no Render: ignorá-lo tem consequência fora do repo e é decisão do owner) — MAN-CLOSE-LOTE-14-08. **15/12/2026 (MAN-OPS1-F2A, fatia destacada):** `.phantom_board_profile/` ignorado em qualquer profundidade e a sobra da raiz apagada; a limpeza dos objetos soltos ficou parada para decisão do owner (há um stash descartado e blobs que não são do perfil); o resto do item segue pendente | Baixa | 🔲 |
+| OPS1 | Higiene do working tree local: `dynasty.db` aparece **modificado** a cada sessão (banco vivo de dev versionado como seed), **6 handoffs soltos** na raiz (1 modificado + 5 untracked) e **2 backups pré-[[O5]]** untracked. Decidir, item a item, o que vai para `.gitignore`, o que migra para pasta de archive e o que é **descartado** — o ruído hoje polui todo `git status` e todo diffstat de fim de sessão, que é o instrumento de conferência do push. ⚠️ **Registro apenas — nenhuma ação de limpeza executada** (`dynasty.db` é o artefato consumido pelo `fantasy_optimizer`/`predictor` **e** o seed do 1º deploy no Render: ignorá-lo tem consequência fora do repo e é decisão do owner) — MAN-CLOSE-LOTE-14-08. **15/12/2026 (MAN-OPS1-F2A, fatia destacada):** `.phantom_board_profile/` ignorado em qualquer profundidade e a sobra da raiz apagada; fatia **encerrada** em 15/12 (MAN-OPS1-REG): o commit `a161bdf` do incidente de 11/08 segue baixável no GitHub pelo hash, medido sem sessão nem login; o owner decidiu não trocar a senha, não pedir remoção ao GitHub e não limpar os objetos soltos locais; o resto do item segue pendente | Baixa | 🔲 |
 | F11 | Rollover de season duplicado e divergente: `/api/admin/rollover/apply` (sem gate de etapas, sem check `rollover_done`, NÃO avança `current_season`) × `/api/offseason/rollover` (gated) — ambos vivos na UI; dupla execução incrementa contratos 2× — achado AUD1 Lente 2 | Alta | ✅ 12/06/2026 (prod LIMPO + fix Opção A + smoke prod OK) |
 | F11-FIX-UX | Microcopy do card "Season Rollover (preview)" e do passo 2 do fluxo pré-temporada no /admin: linguagem de owner (prévia × aplicação real na Intertemporada), link p/ /offseason, sem nº de step e sem season hardcoded — carona da sessão F10 (padrão N1-FIX/T3-FIX-UX) | Baixa | ✅ 15/06/2026 (fecha junto com o [[UX9]] — sintoma do passo 2 eliminado pela raiz) |
 | UX9 | Passo 2 do card "Ordem do Fluxo Pré-Temporada" (/admin) fragmenta em colunas. **F2 ✅ localhost:** body de cada passo envolto num `<span class="step-body">` (2 flex items: badge+body) → texto+link fluem inline em ordem; estrutural, não comprimento; local, zero blast radius; 48/48. Fecha o done do F11-FIX-UX quando passar em prod — MAN-UX9-REG/F1/F2 | Baixa | ✅ 15/06/2026 (smoke de prod) |
@@ -7522,6 +7522,34 @@ por decisão do owner, com base no MAN-OPS1-PARECER do mesmo dia. O item segue �
 - **Owner decidiu não encerrar as sessões do Sleeper.**
 - **Fora desta fatia, sem mudança:** `dynasty.db`, handoffs, JSONs soltos, backups pré-O5 e
   `AGENTS.md`.
+
+**Encerramento da fatia de proteção (15/12/2026, MAN-OPS1-F2B e MAN-OPS1-REG).** O item segue 🔲
+para as pendências restantes.
+- **Correção do MAN-OPS1-PARECER.** O parecer concluiu "nada sensível no histórico, local ou
+  remoto" olhando só o caminho da raiz e os objetos alcançáveis por ref. Errado: o perfil da
+  ferramenta (`tools/phantom_board/.phantom_board_profile/`, 313 arquivos) entrou no commit
+  `a161bdf`, que foi à origem em 11/08/2026 às 11:11 e foi substituído por force-push em `9b08635`
+  às 11:15 (incidente registrado no devplan, MAN-OFF26-24-F2a-FIX). O commit segue no reflog local
+  e acessível no GitHub pelo hash.
+- **Por que a F2B parou.** Dos 1445 blobs soltos que eram cópia da sobra, 27 têm conteúdo idêntico
+  a arquivos do `a161bdf`; apagá-los quebraria esse commit. O conjunto seguro era de 1418, diferente
+  do esperado, e nada foi apagado.
+- **Medição de risco do `a161bdf` (planejamento, 15/12/2026, na cópia local, sem exibir valores),
+  sobre os 313 arquivos de perfil (206 blobs distintos):**
+  - arquivo de logins salvos: **0 registros**;
+  - cookies: **16, todos com valor cifrado**, nenhum em texto puro; **13 do domínio do Sleeper**,
+    todos de publicidade, medição e consentimento, **nenhum cookie de sessão**;
+  - varredura de tokens nos 206 blobs: **1 único**, de instalação de notificações do navegador
+    (claims `appId`, `fid`, `projectNumber`), **expirado em 18/08/2026**; nenhum token de acesso à
+    conta;
+  - coerente com a mensagem do próprio commit ("login esperado, não estourado"): o perfil subiu
+    deslogado;
+  - limite: o conteúdo do cache não foi lido além da varredura de tokens.
+- **Decisões do owner (15/12/2026):**
+  - não trocar a senha do Sleeper;
+  - não pedir ao GitHub a remoção do commit órfão;
+  - não limpar os objetos soltos do `.git` local (as 1418 cópias da sobra e o `a161bdf` no
+    reflog); ficam como resíduo local conhecido.
 
 ---
 

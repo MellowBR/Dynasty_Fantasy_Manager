@@ -6614,3 +6614,20 @@ alterado.
   stash descartado de 10/08 (`a7cdb5a`, mexe em `templates/offseason.html`), 12 commits órfãos
   ainda no reflog e 196 blobs que não são do perfil. Os 1445 blobs com cópia do perfil seguem no
   `.git` local.
+
+### MAN-OPS1-REG (15/12/2026) — medição de risco do perfil e encerramento da fatia de proteção do OPS1
+
+- **Correção do MAN-OPS1-PARECER:** o perfil da ferramenta entrou no commit `a161bdf`, enviado à
+  origem em 11/08/2026 e substituído por force-push (incidente registrado em
+  MAN-OFF26-24-F2a-FIX, 11/08/2026). O commit segue acessível no GitHub pelo hash. O parecer só
+  havia olhado o caminho da raiz e os objetos alcançáveis por ref.
+- **MAN-OPS1-F2B parou antes de apagar:** 27 dos 1445 blobs da sobra são idênticos a arquivos do
+  `a161bdf`; o conjunto seguro era 1418. Nada foi apagado.
+- **Medição do planejamento (15/12, cópia local, sem exibir valores; 313 arquivos, 206 blobs):**
+  0 logins salvos; 16 cookies, todos cifrados, 13 do Sleeper, todos de publicidade, medição e
+  consentimento, nenhum de sessão; 1 token, de instalação de notificações do navegador, expirado em
+  18/08/2026. O perfil subiu deslogado. Limite: cache não lido além da varredura de tokens.
+- **Decisões do owner:** não trocar a senha do Sleeper; não pedir ao GitHub a remoção do commit
+  órfão; não limpar os objetos soltos locais (1418 cópias da sobra e o `a161bdf` no reflog), que
+  ficam como resíduo local conhecido.
+- **Fatia de proteção encerrada;** [[OPS1]] segue 🔲 (Baixa) para as pendências restantes.
