@@ -6486,3 +6486,23 @@ alterado.
   idêntica ao voltar, `/league` e `/team` idênticos (49 respostas byte a byte).
 - **Estado:** C3 🔲 (fatias 1 e 2 ✅, fatia 3 ⚠️ aguardando smoke); C2 🔲 (fase 2 ⚠️ aguardando
   smoke).
+
+### MAN-C3-F1D (14/12/2026) — medição: produção recente e correção de 2º ano (read-only + docs)
+
+- **Origem:** no smoke da fatia 3 o owner apontou Carnell Tate, rookie que produziu mais nos jogos
+  recentes sem que a estimativa suba. Hipótese: a média da temporada esconde o nível de fim de ano.
+- **O que se mediu:** cinco variantes fixadas antes de rodar (A: segunda metade para rookies;
+  B: o maior entre temporada e segunda metade; C: segunda metade para todos; D: fator genérico de
+  2º ano medido só em anos anteriores; E: A + D), nos quatro pares 2022→2026, com 18 e com 13
+  semanas, mais a aplicação às 13 semanas de 2026.
+- **Controles:** o método atual reproduz 233/9/15/13 e $9,3/$21; 282 de 282 contratos de 2026
+  iguais à execução gravada.
+- **Resultado:** nenhuma variante melhora de forma consistente. A, B, D e E são melhora instável:
+  tiram o viés dos rookies, mas o erro absoluto não cai, os contratos reais ficam em 233 acertos e
+  o pior time vai de $21 para $28 ou mais. C piora os veteranos em todos os pares (233 → 223).
+  Egbuka e Judkins produziram menos na segunda metade de 2025. D e E só têm três pares medidos.
+- **Hoje:** Tate $12 → $30 (A, B), $25 (C), $15 (D), $39 (E), apoiado em 4 jogos na janela;
+  Coleman $21 → $27 a $35; Cangaceiros $149 → $161 a $190.
+- **Parecer:** o erro de 2º ano não é de janela de produção; segue como ponto cego conhecido,
+  candidato a sinalização. ⛔ Nada arbitrado.
+- **Estado:** C3 e C2 inalterados. Detalhe no sub-bloco `F1D` da seção do C3 (`improvements.md`).

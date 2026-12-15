@@ -1,12 +1,12 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 14/12/2026-pt14 (sessão **MAN-C3-F1D**, **read-only no produto + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`**). Medição da produção recente e da correção de 2º ano no **[[C3]]**, cinco variantes fixadas antes de rodar, quatro pares de anos. Controles: o método atual reproduz 233/9/15/13 e $9,3/$21, e os 282 contratos de 2026 batem com a execução gravada. **Nenhuma variante melhora de forma consistente:** A, B, D e E são melhora instável (tiram o viés dos rookies, mas o erro absoluto não cai; contratos reais seguem em 233 acertos e o pior time vai de $21 para $28 ou mais); C piora os veteranos em todos os pares. Egbuka e Judkins produziram menos na segunda metade de 2025, então a hipótese não explica os casos de referência. Hoje, Tate iria de $12 para $25 a $39 conforme a variante, apoiado em 4 jogos. ⛔ Nada arbitrado; C2 e C3 sem mudança de estado. Sub-bloco `F1D` na seção do C3.
 > Atualizado em: 14/12/2026-pt13 (sessão **MAN-C3-F2C**, **código + testes + docs; sem schema novo; a retenção apaga execuções antigas do estimador**). Fatia 2 do **[[C3]]** ✅ verificada em produção pelo owner (semanas 1–13, 1 execução; liga 283 contratos, piso $2.311, estimativa $2.540, 39 altas; Cangaceiros 23, $150 / $170, 1 alta). **Fatia 3 ⚠️ aguardando smoke:** modo de projeção no planejador de elenco, alternável com a fotografia (seletor só com execução da temporada corrente, ≥ 13 semanas e sem import ESPN do ano seguinte); faixa piso × estimativa na barra, recalculada no servidor pela mesma composição (`compose_budget(base=...)`), com corte, saída e chegada nos dois extremos; por jogador, "sobe se ESPN ≥ $X" / "sem alta possível", Sal 2027 e as etiquetas "2º ANO EM 2027" e "POUCOS JOGOS · n de N" (limiar G2); texto da estimativa com o erro medido do método adotado (cerca de $9 por time, pior $21); retenção R1 (uma execução por conjunto de semanas); aviso de troca de time adiado com prazo antes de março de 2027; decisão 4 revista (gatilho só no modo de projeção). Sonda O7 cobre o modo a 390–1280px. Suítes: 40 arquivos, 1088 testes. C2 e C3 seguem 🔲.)
 > Atualizado em: 14/12/2026-pt12 (sessão **MAN-C3-F2B**, **código + testes + docs; schema aditivo: 1 tabela nova**). Fatia 1 do **[[C3]]** ✅ verificada em produção pelo owner (13 semanas, 9.487 registros, carga completa, log sem erros). Fatia 2 entregue: `cap_estimator.py` (núcleo puro, ranking por posição e colocação → valor, cap hit pela cadeia do rollover via `contract_horizon`), `cap_estimate.py` (insumos, disponibilidade ≥ 13 semanas, execuções imutáveis em `cap_estimate_runs` pelo hash dos insumos), disparo ao fim da coleta no sync, `/api/admin/cap_estimate` e CLI. Decisões D1–D6 no bloco da fatia. Reproduz 233/9/15/13 e os seis jogadores da F1B. 2027 (cópia local): liga $2.343 piso × $2.561 estimativa, 37 gatilhos; Cangaceiros $129 × $149, 1 gatilho (Jonah Coleman). 39 suítes / 1054 testes. C3 segue 🔲.
 > Atualizado em: 14/12/2026-pt11 (sessão **MAN-C3-F2A**, **código + testes + docs; schema aditivo: 4 tabelas novas**). Fatia 1 do **[[C3]]**: coleta da produção semanal pela API de estatísticas do Sleeper, pontuação da liga num núcleo único (`league_scoring.py`), armazenamento versionado por semana (`production_collect.py`), passo ao fim do sync ligado por `COLETA_PRODUCAO=1`, CLI de recuperação e endpoint `/api/admin/production_status`. Decisões D1–D7 do owner no bloco da fatia. Validação local: 6/6 referências de 2025, 622 jogadores com soma igual à fonte e zero exceções, cobertura 268/282, coleta repetida idêntica, falhas sem gravação, sync e páginas idênticos. 38 suítes / 1029 testes. C3 segue 🔲 (fatia 1 ⚠️ aguardando prod).
 > Atualizado em: 14/12/2026-pt10 (sessão **MAN-C3-REFINE**, **docs-only — zero código, template, CSS, schema e banco**). Especificação vigente do **[[C3]]** e da fase 2 do **[[C2]]** a partir das três medições: 12 decisões do owner, cada uma com motivo e medição (faixa piso × estimativa; produção por jogo com mínimo de 4 da API do Sleeper, pontuação da liga no Manager; semana 13; gatilho + três avisos; armazenamento próprio congelado; substituição pelo 1º import do ano seguinte; valor ajustado; renovação fora; tabelas em `espn_tables`; modo alternável). Fatias 1 → 3 com escopo, dependências, o que fica fora e questões. Ressalva: contratos reais só em 2025 → 2026. C2 aponta para o C3. **[[M6]] → ✅ por absorção**, seção migrada para o archive. 198 rows; seções 92 → 91; auditor exit 0.)
-> Atualizado em: 14/12/2026-pt9 (sessão **MAN-C3-F1C**, **read-only no produto + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`**). Tabelas ESPN recuperadas para o **[[C3]]**: as seis versões de 2026 de Downloads (02/06 a 09/08), as folhas por posição de 2025 (07/05, 28/07, 05/08) e, da fonte oficial e do Internet Archive, 2022 a 2026 — 20 PDFs em `Fantasy/espn_tables/` com `PROCEDENCIA.md` (fora de repositório). A versão oficial de 2026 (08/09) não é a final da liga. Medição repetida: a preliminar de maio/junho supera qualquer estimativa em todos os anos; nos quatro pares, a produção por jogo ordena e avalia melhor que repetir a tabela, mas nenhuma variação supera o piso em acertos de cap hit nem vence de forma estável; 2º ano, poucos jogos e troca de time recorrentes. F1B mantida em parte, enfraquecida no erro líquido e invertida na ordem por posição. ⛔ nada arbitrado. 198 rows; 92 seções; auditor exit 0.)
-> 📁 Entradas anteriores em **`improvements_sessions.md`** (128 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
+> 📁 Entradas anteriores em **`improvements_sessions.md`** (129 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
 
@@ -7665,6 +7665,250 @@ sobrerrepresentada.
 4. Rotina de guardar cada versão nova da folha da ESPN em `Fantasy/espn_tables/` a partir de 2027
    (processo, sem código). É a fatia B da F1, já iniciada por esta sessão.
 5. Medir de novo em junho de 2027, contra a primeira preliminar, antes de exibir número.
+
+#### F1D (MAN-C3-F1D, 14/12/2026) — produção recente e correção de 2º ano; ⛔ nada arbitrado
+
+> Read-only no produto: banco local em `mode=ro` (md5 igual antes e depois), nada gravado em banco,
+> zero código, template, CSS e schema. Script de medição fora do commit. Mesmos dados e mesmas
+> medidas da F1C: tabelas FINAIS de 2022 a 2026, produção semanal do Sleeper pela pontuação da
+> liga, carteiras hipotéticas A (salário = metade do valor) e B ($1) nos pares sem contratos, e os
+> 270 contratos reais em 2025→2026.
+
+**Origem.** No smoke de 14/12/2026 o owner apontou Carnell Tate: rookie que produziu mais nos
+jogos recentes, e a estimativa não o faz subir. Hipótese do owner: a média da temporada esconde o
+nível em que o rookie termina o ano. As medições anteriores já tinham o 2º ano de carreira como o
+maior erro sistemático.
+
+##### Controles, antes de qualquer variante
+
+- O método atual, rodado pelo mesmo script, reproduz a referência nos contratos reais 2025→2026:
+  **233 acertos, 9 altas perdidas, 15 alarmes falsos, 13 valores errados; erro líquido $9,3 por
+  time, pior time $21.**
+- Nos 13 jogos de 2026, o método atual do script dá o mesmo cap hit da execução gravada do
+  estimador em **282 de 282** contratos.
+
+##### Premissas do prompt conferidas contra os dados
+
+1. **As janelas são possíveis.** Há produção semana a semana das 18 semanas de 2022, 2023, 2024 e
+   2025, e das semanas 1 a 13 de 2026.
+2. **"Segunda metade das semanas disputadas" não é unívoco.** Foi lida como a segunda metade do
+   calendário usado (N semanas: 18 → semanas 10 a 18; 13 → semanas 7 a 13), e não como a metade
+   dos jogos de cada jogador. É a leitura coerente com a pergunta sobre o meio da temporada.
+3. **O mínimo de jogos na janela não está no prompt** e teve de ser fixado: 2 jogos com pontos.
+   Abaixo disso o jogador fica no método atual. A entrada no ranking não muda (4 jogos na
+   temporada).
+4. **A variante D não existe no primeiro par.** Em 2022→2023 não há ano anterior para medir o
+   fator, então D é igual ao método atual ali, e E é igual a A. D e E têm **três** pares medidos,
+   não quatro, e o fator de 2023→2024 vem de um ano só.
+5. **A forma do fator ficou em aberto no prompt** e foi fixada antes de rodar: multiplicativo
+   sobre o valor estimado do rookie, razão entre a soma dos valores reais e a soma dos estimados
+   nos rookies dos pares anteriores (acumulado), nunca o par previsto. O fator de E é medido sobre
+   as estimativas da variante A.
+6. **A hipótese não explica os dois casos nominais de 2025.** Egbuka e Judkins produziram
+   **menos** na segunda metade (tabela abaixo). A alta deles na tabela da ESPN não veio do fim
+   de temporada.
+7. **Rookie que sobe na segunda metade é pouco mais da metade deles**, não a regra: 43 de 81
+   (2022), 50 de 82 (2023), 44 de 74 (2024), 41 de 80 (2025).
+8. Fora de 2025→2026 os elencos são hipotéticos, com as ressalvas da F1C. "Hoje" usa a cópia local
+   de validação (282 contratos; a produção tem 283).
+
+##### Definições fixadas antes de rodar
+
+| Variante | O que muda |
+|---|---|
+| A | Rookie da temporada: produção por jogo só da segunda metade. Demais: método atual. |
+| B | Rookie: o maior entre temporada inteira e segunda metade. |
+| C | A regra da variante A para todos os jogadores. |
+| D | Valor estimado do rookie × fator medido nos pares anteriores. |
+| E | A mais o fator (medido sobre as estimativas de A). |
+
+Fatores medidos (18 semanas): D = 1,37 (para 2023→2024), 1,29 (2024→2025), 1,43 (2025→2026);
+E = 1,11, 1,00, 1,02. Com 13 semanas: D = 1,42, 1,25, 1,49; E = 1,05, 1,15, 1,33. Para 2026→2027,
+com os quatro pares: D = 1,46 e E = 1,30.
+
+##### Erro de valor (bruto, em $) — temporada completa, 18 semanas
+
+Erro absoluto médio; entre parênteses o erro médio com sinal (negativo = estimou abaixo do real).
+
+| Par | Grupo | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|---|
+| 2022→23 | rookies (45) | 3,33 (−1,64) | 3,56 (−0,84) | 3,02 (−0,36) | 3,47 (−1,20) | = atual | = A |
+| | demais (245) | 3,60 | 3,54 | 3,49 | 4,84 | 3,60 | 3,54 |
+| | todos (290) | 3,56 | 3,54 | 3,42 | 4,62 | 3,56 | 3,54 |
+| 2023→24 | rookies (47) | 3,32 (−1,11) | 3,51 (+0,36) | 3,85 (+1,30) | 3,79 (−0,47) | 3,82 (+0,65) | 3,54 (+1,03) |
+| | demais (243) | 3,44 | 3,47 | 3,55 | 4,36 | 3,44 | 3,47 |
+| | todos (290) | 3,42 | 3,48 | 3,60 | 4,27 | 3,50 | 3,48 |
+| 2024→25 | rookies (42) | 3,17 (−2,83) | 2,98 (−0,40) | 2,95 (−0,38) | 3,12 (−1,45) | 2,73 (−1,75) | 2,98 (−0,39) |
+| | demais (241) | 3,08 | 3,04 | 3,04 | 4,07 | 3,08 | 3,04 |
+| | todos (283) | 3,10 | 3,03 | 3,02 | 3,93 | 3,03 | 3,03 |
+| 2025→26 | rookies (52) | 2,92 (−1,92) | 3,81 (−1,00) | 3,58 (−0,81) | 3,69 (−1,23) | 2,84 (−0,80) | 3,83 (−0,92) |
+| | demais (242) | 3,04 | 3,00 | 3,00 | 4,80 | 3,04 | 3,00 |
+| | todos (294) | 3,02 | 3,14 | 3,11 | 4,60 | 3,00 | 3,14 |
+
+Leitura: todas as variantes reduzem o **viés** dos rookies (a estimativa deixa de ficar abaixo do
+real na média), mas o **erro absoluto** dos rookies piora em 3 de 4 pares em A, em 2 de 4 em B, em
+3 de 4 em C e em 1 de 3 em D. Os "demais" mudam um pouco em A e B porque o rookie que sobe no
+ranking desloca quem está em volta.
+
+##### Cap hit, carteira A (salário = metade do valor) — 18 semanas
+
+Acertos / altas perdidas / alarmes falsos / valores errados · erro líquido por time (pior time).
+
+| Par | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| 2022→23 | 225/20/22/23 · $8,8 (34) | 224/19/23/24 · $10,9 (45) | 226/18/21/25 · $9,9 (34) | 216/22/29/23 · $12,8 (50) | = atual | = A |
+| 2023→24 | 230/12/17/31 · $13,0 (29) | 231/14/17/28 · $17,7 (39) | 231/13/16/30 · $16,7 (39) | 224/17/21/28 · $18,9 (73) | 230/12/17/31 · $14,6 (31) | 231/14/17/28 · $18,0 (43) |
+| 2024→25 | 220/9/23/31 · $14,4 (37) | 222/8/23/30 · $11,7 (39) | 222/8/23/30 · $11,7 (39) | 219/11/23/30 · $17,5 (50) | 221/9/23/30 · $13,8 (43) | 222/8/23/30 · $11,7 (39) |
+| 2025→26 | 235/14/20/25 · $16,2 (29) | 232/15/21/26 · $17,3 (43) | 231/12/21/30 · $16,8 (43) | 223/19/23/29 · $21,0 (49) | 233/14/23/24 · $15,9 (30) | 232/15/21/26 · $17,5 (44) |
+
+Carteira B ($1), mesma ordem de colunas:
+
+| Par | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| 2022→23 | 192/19/22/57 · $13,1 (22) | 191/19/22/58 · $15,8 (31) | 194/18/21/57 · $13,7 (27) | 187/22/25/56 · $19,3 (47) | = atual | = A |
+| 2023→24 | 201/13/15/61 · $24,7 (58) | 199/15/17/59 · $29,0 (61) | 200/13/15/62 · $28,5 (57) | 193/18/20/59 · $23,8 (52) | 201/13/15/61 · $25,8 (63) | 199/15/17/59 · $29,1 (63) |
+| 2024→25 | 191/10/18/64 · $14,8 (40) | 193/9/17/64 · $13,2 (42) | 193/9/17/64 · $13,2 (42) | 188/12/20/63 · $19,5 (53) | 192/9/18/64 · $15,9 (46) | 193/9/17/64 · $13,2 (42) |
+| 2025→26 | 202/16/20/56 · $19,5 (40) | 201/16/20/57 · $21,3 (43) | 201/15/19/59 · $20,8 (42) | 190/20/22/62 · $20,6 (55) | 202/16/21/55 · $18,9 (30) | 201/16/20/57 · $21,5 (43) |
+
+##### Altas perdidas de 2º ano: recuperadas e alarmes falsos acrescentados — 18 semanas, carteira A
+
+"Recuperada" = deixou de ser alta perdida; entre parênteses, quantas ficaram com o valor certo.
+
+| Par | Perdidas de 2º ano no método atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| 2022→23 | 6 | 2 (0) · +4 falsos | 2 (0) · +2 | 1 (0) · +3 rookies, +11 demais | — | = A |
+| 2023→24 | 4 | 0 · +1 | 0 · 0 | 0 · +1, +9 demais | 0 · 0 | 0 · +1 |
+| 2024→25 | 3 | 1 (1) · +1 | 1 (1) · +1 | 2 (0) · +1, +6 demais | 0 · 0 | 1 (1) · +1 |
+| 2025→26 | 5 | 2 (0) · +2 | 2 (0) · +2 | 2 (0) · +3, +9 demais | 0 · +3 | 2 (0) · +2 |
+
+Em quatro pares, das 18 altas perdidas de 2º ano, A e B recuperam 5 (1 com o valor certo) e
+acrescentam 8 e 5 alarmes falsos em rookies. D não recupera nenhuma na carteira A.
+
+##### Contratos reais 2025→2026 (270 contratos, 48 de 2º ano)
+
+| | Acertos | Altas perdidas | Alarmes falsos | Valores errados | Erro líquido por time | Pior time | 2º ano: recuperadas de 7 | Falsos novos |
+|---|---|---|---|---|---|---|---|---|
+| Atual | 233 | 9 | 15 | 13 | $9,3 | $21 | — | — |
+| A | 233 | 8 | 15 | 14 | $9,4 | $28 | 2 (0 com valor certo) | 1 |
+| B | 233 | 7 | 15 | 15 | $9,4 | $28 | 2 (0) | 1 |
+| C | 223 | 9 | 22 | 16 | $15,8 | $47 | 2 (0) | 2 rookies, 12 demais |
+| D | 233 | 7 | 16 | 14 | $9,8 | $29 | 2 (0) | 1 |
+| E | 233 | 8 | 15 | 14 | $9,6 | $29 | 2 (0) | 1 |
+
+Nenhuma variante aumenta os acertos. A alta recuperada vira "valor errado", e o pior time piora de
+$21 para $28 ou mais.
+
+Casos nominais (valor bruto; real = tabela final de 2026):
+
+| | Por jogo, temporada | Por jogo, 2ª metade | Real | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|---|---|---|
+| Emeka Egbuka | 11,57 em 17 jogos | 8,07 em 9 jogos | 19 | 7 | 1 | 7 | 1 | 10 | 1 |
+| Quinshon Judkins | 11,32 em 15 jogos | 10,46 em 7 jogos | 20 | 4 | 3 | 4 | 3 | 5,7 | 3,1 |
+
+##### A variante C e os veteranos
+
+Piora em todos os pares. O erro absoluto dos não-rookies sobe de 3,60 / 3,44 / 3,08 / 3,04 para
+4,84 / 4,36 / 4,07 / 4,80; os acertos caem em todos os pares e nas duas carteiras (até −12); nos
+contratos reais caem de 233 para 223, com 12 alarmes falsos novos em veteranos e erro líquido de
+$15,8 por time. Para veterano, a temporada inteira é o melhor insumo.
+
+##### Meio da temporada (13 semanas; janela = semanas 7 a 13)
+
+A janela tem em média 5,1 a 5,7 jogos por rookie (6,3 a 6,8 com 18 semanas), e de 3 a 9 rookies por
+ano ficam sem janela válida.
+
+| Contratos reais, 13 semanas | Acertos | Perdidas | Falsos | Valores errados | Erro líquido | Pior time |
+|---|---|---|---|---|---|---|
+| Atual | 227 | 12 | 19 | 12 | $9,5 | $24 |
+| A | 226 | 12 | 20 | 12 | $7,6 | $25 |
+| B | 227 | 11 | 19 | 13 | $8,6 | $24 |
+| C | 229 | 11 | 17 | 13 | $8,2 | $21 |
+| D | 226 | 11 | 20 | 13 | $11,5 | $25 |
+| E | 225 | 11 | 21 | 13 | $9,0 | $25 |
+
+- O erro absoluto dos rookies piora com A em 4 de 4 pares (2,98 → 3,09; 4,09 → 4,45; 3,57 → 4,33;
+  2,44 → 3,37) e com B em 2 de 4.
+- Com poucos jogos a janela oscila muito. Egbuka, com 13 semanas de 2025: método atual estima 30
+  (real 19), A estima 2, D estima 44,7. Seis jogos decidem tudo.
+- C aparece melhor nos contratos reais com 13 semanas e pior com 18: o sinal troca conforme o
+  corte, o que é instabilidade, não ganho.
+- O fator de D sobe para 1,49 e empurra para cima rookies que o método atual já superestimava.
+
+##### Aplicado hoje — 13 semanas de 2026 (janela: semanas 7 a 13)
+
+58 rookies ranqueados, 4 sem janela válida, 5,4 jogos em média na janela, 33 sobem na 2ª metade.
+
+| | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| Liga: folha estimada 2027 (piso $2.343) | $2.561 | $2.591 | $2.591 | $2.624 | $2.578 | $2.618 |
+| Liga: contratos com alta | 37 | 36 | 36 | 38 | 39 | 36 |
+| Liga: contratos cuja estimativa muda | — | 20 (6 sobem, 14 descem) | 20 (6, 14) | 38 (23, 15) | 6 (6, 0) | 20 (6, 14) |
+| Cangaceiros: folha estimada (piso $129) | $149 | $173 | $173 | $181 | $161 | $190 |
+
+A e B dão o mesmo cap hit em todos os contratos hoje. Em A, B e E, 14 veteranos descem $1 a $5
+por deslocamento no ranking (Tee Higgins $24 → $19 é o maior).
+
+| Carnell Tate — salário $12, gatilho ESPN ≥ $26 | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| Colocação | WR19 | WR5 | WR5 | WR7 | WR19 | WR5 |
+| Valor ESPN estimado (ajustado) | 21 | 61 | 61 | 51 | 30,6 | 79,3 |
+| Cap hit 2027 | $12 | $30 | $30 | $25 | $15 | $39 |
+
+Produção de Tate: 14,59 por jogo em 10 jogos na temporada; 19,62 por jogo em **4 jogos** na
+segunda metade.
+
+| Jonah Coleman — salário $1, gatilho ESPN ≥ $4 | Atual | A | B | C | D | E |
+|---|---|---|---|---|---|---|
+| Colocação | RB11 | RB7 | RB7 | RB7 | RB11 | RB7 |
+| Valor ESPN estimado (ajustado) | 42 | 54 | 54 | 54 | 61,2 | 70,2 |
+| Cap hit 2027 | $21 | $27 | $27 | $27 | $30 | $35 |
+
+Produção de Coleman: 16,16 por jogo em 8 jogos na temporada; 19,08 por jogo em 6 jogos na segunda
+metade.
+
+##### Conclusão, variante por variante
+
+| Variante | Conclusão | Base |
+|---|---|---|
+| A | **Melhora instável** | Tira o viés dos rookies, mas o erro absoluto deles piora em 3 de 4 pares (4 de 4 no meio da temporada); folha melhor só em 2024→25; contratos reais sem ganho e pior time de $21 para $28. |
+| B | **Melhora instável** | A menos ruim das de janela: erro dos rookies melhor em 2 pares e pior em 2; acertos +1, +1, +2, −4; contratos reais sem ganho. |
+| C | **Piora** | Veteranos pioram em todos os pares e nas duas carteiras; contratos reais de 233 para 223 acertos. |
+| D | **Melhora instável** | Erro dos rookies melhor em 2 de 3 pares e pior em 1; quase não mexe no cap hit; contratos reais: 2 altas perdidas a menos, 1 alarme falso a mais, folha $9,3 → $9,8; piora no meio da temporada. Só três pares medidos. |
+| E | **Melhora instável** | Comporta-se como A; o fator sobre A fica perto de 1 na temporada completa e não acrescenta nada. |
+
+**Nenhuma variante melhora de forma consistente nos quatro pares.**
+
+##### Parecer (⛔ não é escolha)
+
+- **A hipótese da produção tardia não se confirma como regra.** Ela acerta a direção média (o
+  rookie é subestimado, e as variantes tiram esse viés), mas erra tanto para cima quanto acertava
+  para baixo: o erro absoluto não cai, e os dois casos que motivaram a referência de 2025 (Egbuka,
+  Judkins) vão na direção contrária.
+- **O erro de 2º ano não é de janela de produção.** A tabela da ESPN paga o rookie acima do que
+  ele produziu, por pedigree e papel projetado. Um fator genérico (D) captura a média disso
+  (1,3 a 1,5), mas não diz **quais** rookies sobem, e é isso que o cap hit precisa.
+- **O caso Tate depende de 4 jogos.** As variantes o levam de $12 para $25 a $39. A medição não
+  permite dizer que esse número é melhor que o atual; permite dizer que, nos anos medidos, mover
+  o rookie pela segunda metade acertou e errou em proporção parecida.
+- O que a medição sustenta é o que a F1C já dizia: o 2º ano é ponto cego **conhecido de antemão**,
+  candidato a sinalização. A tela já marca "2º ANO EM `<ano>`" e "POUCOS JOGOS".
+
+##### Sugestões que surgiram (⛔ não medidas)
+
+1. Mostrar, para o contrato de 2º ano, uma segunda linha "se fechar o ano no ritmo recente" ao
+   lado da estimativa, em vez de trocar o número.
+2. Usar a ordem do rookie draft da NFL (capital de draft) como insumo do 2º ano.
+3. Janela pelos últimos K jogos do próprio jogador, e não pelo calendário.
+4. Fator de 2º ano por posição ou por faixa de colocação, em vez de um único.
+5. Média ponderada entre temporada e segunda metade.
+
+##### Decisões que dependem do owner
+
+1. Manter o método atual sem correção de rookie (é o que a medição sustenta) ou adotar alguma
+   variante mesmo sem ganho consistente.
+2. Se o caso Tate pede algo na tela: reforçar a marca de 2º ano com o texto do risco (a
+   estimativa de rookie tende a ficar abaixo), ou a segunda linha da sugestão 1.
+3. Se alguma das sugestões merece medição própria (cada uma seria um prompt novo).
 ---
 
 ### F16 — `project_next_salary` diverge do rollover quando não há ESPN (renovação)
