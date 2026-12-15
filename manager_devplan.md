@@ -6586,3 +6586,19 @@ alterado.
   `Fantasy/espn_tables/` (decisão 11, processo sem código, citada na linha do C3); a dica de
   etiqueta só com mouse (ponto 6 da F2D, "fica como está").
 - **Contagens:** Status Rápido 198 → 202 rows; seções ativas 91 → 93; auditor exit 0, zero avisos.
+
+### MAN-C7-REG (15/12/2026) — regra de negócio da renovação registrada no C7 (docs-only)
+
+- **Decisão do owner (15/12):** renovar ou não é opção do owner, um flag por jogador; o não renovado
+  vai ao Auction; vencimento e renovação estimada aparecem no planejador e na página do jogador,
+  curtos, sem colunas de vários anos. Retomar depois do rollover de 2027; o primeiro uso real é o
+  rollover de 2028. Tratar agora foi descartado (nenhum contrato renova em 2027).
+- **Por que vira dado:** renovar e cortar depois não equivale a não renovar. O cortado pode voltar
+  pela waiver com o contrato vivo (régua do [[OFF26-42]]); o não renovado vai ao leilão com contrato
+  novo. Hoje `apply_season_rollover` renova todo vencido automaticamente.
+- **Registrado em [[C7]]** (🔲, Média, mantidos), com as questões em aberto sem arbítrio: padrão sem
+  escolha, momento em relação à ESPN definitiva e ao rollover, sigilo, relação com a régua vivo ×
+  morto e a etapa de cortes, [[F16]], [[OFF26-19]], texto do regulamento. Cross-refs mínimos no F16
+  e no OFF26-19.
+- **Divergências anotadas no C7:** o aviso do roster e o OFF26-19 falam em "renovar ou cortar"; o
+  gatilho do C7 (semana 13 de 2027) é compatível com retomar depois do rollover de 2027.

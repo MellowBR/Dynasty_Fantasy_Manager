@@ -1,11 +1,11 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 15/12/2026-pt19 (sessão **MAN-C7-REG**, **docs-only — zero código, template, CSS, schema e banco**). Decisão do owner sobre a renovação registrada no **[[C7]]** (status 🔲 e prioridade Média mantidos): renovar ou não é flag por jogador; o não renovado vai ao Auction; vencimento e renovação estimada no planejador e na página do jogador, sem colunas de vários anos; retomar depois do rollover de 2027, primeiro uso no rollover de 2028. Questões em aberto listadas sem arbítrio. Cross-refs mínimos em [[F16]] e [[OFF26-19]]. Divergências anotadas no C7: o aviso do roster e a seção do OFF26-19 falam em "renovar ou cortar"; gatilho do C7 (semana 13 de 2027) compatível com retomar depois do rollover de 2027.
 > Atualizado em: 15/12/2026-pt18 (sessão **MAN-C3-CLOSE**, **docs-only — zero código, template, CSS, schema e banco**). Smoke de produção do MAN-C3-F2E ✅ em 15/12 (Cangaceiros: piso $150 · estimativa $170; Odunze $14 · est. $11 · gatilho 50; Tate, Jacobs, Maye, Coleman e Harrison conferidos). **[[C2]] e [[C3]] → ✅ 15/12/2026**, seções migradas verbatim para o archive. Desdobramentos registrados como itens próprios: [[C4]] (aviso de troca de time, antes de março de 2027), [[C5]] (erro contra as tabelas de 2027), [[C6]] (nova medição da P3 da F1E) e [[C7]] (renovação na projeção). Status Rápido 198 → 202 rows; seções 91 → 93; auditor exit 0.
 > Atualizado em: 15/12/2026-pt17 (sessão **MAN-C3-F2E**, **código + testes + docs; sem schema nem banco; nenhum número muda**). Smoke do ajuste MAN-C3-F2D ✅ passou em 15/12. Decisão do owner: no modo de projeção do planejador, a coluna de ESPN da temporada corrente, o estimado e o gatilho ficam na **unidade da tabela publicada pela ESPN**, para o gatilho ser comparado direto com o PDF (Odunze: "est. $11 · sobe se ≥ $50", coluna $14). Conversão só pela função do import, extraída do leitor do PDF sem mudar a regra (`publicado_para_ajustado`); publicado não guardado é recuperado pela mesma conversão; colocação listada sem valor = "est. $0". Validado em cópia: 37 de 38 respostas idênticas byte a byte ao e616ffb (só o HTML do planejador), as 36 da projeção iguais fora os textos, 221/221 gatilhos pela cadeia e 282/282 decisões de cruzar inalteradas; 1100 testes; sonda exit 0. ⚠️ Aguardando smoke.
 > Atualizado em: 14/12/2026-pt16 (sessão **MAN-C3-F2D**, **código + testes + docs; sem schema nem banco; nenhum número muda**). Fatia 3 do **[[C3]]** ✅ verificada em produção (smoke do owner em 14/12). Decisão do owner depois da F1D e da F1E: o método do estimador não muda. Ajuste de tela no modo de projeção do planejador: estimado ao lado do gatilho ("est. $21 · sobe se ≥ $26", arredondado para baixo), coluna "ESPN 2026 (aj.)" e frase da unidade só na projeção, dica do 2º ano com o fato medido (o "1,3 a 1,5" era o fator acumulado da variante D; por temporada, 1,2 a 1,7) e textos para quem não tem estimado numérico. Validado em cópia: 37 de 38 respostas idênticas byte a byte ao 6f90289 (só o HTML do planejador muda) e as 24 da projeção iguais fora os textos; 1093 testes; sonda exit 0. ⚠️ Aguardando smoke.
 > Atualizado em: 14/12/2026-pt15 (sessão **MAN-C3-F1E**, **read-only no produto + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`; um arquivo de draft baixado para fora dos repositórios**). Medição de pedigree e papel no time para o 2º ano no **[[C3]]**: três variantes fixadas antes de rodar, cada par avaliado fora do ajuste. Controles: 233/9/15/13, $9,3/$21, 7 altas perdidas de 2º ano; 282 de 282 em 2026. **Nenhuma variante melhora de forma consistente:** P1 (pedigree como piso) não muda nenhum contrato real e piora o erro; P2 (participação no lugar de pontos) piora; P3 (modelo com estimativa, draft e participação) recupera 6 de 7 altas de 2º ano nos contratos reais, com 5 alarmes falsos novos, 229 acertos em vez de 233 e folha $8,8 em vez de $9,3 — troca de erro, não ganho de precisão. Draft não existe no Sleeper; participação existe na fonte, mas a coleta não a grava. Hoje, Tate $12 → $13 na P3. ⛔ Nada arbitrado; C2 e C3 sem mudança de estado. Sub-bloco `F1E` na seção do C3.
-> Atualizado em: 14/12/2026-pt14 (sessão **MAN-C3-F1D**, **read-only no produto + docs — zero código, template, CSS, schema e banco; banco local em `mode=ro`**). Medição da produção recente e da correção de 2º ano no **[[C3]]**, cinco variantes fixadas antes de rodar, quatro pares de anos. Controles: o método atual reproduz 233/9/15/13 e $9,3/$21, e os 282 contratos de 2026 batem com a execução gravada. **Nenhuma variante melhora de forma consistente:** A, B, D e E são melhora instável (tiram o viés dos rookies, mas o erro absoluto não cai; contratos reais seguem em 233 acertos e o pior time vai de $21 para $28 ou mais); C piora os veteranos em todos os pares. Egbuka e Judkins produziram menos na segunda metade de 2025, então a hipótese não explica os casos de referência. Hoje, Tate iria de $12 para $25 a $39 conforme a variante, apoiado em 4 jogos. ⛔ Nada arbitrado; C2 e C3 sem mudança de estado. Sub-bloco `F1D` na seção do C3.
 > 📁 Entradas anteriores em **`improvements_sessions.md`** (133 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
@@ -111,7 +111,7 @@
 | C4 | **Aviso de troca de time da NFL na projeção do planejador** — etiqueta para quem trocou de time, ao lado de "2º ANO" e "POUCOS JOGOS"; a coleta não guarda o time por semana (caminho proposto: guardar e comparar com o time atual). Desdobramento do [[C3]] (Q5 da MAN-C3-F2C) — MAN-C3-CLOSE | Média | 🔲 prazo: antes de março de 2027 |
 | C5 | **Conferência do erro da estimativa contra as tabelas ESPN de 2027** — 2ª medição com contratos reais: execução congelada × preliminar e depois × final; método adotado × média de valor com a tabela anterior; revisar o texto do erro. Desdobramento do [[C3]] (decisão 7) — MAN-C3-CLOSE | Média | 🔲 gatilho: 1º import da preliminar de 2027 e, depois, a final |
 | C6 | **Nova medição da P3 da F1E (pedigree e papel no time) para o 2º ano** — com o segundo par de contratos reais (2026 → 2027); exige draft do nflverse e participação, que a coleta não guarda. Desdobramento do [[C3]] — MAN-C3-CLOSE | Baixa | 🔲 gatilho: tabela final ESPN de 2027 |
-| C7 | **Renovação de contratos na projeção do planejador** — hoje o vencido sai da faixa como "vence"; a renovação ficou fora até a projeção alcançar 2028 (decisão 9 do C3). Relaciona [[F16]], [[OFF26-19]], [[L4]]. Desdobramento do [[C2]] e do [[C3]] — MAN-C3-CLOSE | Média | 🔲 gatilho: projeção alcançar 2028 (estimador com base em 2027) |
+| C7 | **Renovação de contratos na projeção do planejador** — hoje o vencido sai da faixa como "vence"; a renovação ficou fora até a projeção alcançar 2028 (decisão 9 do C3). Relaciona [[F16]], [[OFF26-19]], [[L4]]. Desdobramento do [[C2]] e do [[C3]] — MAN-C3-CLOSE. **15/12 (MAN-C7-REG):** regra de negócio do owner registrada na seção — renovar ou não é flag por jogador, o não renovado vai ao Auction, vencimento e renovação estimada no planejador e na página do jogador; retomar depois do rollover de 2027, primeiro uso no rollover de 2028; questões em aberto listadas | Média | 🔲 gatilho: projeção alcançar 2028 (estimador com base em 2027) |
 | M8-PERM | Lottery: simulação aberta a owners + bloqueio server-side pós-oficial | Média | ✅ 23/04/2026 |
 | T2-FIX | Picks Rd2+ sem dynasty value no preview/proposta de trade | Média | ✅ 24/04/2026 |
 | T2-FIX-2 | Réplica JS pickFcSid em trades.html (fix estrutural — `/api/picks` pré-resolve dynasty_value) | Alta | ✅ 24/04/2026 |
@@ -5177,11 +5177,61 @@ em 2028, na F1 do C2). Ela substituiu a "opção de renovar contratos" da fase 2
 
 **Questões para o parecer (⛔ nenhuma arbitrada).** Se a renovação entra como hipótese separada do
 piso; qual valor ESPN usar (estimado, preliminar ou faixa); se o owner escolhe renovar ou não por
-jogador; como a barra mostra a folha com e sem renovação; relação com [[F16]], [[OFF26-19]] (IR no
-ano 4 fora dos candidatos à renovação) e [[L4]].
+jogador (**decidida em 15/12/2026, ver abaixo**); como a barra mostra a folha com e sem renovação;
+relação com [[F16]], [[OFF26-19]] (IR no ano 4 fora dos candidatos à renovação) e [[L4]].
 
 **Referências.** Seções do [[C2]] (F1, especificação MAN-C2-REFINE2, fatia 1) e do [[C3]] (decisão 9)
 no archive.
+
+#### Regra de negócio da renovação — decisão do owner (15/12/2026, MAN-C7-REG, docs-only)
+
+Nada é implementado agora. O owner confirmou que o assunto é para 2027, quando o planejamento passar
+a mirar 2028.
+
+**Contexto.** O C7 foi registrado sem a regra de negócio. O comportamento atual do sistema é renovar
+**todo** contrato vencido automaticamente: `salary_engine.apply_season_rollover` devolve ano 1 com
+`floor(ESPN ajustado)` sempre que o ano seguinte passa de 4, sem opção de não renovar. Quem retomar o
+item em 2027 partiria desse comportamento se a regra não estivesse escrita aqui.
+
+**Discussão.**
+- Renovar e cortar depois **não** é equivalente a não renovar. O jogador cortado pode ser readquirido
+  na janela de waiver mantendo o contrato (caso 2 da régua de contrato vivo × morto, [[OFF26-42]]).
+  O não renovado vai ao leilão com contrato novo. Por isso a escolha precisa existir como dado.
+- O planejamento da liga olha um ano à frente. A renovação passa a importar quando a projeção mirar
+  2028, depois do rollover de 2027.
+
+**Decisões já tomadas.**
+- Renovar ou não é **opção do owner**, registrada **por jogador**, na forma de um flag.
+- O jogador **não renovado vai para o Auction**.
+- O vencimento e a renovação estimada aparecem **no planejador e na página do jogador**, como
+  informação curta por jogador, **sem colunas de vários anos**.
+- **Momento de retomar:** depois do rollover de 2027. O **primeiro uso real** é o rollover de 2028.
+
+**Alternativas descartadas.**
+- Tratar a renovação agora. O owner descartou porque o planejamento atual é para 2027 e nenhum
+  contrato renova nesse ano.
+
+**Questões em aberto (⛔ nenhuma arbitrada).**
+- O que acontece quando o owner não escolhe: renova ou não renova por padrão.
+- Em que momento a escolha é feita, em relação à tabela ESPN definitiva ([[OFF26-25]]) e ao rollover.
+- Se a escolha é sigilosa até uma data ou pública.
+- Como a não renovação se relaciona com a régua de contrato vivo × morto e com a etapa de cortes.
+- O contrato sem valor ESPN no ano da renovação ([[F16]]) e o jogador no IR no último ano
+  ([[OFF26-19]]).
+- Se o texto do regulamento precisa de ajuste.
+
+**Dependências.** Relaciona-se a [[F16]], [[OFF26-19]] e à régua de contrato vivo × morto
+([[OFF26-42]]). Bloqueia: nada.
+
+**Divergências observadas no registro (para o parecer de 2027, sem decisão).**
+- O aviso do roster (`templates/roster.html`, a partir de `renewal_candidates`) diz *"N jogador(es)
+  no Ano 4 — renovar ou cortar"*, e a seção do [[OFF26-19]] descreve a escolha como "renovar por 4
+  anos ao valor ESPN ou cortar". Pela decisão acima, a alternativa a renovar é **não renovar (vai ao
+  Auction)**, que não é cortar.
+- O gatilho deste item, escrito no MAN-C3-CLOSE, é a primeira execução do estimador com base em 2027
+  (a partir da semana 13 de 2027). A decisão do owner fala em retomar depois do rollover de 2027. O
+  rollover vem antes, então os dois são compatíveis: retomar depois do rollover e antes da semana 13.
+  O gatilho e o status no Status Rápido **não** foram alterados.
 
 ---
 
@@ -5216,7 +5266,9 @@ conservadora da projeção), e se a correção vai para o motor ou para o chamad
 
 **Cross-refs:** [[C2]] (F1, P3; dependência da fatia 1), [[OFF26-20]] (o T4 que fez de
 `project_next_salary` a fonte única da projeção), [[OFF26-25]] (gate de tabela ESPN definitiva no
-rollover, que reduz mas não zera a chance de rollover sem ESPN).
+rollover, que reduz mas não zera a chance de rollover sem ESPN). **15/12/2026 (MAN-C7-REG):** a
+regra de negócio da renovação (flag por jogador; não renovado vai ao Auction) está registrada no
+[[C7]], que lista este item entre as questões em aberto.
 
 ---
 
@@ -6069,7 +6121,9 @@ não há erro visível, há uma decisão que ninguém foi convidado a tomar.
 
 **Por que o perfil de risco é justamente esse:** fim de contrato **+** lesão é exatamente o caso que
 mais exige decisão de renovação — o owner precisa escolher entre renovar por 4 anos ao valor ESPN ou
-cortar. É o cruzamento que o filtro esconde.
+cortar. É o cruzamento que o filtro esconde. **15/12/2026 (MAN-C7-REG):** pela decisão do owner
+registrada no [[C7]], a alternativa a renovar é não renovar (o jogador vai ao Auction), que não é
+cortar; o caso do IR no último ano está entre as questões em aberto de lá.
 
 **Dano HOJE: zero — verificado.** Não há nenhum jogador no Ano 4 na liga. A distribuição inteira é:
 
