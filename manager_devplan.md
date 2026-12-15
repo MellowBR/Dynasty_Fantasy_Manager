@@ -6547,3 +6547,24 @@ alterado.
   24 da projeção iguais fora os textos; Tate, Coleman e Harrison conferidos; 1093 testes; sonda
   exit 0 com controle positivo.
 - **Estado:** fatia 3 ✅ verificada em prod; ajuste ⚠️ aguardando smoke; C3 e C2 🔲.
+
+### MAN-C3-F2E (15/12/2026) — projeção do planejador: valores ESPN na unidade da tabela publicada
+
+- **Origem:** smoke da F2D (passou em 15/12). O owner apontou que o gatilho é para ser comparado
+  com a tabela publicada pela ESPN e que o valor ajustado obriga a converter de cabeça.
+- **Decisão do owner:** a referência do gatilho é o valor da tabela publicada, não o ajustado. Na
+  projeção, a coluna de ESPN corrente, o estimado e o gatilho ficam nessa unidade.
+- **Decisões do parecer:** X1 (conversão do import movida para
+  `espn_pdf_parser.publicado_para_ajustado`, que o import chama; regra igual, teste contra a
+  expressão congelada); C2 (publicado não guardado recuperado pela mesma conversão — maior
+  publicado cuja conversão não passa do ajustado; ajustado 1 → 1); "est. $0" para colocação
+  listada sem valor; `gatilho_texto` na mesma unidade.
+- **Correção de premissa:** a coluna do Odunze é $14 (store), não 13. Estimado 11 e gatilho 50
+  conferem; Tate 18/22, Coleman 35/4 e Harrison sem alta conferem.
+- **Entregue:** `cap_projection` (`gatilho_publicado`, `publicado_recuperado`,
+  `estimado_publicado`, `espn_texto`), rótulo "ESPN 2026 (tabela)", frase da nota; template só
+  exibe. Guarda AST: conversão em um lugar só. Nenhum número muda.
+- **Validação:** 37 de 38 respostas idênticas byte a byte ao e616ffb (só o HTML do planejador);
+  36 da projeção iguais fora os textos; 221/221 gatilhos pela cadeia; 282/282 decisões de cruzar
+  inalteradas; 1100 testes; sonda exit 0 com controle positivo.
+- **Estado:** ajuste F2D ✅ verificado em prod (15/12); F2E ⚠️ aguardando smoke; C3 e C2 🔲.

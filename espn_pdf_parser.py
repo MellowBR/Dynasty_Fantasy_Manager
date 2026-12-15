@@ -122,11 +122,18 @@ def parse_pdf_bytes(pdf_bytes: bytes) -> list[dict]:
     return deduped
 
 
-def _make_entry(rank, position, name, team, espn_raw):
+def publicado_para_ajustado(espn_raw) -> float:
+    """Conversão do import: valor da tabela publicada pela ESPN (liga de 10) → valor
+    ajustado da liga (12 times). Ponto ÚNICO desta regra para quem precisa dela fora do
+    import (MAN-C3-F2E: a projeção do planejador exibe na unidade publicada e só
+    converte por aqui). A regra é a de sempre do `_make_entry`, movida sem mudança."""
     if espn_raw == 0:
-        espn_adjusted = 1.0
-    else:
-        espn_adjusted = max(1.0, float(int(espn_raw * 1.2)))
+        return 1.0
+    return max(1.0, float(int(espn_raw * 1.2)))
+
+
+def _make_entry(rank, position, name, team, espn_raw):
+    espn_adjusted = publicado_para_ajustado(espn_raw)
     return {
         "rank": rank,
         "name": name,

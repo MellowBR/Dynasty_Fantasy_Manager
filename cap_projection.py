@@ -16,6 +16,7 @@ import json
 
 import cap_estimator as ce
 from contract_horizon import player_horizon
+from espn_pdf_parser import publicado_para_ajustado
 
 # Decisão G2 (owner, 14/12/2026): "poucos jogos" proporcional às semanas usadas, na
 # razão medida pela F1C (≤ 10 jogos numa temporada de 17). N = semanas da execução,
@@ -26,10 +27,45 @@ FEW_GAMES_NUM, FEW_GAMES_DEN = 10, 17
 # (F1B: produção por jogo, mín. 4 → $9,3 líquido por time, pior time $21).
 ERRO_TEXTO = "cerca de $9 por time (pior $21)"
 
-# MAN-C3-F2D (decisão B1): unidade dos valores ESPN exibidos no modo de projeção.
-# A relação é a do import (`espn_pdf_parser`: max(1, int(bruto × 1,2))).
-UNIDADE_TEXTO = ("Valores ESPN em valor ajustado da liga: tabela publicada × 1,2, "
-                 "arredondado para baixo.")
+# MAN-C3-F2E (decisão do owner, 15/12/2026): os valores ESPN do modo de projeção (coluna
+# da temporada corrente, estimado e gatilho) ficam na unidade da TABELA PUBLICADA, para o
+# gatilho ser comparado direto com o PDF. A conversão é a do import
+# (`espn_pdf_parser.publicado_para_ajustado`) — ⛔ nenhuma outra aqui (guarda na suíte).
+UNIDADE_TEXTO = ("Valores ESPN como na tabela publicada pela ESPN; para virar salário, "
+                 "cada um passa ao valor ajustado da liga (× 1,2, arredondado para baixo) "
+                 "e entra na regra do contrato.")
+
+# Teto da busca sobre a conversão do import (valores publicados ficam bem abaixo disso).
+_TETO_PUBLICADO = 1000
+
+
+def publicado_recuperado(adj):
+    """Valor publicado de um ajustado SEM publicado guardado (decisão C2 do MAN-C3-F2E):
+    o maior publicado inteiro cuja conversão do import não passa do ajustado. Busca sobre
+    a função do import, sem fórmula inversa. Exato para todo ajustado das duas convenções
+    de import; o ajustado 1 é ambíguo (publicado 0 ou 1) e devolve 1, como decidido.
+    None quando nenhum publicado cabe (ajustado < 1, isto é, além do fim da tabela)."""
+    if adj is None or publicado_para_ajustado(0) > float(adj):
+        return None
+    r = 0
+    while r < _TETO_PUBLICADO and publicado_para_ajustado(r + 1) <= float(adj):
+        r += 1
+    return r
+
+
+def gatilho_publicado(trigger_adj) -> int:
+    """Gatilho na unidade publicada: o menor publicado inteiro cuja conversão do import
+    chega ao gatilho ajustado gravado (que a execução achou pela cadeia do rollover).
+    Como a cadeia cresce com o valor, é o menor publicado que eleva o cap hit."""
+    r = 0
+    while r < _TETO_PUBLICADO and publicado_para_ajustado(r) < float(trigger_adj):
+        r += 1
+    return r
+
+
+def _pub(v) -> str:
+    v = float(v)
+    return f"${int(v)}" if v.is_integer() else f"${v}"
 
 # MAN-C3-F2D (decisão C): fato medido na F1D/F1E para o 2º ano de carreira — razão
 # Σ pago ÷ Σ estimado por temporada isolada (2022–2025: 1,24 a 1,74 com a temporada
@@ -58,7 +94,8 @@ def context():
     3. a execução tem a versão de método atual;
     4. a disponibilidade da temporada corrente está ok (semanas 1..N contínuas, N ≥ 13).
     """
-    from models import CapEstimateRun, get_current_season, planning_target_season
+    from models import (CapEstimateRun, EspnValueStore, get_current_season,
+                        planning_target_season)
     import cap_estimate
     current = int(get_current_season())
     if int(planning_target_season()) != current:
@@ -84,6 +121,10 @@ def context():
         "few_games_limit": few_games_limit(n),
         "created_label": data,
         "rows": {int(r["player_id"]): r for r in payload["contracts"]},
+        # MAN-C3-F2E: publicado guardado da temporada corrente, para a coluna de ESPN.
+        "espn_publicado": {s.sleeper_player_id: s.espn_raw for s in
+                           EspnValueStore.query.filter_by(season=current).all()
+                           if s.espn_raw is not None},
         "texto": (f"Estimativa pela produção de {run.base_season} (semanas {first}–{last}, "
                   f"execução de {data}) — não é a tabela ESPN {run.target_season}. "
                   f"Erro medido em 2026: {ERRO_TEXTO}. O piso é certo; a estimativa é "
@@ -96,8 +137,9 @@ def meta(ctx) -> dict:
     return {"disponivel": True, "base_season": ctx["base_season"],
             "target_season": ctx["target_season"], "n_weeks": ctx["n_weeks"],
             "execucao": ctx["created_label"], "texto": ctx["texto"],
-            # MAN-C3-F2D (B1): rótulo da coluna de referência só no modo de projeção.
-            "rotulo_espn": f"ESPN {ctx['base_season']} (aj.)"}
+            # MAN-C3-F2D (B1) / F2E: rótulo da coluna de referência só no modo de
+            # projeção, na unidade da tabela publicada.
+            "rotulo_espn": f"ESPN {ctx['base_season']} (tabela)"}
 
 
 def _same_contract(row, p) -> bool:
@@ -124,18 +166,40 @@ def _avisos(row, ctx) -> list:
     return out
 
 
+def estimado_publicado(row):
+    """Estimado na unidade publicada (MAN-C3-F2E): o publicado da colocação na curva,
+    guardado pela execução (`est_raw_slot`); sem ele, o recuperado do ajustado pela
+    conversão do import (decisão C2). None = além do fim da tabela."""
+    raw = row.get("est_raw_slot")
+    if raw is not None:
+        return float(raw)
+    return publicado_recuperado(float(row.get("est_adj") or 0.0))
+
+
 def estimado_texto(row) -> str:
-    """Valor ESPN estimado (ajustado) de uma linha da execução, para exibir junto do
-    gatilho (MAN-C3-F2D, decisões A1 e D). Arredondado para baixo SÓ na exibição: o
-    gatilho é o primeiro inteiro que leva acima do piso, então arredondar para cima
-    mostraria "est. $26 · sobe se ≥ $26" sem alta. Nenhum número da execução muda."""
+    """Valor ESPN estimado de uma linha da execução, na unidade da tabela publicada, para
+    exibir junto do gatilho (MAN-C3-F2D, decisões A1 e D; MAN-C3-F2E). Colocação listada
+    na tabela sem valor = "est. $0" (decisão do owner); além do fim dela, "abaixo da
+    tabela". Nenhum número da execução muda."""
     if not row.get("ranked"):
         g = int(row.get("games") or 0)
         if g < ce.MIN_GAMES:
             return f"fora do ranking: {g} {'jogo' if g == 1 else 'jogos'} (mínimo {ce.MIN_GAMES})"
         return "fora do ranking: sem pontos"
-    v = int(float(row.get("est_adj") or 0.0))
-    return "abaixo da tabela" if v <= 0 else f"est. ${v}"
+    v = estimado_publicado(row)
+    return "abaixo da tabela" if v is None else f"est. {_pub(int(v))}"
+
+
+def espn_texto(p, ctx) -> str:
+    """Coluna "ESPN <corrente> (tabela)" do modo de projeção (MAN-C3-F2E): o publicado
+    guardado no store da temporada corrente; sem ele e com ajustado, o recuperado pela
+    conversão do import (decisão C2); sem valor nenhum, "—"."""
+    raw = ctx["espn_publicado"].get(p.sleeper_player_id)
+    if raw is not None:
+        return _pub(raw)
+    adj = float(p.espn_ref_value or 0.0)
+    v = publicado_recuperado(adj) if adj > 0 else None
+    return "—" if v is None else _pub(v)
 
 
 def _celula(*partes) -> str:
@@ -156,13 +220,14 @@ def player_projection(p, ctx) -> dict:
             piso = est = None
         else:
             piso, est = int(row["piso"]), int(row["estimate"])
-        gat = ("sem alta possível" if row["trigger_unreachable"]
-               else f"sobe se ESPN ≥ ${int(row['trigger_adj'])}")
+        # MAN-C3-F2E: gatilho na unidade publicada (conversão do import).
+        gp = (None if row["trigger_unreachable"]
+              else gatilho_publicado(row["trigger_adj"]))
+        gat = "sem alta possível" if gp is None else f"sobe se ESPN ≥ ${gp}"
         # MAN-C3-F2D (A1): estimado e gatilho lado a lado, na mesma célula.
         celula = ("—" if row["vencido"] else _celula(
             estimado_texto(row),
-            "sem alta possível" if row["trigger_unreachable"]
-            else f"sobe se ≥ ${int(row['trigger_adj'])}"))
+            "sem alta possível" if gp is None else f"sobe se ≥ ${gp}"))
         sem, dica = False, None
         avisos = _avisos(row, ctx)
     else:
@@ -183,7 +248,7 @@ def player_projection(p, ctx) -> dict:
     else:
         sal = f"${piso}"
     return {"piso": piso, "estimativa": est, "sobe": sobe, "gatilho_texto": gat,
-            "gatilho_celula": celula,
+            "gatilho_celula": celula, "espn_texto": espn_texto(p, ctx),
             "sal_texto": sal, "sem_estimativa": sem, "sem_estimativa_dica": dica,
             "avisos": avisos}
 

@@ -266,7 +266,7 @@ function rowTail(p, ativo) {
   return `<td class="text-dim">${p.nfl_team || '—'}</td>
       <td>${p.contract_display}</td>
       <td>$${Math.round(p.salary)}</td>
-      <td class="text-dim">${p.espn_ref_value ? '$' + Math.round(p.espn_ref_value) : '—'}${p.espn_prov ? ' <span class="tag tag-prov">PROV</span>' : ''}</td>
+      <td class="text-dim">${PROJ ? escapeHtml((p.proj || {}).espn_texto || '—') : (p.espn_ref_value ? '$' + Math.round(p.espn_ref_value) : '—')}${p.espn_prov ? ' <span class="tag tag-prov">PROV</span>' : ''}</td>
       ${PROJ ? projCells(p, ativo) : (MODE === 'projetado' ? `<td class="${ativo ? '' : 'text-dim'}">$${p.next_salary}</td>${deltaCell(p.delta)}` : '')}
       <td class="acq-${p.acquisition_type}">${p.acquisition_type}</td>`;
 }
