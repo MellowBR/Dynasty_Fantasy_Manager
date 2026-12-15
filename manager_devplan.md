@@ -6568,3 +6568,21 @@ alterado.
   36 da projeção iguais fora os textos; 221/221 gatilhos pela cadeia; 282/282 decisões de cruzar
   inalteradas; 1100 testes; sonda exit 0 com controle positivo.
 - **Estado:** ajuste F2D ✅ verificado em prod (15/12); F2E ⚠️ aguardando smoke; C3 e C2 🔲.
+
+### MAN-C3-CLOSE (15/12/2026) — smoke da unidade publicada; C2 e C3 encerrados; desdobramentos em itens próprios
+
+- **Smoke do owner (15/12, produção, Cangaceiros, projeção, sobre o `624f713`): passou.** Barra
+  piso $150 · estimativa $170, restante e bid $50 / $30; nota com a frase da tabela publicada;
+  Odunze $14 · est. $11 · gatilho 50, Tate $10 · est. $18 · 22, Jacobs $27 · est. $21 · 39, Maye
+  $10 · est. $4 · 12, Coleman est. $35 · 4 ("$1 → $21 (est.)"), Harrison est. $0 · sem alta;
+  etiquetas e textos de fora do ranking exibidos.
+- **Encerrados ✅ 15/12/2026:** [[C2]] (as duas fases em produção) e [[C3]] (três fatias e os
+  ajustes F2D e F2E; método mantido depois da F1D e da F1E). Seções migradas verbatim para o archive.
+- **Desdobramentos registrados (🔲, sem desenho arbitrado):** [[C4]] aviso de troca de time (Média,
+  antes de março de 2027); [[C5]] erro da estimativa contra a preliminar e a final de 2027, com a
+  variante de média de valor (Média); [[C6]] nova medição da P3 da F1E com o 2º par de contratos
+  reais (Baixa); [[C7]] renovação na projeção quando ela alcançar 2028 (Média).
+- **Seguem como estão:** [[F16]]; a rotina do owner de guardar cada tabela ESPN nova em
+  `Fantasy/espn_tables/` (decisão 11, processo sem código, citada na linha do C3); a dica de
+  etiqueta só com mouse (ponto 6 da F2D, "fica como está").
+- **Contagens:** Status Rápido 198 → 202 rows; seções ativas 91 → 93; auditor exit 0, zero avisos.
