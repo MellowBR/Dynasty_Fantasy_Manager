@@ -230,7 +230,7 @@ function render() {
     <thead><tr>
       <th style="width:44px">Keep</th>
       <th>Pos</th><th>Jogador</th><th>Equipe NFL</th>
-      <th>Contrato</th><th>Sal ${SEASON_ATUAL}</th><th>ESPN Ref</th>${projHead}<th>Tipo</th>
+      <th>Contrato</th><th>Sal ${SEASON_ATUAL}</th><th>${PROJ ? escapeHtml(PROJ_META.rotulo_espn) : 'ESPN Ref'}</th>${projHead}<th>Tipo</th>
     </tr></thead><tbody id="incoming-rows" class="incoming-rows"></tbody><tbody>`;
 
   sorted.forEach(p => {
@@ -276,7 +276,7 @@ function rowTail(p, ativo) {
 function projCells(p, ativo) {
   const x = p.proj || {};
   const cls = !ativo ? 'text-dim' : (x.sobe ? 'proj-sobe' : '');
-  return `<td class="text-dim proj-gatilho">${escapeHtml(x.gatilho_texto || '—')}</td>
+  return `<td class="text-dim proj-gatilho">${escapeHtml(x.gatilho_celula || '—')}</td>
       <td class="${cls}">${escapeHtml(x.sal_texto || '—')}${x.sobe ? ' ▲' : ''}</td>`;
 }
 

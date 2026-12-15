@@ -273,6 +273,21 @@ class TestGet(_Base):
                          ["2º ANO EM 2027", "POUCOS JOGOS · 4 de 13"])
         self.assertEqual(by["Demond Claiborne"]["avisos"][1]["dica"],
                          "4 jogos em 13 semanas: a estimativa é menos confiável.")
+        # MAN-C3-F2D (A1): estimado e gatilho lado a lado, na mesma célula.
+        self.assertEqual(c["gatilho_celula"].replace("\u00a0", " "), "est. $42 · sobe se ≥ $4")
+        self.assertEqual(h["gatilho_celula"].replace("\u00a0", " "), "est. $1 · sem alta possível")
+        self.assertEqual(o["gatilho_celula"].replace("\u00a0", " "), "est. $13 · sobe se ≥ $60")
+        self.assertTrue(by["Demond Claiborne"]["gatilho_celula"].startswith("abaixo\u00a0da\u00a0tabela · "))
+        # Em 390 px a célula só quebra no separador: espaços inseparáveis dentro das partes.
+        self.assertEqual(c["gatilho_celula"], "est.\u00a0$42 · sobe\u00a0se\u00a0≥\u00a0$4")
+        # (C): a dica do 2º ano traz o fato medido.
+        self.assertEqual(c["avisos"][0]["dica"],
+                         "2º ano em 2027. Nas quatro temporadas medidas, a ESPN pagou a esses "
+                         "jogadores, somados, cerca de 1,5 vez o estimado (de 1,2 a 1,7 conforme "
+                         "o ano). Quando a estimativa erra, fica abaixo em 3 de cada 4 casos.")
+        # (B1): unidade e rótulo da coluna de referência, só no modo de projeção.
+        self.assertEqual(d["projecao"]["rotulo_espn"], "ESPN 2026 (aj.)")
+        self.assertIn("tabela publicada × 1,2, arredondado para baixo", d["projecao"]["texto"])
         # Sem projeção pedida, nada disso aparece.
         self.assertNotIn("proj", self.get()["players"][0])
 
@@ -285,6 +300,7 @@ class TestGet(_Base):
         self.assertTrue(c["sem_estimativa"])
         self.assertEqual((c["piso"], c["estimativa"], c["sobe"], c["gatilho_texto"]),
                          (3, 3, False, "—"))
+        self.assertEqual(c["gatilho_celula"], "—")
         self.assertIn("contrato mudou depois da execução", c["sem_estimativa_dica"])
 
 
@@ -354,6 +370,7 @@ class TestBudget(_Base):
         self.assertEqual(d["faixa"]["textos"]["folha"], "piso $51 · estimativa $71")
         o = {p["name"]: p["proj"] for p in self.get("?projecao=1")["players"]}["Rome Odunze"]
         self.assertEqual((o["piso"], o["sal_texto"]), (None, "vence"))
+        self.assertEqual(o["gatilho_celula"], "—")
 
 
 class TestAvisosDeEstouro(unittest.TestCase):
@@ -429,6 +446,43 @@ class TestRetencao(_Base):
                          ["a", "c", "outra-base", "outro-metodo"])
 
 
+class TestEstimadoTexto(unittest.TestCase):
+    """MAN-C3-F2D (A1/D): o texto do estimado, caso a caso, sem banco."""
+
+    def t(self, **row):
+        import cap_projection
+        return cap_projection.estimado_texto(row)
+
+    def test_ranqueado_arredonda_para_baixo(self):
+        self.assertEqual(self.t(ranked=True, est_adj=21.0, games=10), "est. $21")
+        # Para baixo: o gatilho é o primeiro inteiro que leva acima do piso.
+        self.assertEqual(self.t(ranked=True, est_adj=25.8, games=10), "est. $25")
+        self.assertEqual(self.t(ranked=True, est_adj=1.2, games=10), "est. $1")
+
+    def test_abaixo_da_tabela(self):
+        self.assertEqual(self.t(ranked=True, est_adj=0.0, games=13), "abaixo da tabela")
+        self.assertEqual(self.t(ranked=True, est_adj=0.4, games=13), "abaixo da tabela")
+
+    def test_fora_do_ranking(self):
+        self.assertEqual(self.t(ranked=False, est_adj=0.0, games=2),
+                         "fora do ranking: 2 jogos (mínimo 4)")
+        self.assertEqual(self.t(ranked=False, est_adj=0.0, games=0),
+                         "fora do ranking: 0 jogos (mínimo 4)")
+        self.assertEqual(self.t(ranked=False, est_adj=0.0, games=1),
+                         "fora do ranking: 1 jogo (mínimo 4)")
+        # 4 jogos ou mais e fora: o estimador exige pontos > 0.
+        self.assertEqual(self.t(ranked=False, est_adj=0.0, games=4), "fora do ranking: sem pontos")
+
+    def test_minimo_e_o_do_estimador(self):
+        import cap_estimator as ce
+        import cap_projection
+        src = (ROOT / "cap_projection.py").read_text(encoding="utf-8")
+        self.assertIn("ce.MIN_GAMES", src)
+        self.assertEqual(self.t(ranked=False, games=ce.MIN_GAMES - 1),
+                         f"fora do ranking: {ce.MIN_GAMES - 1} jogos (mínimo {ce.MIN_GAMES})")
+        self.assertTrue(callable(cap_projection.estimado_texto))
+
+
 class TestTemplate(unittest.TestCase):
     def test_seletor_so_com_projecao(self):
         txt = (ROOT / "templates" / "cap_projector.html").read_text(encoding="utf-8")
@@ -436,6 +490,12 @@ class TestTemplate(unittest.TestCase):
         self.assertIn('id="modo-projecao"', bloco)
         self.assertEqual(txt.count('id="modo-projecao"'), 1)
         self.assertIn("PROJ_META = {{ projecao | tojson }}", txt)
+
+    def test_rotulo_e_celula_da_projecao(self):
+        """MAN-C3-F2D (B1/A1): o rótulo novo só com a projeção; a fotografia segue "ESPN Ref"."""
+        txt = (ROOT / "templates" / "cap_projector.html").read_text(encoding="utf-8")
+        self.assertIn("${PROJ ? escapeHtml(PROJ_META.rotulo_espn) : 'ESPN Ref'}", txt)
+        self.assertIn("escapeHtml(x.gatilho_celula || '—')", txt)
 
 
 if __name__ == "__main__":

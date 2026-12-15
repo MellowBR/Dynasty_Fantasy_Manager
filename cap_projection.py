@@ -26,6 +26,19 @@ FEW_GAMES_NUM, FEW_GAMES_DEN = 10, 17
 # (F1B: produção por jogo, mín. 4 → $9,3 líquido por time, pior time $21).
 ERRO_TEXTO = "cerca de $9 por time (pior $21)"
 
+# MAN-C3-F2D (decisão B1): unidade dos valores ESPN exibidos no modo de projeção.
+# A relação é a do import (`espn_pdf_parser`: max(1, int(bruto × 1,2))).
+UNIDADE_TEXTO = ("Valores ESPN em valor ajustado da liga: tabela publicada × 1,2, "
+                 "arredondado para baixo.")
+
+# MAN-C3-F2D (decisão C): fato medido na F1D/F1E para o 2º ano de carreira — razão
+# Σ pago ÷ Σ estimado por temporada isolada (2022–2025: 1,24 a 1,74 com a temporada
+# inteira; 1,49 com as quatro somadas) e 66 de 89 erros abaixo do pago. ⛔ Não é o
+# "1,3 a 1,5" do fator acumulado da variante D.
+SEGUNDO_ANO_DICA = ("2º ano em {t}. Nas quatro temporadas medidas, a ESPN pagou a esses "
+                    "jogadores, somados, cerca de 1,5 vez o estimado (de 1,2 a 1,7 conforme "
+                    "o ano). Quando a estimativa erra, fica abaixo em 3 de cada 4 casos.")
+
 
 def few_games_limit(n_weeks: int) -> int:
     n = min(int(n_weeks), FEW_GAMES_DEN)
@@ -74,7 +87,7 @@ def context():
         "texto": (f"Estimativa pela produção de {run.base_season} (semanas {first}–{last}, "
                   f"execução de {data}) — não é a tabela ESPN {run.target_season}. "
                   f"Erro medido em 2026: {ERRO_TEXTO}. O piso é certo; a estimativa é "
-                  f"provável."),
+                  f"provável. {UNIDADE_TEXTO}"),
     }
 
 
@@ -82,7 +95,9 @@ def meta(ctx) -> dict:
     """O que a página e o GET expõem do contexto (sem as linhas da execução)."""
     return {"disponivel": True, "base_season": ctx["base_season"],
             "target_season": ctx["target_season"], "n_weeks": ctx["n_weeks"],
-            "execucao": ctx["created_label"], "texto": ctx["texto"]}
+            "execucao": ctx["created_label"], "texto": ctx["texto"],
+            # MAN-C3-F2D (B1): rótulo da coluna de referência só no modo de projeção.
+            "rotulo_espn": f"ESPN {ctx['base_season']} (aj.)"}
 
 
 def _same_contract(row, p) -> bool:
@@ -101,13 +116,33 @@ def _avisos(row, ctx) -> list:
     t = ctx["target_season"]
     if (row.get("warnings") or {}).get("rookie_current_season") is True:
         out.append({"codigo": "segundo_ano", "texto": f"2º ANO EM {t}",
-                    "dica": f"2º ano de carreira em {t}: perfil com mais altas perdidas "
-                            f"na medição."})
+                    "dica": SEGUNDO_ANO_DICA.format(t=t)})
     g, n = int(row.get("games") or 0), ctx["n_weeks"]
     if g <= ctx["few_games_limit"]:
         out.append({"codigo": "poucos_jogos", "texto": f"POUCOS JOGOS · {g} de {n}",
                     "dica": f"{g} jogos em {n} semanas: a estimativa é menos confiável."})
     return out
+
+
+def estimado_texto(row) -> str:
+    """Valor ESPN estimado (ajustado) de uma linha da execução, para exibir junto do
+    gatilho (MAN-C3-F2D, decisões A1 e D). Arredondado para baixo SÓ na exibição: o
+    gatilho é o primeiro inteiro que leva acima do piso, então arredondar para cima
+    mostraria "est. $26 · sobe se ≥ $26" sem alta. Nenhum número da execução muda."""
+    if not row.get("ranked"):
+        g = int(row.get("games") or 0)
+        if g < ce.MIN_GAMES:
+            return f"fora do ranking: {g} {'jogo' if g == 1 else 'jogos'} (mínimo {ce.MIN_GAMES})"
+        return "fora do ranking: sem pontos"
+    v = int(float(row.get("est_adj") or 0.0))
+    return "abaixo da tabela" if v <= 0 else f"est. ${v}"
+
+
+def _celula(*partes) -> str:
+    """Partes da célula do gatilho unidas por " · ". Dentro de cada parte os espaços
+    são inseparáveis (U+00A0): em 390 px a célula quebra só no separador, nunca no meio
+    de "sobe se ≥ $26" — sem o cliente partir o texto."""
+    return " · ".join(x.replace(" ", "\u00a0") for x in partes)
 
 
 def player_projection(p, ctx) -> dict:
@@ -123,6 +158,11 @@ def player_projection(p, ctx) -> dict:
             piso, est = int(row["piso"]), int(row["estimate"])
         gat = ("sem alta possível" if row["trigger_unreachable"]
                else f"sobe se ESPN ≥ ${int(row['trigger_adj'])}")
+        # MAN-C3-F2D (A1): estimado e gatilho lado a lado, na mesma célula.
+        celula = ("—" if row["vencido"] else _celula(
+            estimado_texto(row),
+            "sem alta possível" if row["trigger_unreachable"]
+            else f"sobe se ≥ ${int(row['trigger_adj'])}"))
         sem, dica = False, None
         avisos = _avisos(row, ctx)
     else:
@@ -130,6 +170,7 @@ def player_projection(p, ctx) -> dict:
         piso = None if piso is None else int(piso)
         est = piso
         gat = "—"
+        celula = "—"
         sem = True
         dica = (f"contrato mudou depois da execução de {ctx['created_label']}; conta o "
                 f"piso nos dois extremos e atualiza no próximo sync")
@@ -142,6 +183,7 @@ def player_projection(p, ctx) -> dict:
     else:
         sal = f"${piso}"
     return {"piso": piso, "estimativa": est, "sobe": sobe, "gatilho_texto": gat,
+            "gatilho_celula": celula,
             "sal_texto": sal, "sem_estimativa": sem, "sem_estimativa_dica": dica,
             "avisos": avisos}
 

@@ -687,7 +687,9 @@ code {
 }
 .proj-nota { font-size: .8rem; margin: .5rem 0 0; overflow-wrap: anywhere; }
 .proj-sobe { color: var(--yellow); font-weight: 700; white-space: nowrap; }
-.proj-gatilho { white-space: nowrap; }
+/* MAN-C3-F2D: a célula traz estimado e gatilho; o servidor deixa os espaços de cada
+   parte inseparáveis, então ela só quebra no separador " · " (390 px). */
+.proj-gatilho { white-space: normal; min-width: 7.5rem; }
 .tag-proj { background: rgba(245,158,11,.12); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); text-transform: none; }
 .salary-cell { font-weight: 700; color: var(--green); }
 .small-text  { font-size: .78rem; }

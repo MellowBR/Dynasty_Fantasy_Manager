@@ -6528,3 +6528,22 @@ alterado.
 - **Parecer:** o pedigree tem sinal estável e fraco; a P3 troca altas perdidas por alarmes falsos.
   ⛔ Nada arbitrado.
 - **Estado:** C3 e C2 inalterados. Detalhe no sub-bloco `F1E` da seção do C3 (`improvements.md`).
+
+### MAN-C3-F2D (14/12/2026) — projeção do planejador: estimado ao lado do gatilho e aviso de 2º ano
+
+- **Origem:** smoke da fatia 3 (passou em 14/12): faltava ver por que um jogador cruza ou não o
+  gatilho, e a unidade dos valores ESPN era ambígua.
+- **Decisão do owner:** o método do estimador não muda depois da F1D e da F1E; o risco do 2º ano é
+  informado na tela.
+- **Decisões do parecer:** A1 (célula "est. $21 · sobe se ≥ $26", estimado arredondado para
+  baixo só na exibição); B1 (coluna "ESPN 2026 (aj.)" e frase da unidade só na projeção); C (dica
+  do 2º ano com o fato medido); D (textos para fora do ranking, sem pontos e abaixo da tabela).
+- **Correção de premissa:** o "1,3 a 1,5" era o fator acumulado da variante D; por temporada a
+  razão foi 1,24 a 1,74, com 74% dos erros abaixo do valor pago.
+- **Entregue:** `cap_projection.estimado_texto` e `gatilho_celula` (espaços inseparáveis dentro
+  das partes, para quebrar só no separador em 390 px), `rotulo_espn`, frase na nota; template só
+  exibe; CSS da célula sem `nowrap`. Nenhum número muda.
+- **Validação:** 37 de 38 respostas idênticas byte a byte ao 6f90289 (só o HTML do planejador) e
+  24 da projeção iguais fora os textos; Tate, Coleman e Harrison conferidos; 1093 testes; sonda
+  exit 0 com controle positivo.
+- **Estado:** fatia 3 ✅ verificada em prod; ajuste ⚠️ aguardando smoke; C3 e C2 🔲.
