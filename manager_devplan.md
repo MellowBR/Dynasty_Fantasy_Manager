@@ -6793,3 +6793,18 @@ alterado.
 - **Semana 14:** Ted Hurst (Cangaceiros) e Caleb Douglas (Trust) em negrito; os outros reservas
   dos dois times em peso normal. Mesmos destaques: 40 e 14. Suítes: 42 arquivos, 1212 testes;
   gate visual 0. [[SEA26-3]] segue 🔲.
+
+### MAN-SEA26-3-F2B-AJUSTE5 (16/12/2026) — cores de posição no destaque do reserva
+
+- **Pedido do owner:** filete na cor da posição do reserva; texto "≥ titular · vaga" na cor da
+  posição do titular citado; vaga vazia e titular em BYE/IR com texto neutro; reserva sem
+  posição com filete neutro.
+- **Cores:** reusa a definição única `--pos-color-*` (`:root` de `static/style.css`, UX4) por
+  atributo `data-pos-barra`/`data-pos-texto`; nenhuma segunda tabela. Contraste ≥ 4,8:1 nas
+  seis, sem ajuste. Neutro = `--text`.
+- **Núcleo:** `titular_superado` devolve `posicao_titular` (None na vaga vazia e no BYE/IR).
+- **A objeção registrada no AJUSTE4** valia para sombrear a linha inteira (espelhada, pintaria
+  os dois lados); não se aplica ao filete nem ao texto, que ficam na célula de um jogador só.
+- **Semana 15:** Woody Marks com filete de RB e texto de WR; Caleb Douglas com os dois de WR.
+  Mesmos destaques: 40 e 14. Suítes: 42 arquivos, 1221 testes; gate visual 0.
+  [[SEA26-3]] segue 🔲.

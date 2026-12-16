@@ -678,6 +678,30 @@ class TestByeIr(unittest.TestCase):
             self.assertIsNone(c.titular_superado(r, tit, SLOTS, False))
             self.assertIsNone(c.titular_superado(r, tit, SLOTS, True))
 
+    def test_posicao_do_titular_citado(self):
+        """AJUSTE5: o destaque traz a posição do titular comparado (cor do texto); vaga
+        vazia e titular em BYE ou IR trazem None (cor neutra)."""
+        tit = _escalacao(FLEX7=_j("Tucker", "WR", 4.0, 4.0))
+        s = c.titular_superado(_j("Marks", "RB", 6.0), tit, SLOTS, False)
+        self.assertEqual((s["titular"], s["vaga"], s["posicao_titular"]), ("Tucker", "FLEX", "WR"))
+        self.assertEqual(c.titular_superado(_j("R", "TE", 10.0), _escalacao(), SLOTS,
+                                            False)["posicao_titular"], "TE")
+        self.assertIsNone(c.titular_superado(_j("R", "K", 1.0), _escalacao(K8=None), SLOTS,
+                                             False)["posicao_titular"])
+        for motivo in ("BYE", "IR"):
+            aus = _escalacao(K8=dict(_j("Aubrey", "K", 0.0, 0.0), ausencia=motivo))
+            s = c.titular_superado(_j("R", "K", 6.0), aus, SLOTS, False)
+            self.assertEqual((s["motivo"], s["posicao_titular"]), (motivo, None))
+
+    def test_semana15_marks_e_douglas(self):
+        """Exemplos reais do pedido do owner (semana 15)."""
+        sup = {j["nome"]: j["supera"] for x in montar(15)["confrontos"]
+               for res in x["reservas"] for j in res if j["supera"]}
+        self.assertEqual((sup["Woody Marks"]["titular"], sup["Woody Marks"]["vaga"],
+                          sup["Woody Marks"]["posicao_titular"]), ("Tre Tucker", "FLEX", "WR"))
+        self.assertEqual((sup["Caleb Douglas"]["titular"], sup["Caleb Douglas"]["vaga"],
+                          sup["Caleb Douglas"]["posicao_titular"]), ("Adonai Mitchell", "WR", "WR"))
+
     def test_totais_nao_mudam(self):
         r = montar(14)
         tot = {t["nome"]: t["pontos_reais"] for x in r["confrontos"] for t in x["times"]}

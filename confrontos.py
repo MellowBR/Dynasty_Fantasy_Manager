@@ -306,7 +306,9 @@ def titular_superado(reserva, titulares, slots, semana_iniciada):
     vaga vazia, com o motivo. Entre titulares, o de menor número. Reserva sem número, ou
     titular sem número, não entra; reserva em BYE ou IR nunca. Igualdade em zero não
     conta (os dois sem pontos não é "superar"). Devolve {vaga, indice, titular,
-    numero_titular, numero_reserva, vazia, motivo} — `motivo` é None, "BYE" ou "IR".
+    numero_titular, numero_reserva, vazia, motivo, posicao_titular} — `motivo` é None,
+    "BYE" ou "IR"; `posicao_titular` é a posição do titular comparado (AJUSTE5: cor do
+    texto), None na vaga vazia e no titular em BYE ou IR (texto em cor neutra).
     """
     if reserva is None or reserva.get("ausencia"):
         return None
@@ -321,7 +323,7 @@ def titular_superado(reserva, titulares, slots, semana_iniciada):
             if r > 0:
                 return {"vaga": vaga, "indice": i, "titular": t and t["nome"],
                         "numero_titular": None, "numero_reserva": r, "vazia": True,
-                        "motivo": t and t["ausencia"]}
+                        "motivo": t and t["ausencia"], "posicao_titular": None}
             continue
         n = numero_comparado(t, semana_iniciada)
         if n is None or not (r > n or (r == n and r != 0)):
@@ -329,7 +331,7 @@ def titular_superado(reserva, titulares, slots, semana_iniciada):
         if melhor is None or n < melhor["numero_titular"]:
             melhor = {"vaga": vaga, "indice": i, "titular": t["nome"],
                       "numero_titular": n, "numero_reserva": r, "vazia": False,
-                      "motivo": None}
+                      "motivo": None, "posicao_titular": t.get("posicao")}
     return melhor
 
 

@@ -8,8 +8,11 @@
 {#- BYE/IR: o núcleo decide (`ausencia`); aqui só troca o número pelo rótulo. -#}
 {% macro pts_jog(j, v) -%}{% if j and j.ausencia %}<span class="cf-ausencia">{{ j.ausencia }}</span>{% else %}{{ pts(v) }}{% endif %}{%- endmacro %}
 {#- Reserva que supera titular (decisão do núcleo): negrito no nome e nos números; o
-    filete amarelo fica só na célula do nome (AJUSTE4). -#}
+    filete fica só na célula do nome (AJUSTE4). AJUSTE5: filete na cor da posição do
+    RESERVA e texto na cor da posição do TITULAR citado (`supera.posicao_titular`, do
+    núcleo); o mapa posição → cor é só o CSS (--pos-color-*), vazio = neutro. -#}
 {% macro sup(j) -%}{% if j and j.supera_texto %} cf-supera{% endif %}{%- endmacro %}
+{% macro barra(j) -%}{% if j and j.supera_texto %} data-pos-barra="{{ j.posicao or '' }}"{% endif %}{%- endmacro %}
 {% macro aus(j) -%}{% if j and j.ausencia %} cf-ausente{% endif %}{%- endmacro %}
 {% macro media(v) -%}{% if v is none %}—{% else %}{{ '%.1f'|format(v) }}{% endif %}{%- endmacro %}
 {% macro num(v) -%}{% if v is none %}—{% else %}{{ v }}{% endif %}{%- endmacro %}
@@ -19,14 +22,14 @@
 <span class="cf-nome">{{ j.nome }}</span>
 {%- if j.lesao_sigla %} <span class="tag tag-ir cf-lesao" title="{{ j.lesao }}">{{ j.lesao_sigla }}</span>{% endif %}
 <span class="cf-meta">{{ j.time_nfl or 'FA' }} · <span class="pos-badge pos-{{ j.posicao or '' }}">{{ j.posicao or '?' }}</span></span>
-{%- if j.supera_texto %}<span class="cf-supera-txt" title="Reserva com número maior ou igual ao deste titular, numa vaga em que é elegível">{{ j.supera_texto }}</span>{% endif %}
+{%- if j.supera_texto %}<span class="cf-supera-txt" data-pos-texto="{{ (j.supera.posicao_titular if j.supera else none) or '' }}" title="Reserva com número maior ou igual ao deste titular, numa vaga em que é elegível">{{ j.supera_texto }}</span>{% endif %}
 {%- else -%}
 <span class="cf-vazio">Vazio</span>
 {%- endif -%}
 {%- endmacro %}
 
 {% macro lado_a(j, vant) -%}
-<td class="cf-jog{% if j and j.supera_texto %} cf-supera cf-supera-nome{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
+<td class="cf-jog{% if j and j.supera_texto %} cf-supera cf-supera-nome{% endif %}{{ aus(j) }}"{{ barra(j) }}>{{ jogador_celula(j) }}</td>
 <td class="cf-num cf-adv{{ sup(j) }}">{{ j.adversario if j and j.adversario else '—' }}</td>
 <td class="cf-num{{ sup(j) }}">{{ num(j.rank_posicao if j else none) }}</td>
 <td class="cf-num{{ sup(j) }}">{{ media(j.media if j else none) }}</td>
@@ -40,7 +43,7 @@
 <td class="cf-num{{ sup(j) }}">{{ media(j.media if j else none) }}</td>
 <td class="cf-num{{ sup(j) }}">{{ num(j.rank_posicao if j else none) }}</td>
 <td class="cf-num cf-adv{{ sup(j) }}">{{ j.adversario if j and j.adversario else '—' }}</td>
-<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera cf-supera-nome{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
+<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera cf-supera-nome{% endif %}{{ aus(j) }}"{{ barra(j) }}>{{ jogador_celula(j) }}</td>
 {%- endmacro %}
 
 {% macro marca(v) -%}

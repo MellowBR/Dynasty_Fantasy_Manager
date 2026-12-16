@@ -438,6 +438,106 @@ class TestAjusteOwner(_Base):
         self.assertIn("font-weight: 700", regras[0])
         self.assertRegex(css, r"\.cf-linha-reserva \.cf-nome \{ font-weight: 400; \}")
 
+    # ── AJUSTE5: cores de posição no destaque ───────────────────────────────
+
+    def _cores(self, html):
+        """{nome do reserva destacado: (posição da barra, posição do texto)}."""
+        corpo = html.split('<tbody class="cf-reservas">')[1]
+        out = {}
+        for td in re.findall(r'<td class="[^"]*cf-supera-nome[^"]*"([^>]*)>(.*?)</td>', corpo, re.S):
+            barra = re.search(r'data-pos-barra="(\w*)"', td[0]).group(1)
+            texto = re.search(r'data-pos-texto="(\w*)"', td[1]).group(1)
+            nome = _texto(re.search(r'<span class="cf-nome">(.*?)</span>', td[1]).group(1))
+            out[nome] = (barra, texto)
+        return out
+
+    def _celula(self, j, lado="a"):
+        """Renderiza a célula de um reserva sintético pelas macros reais do template, com o
+        contexto da página real da semana 15 (capturado no render)."""
+        from flask import template_rendered
+        from flask_login import login_user
+        from models import User
+        capt = []
+        rec = lambda sender, template, context, **kw: capt.append(dict(context))
+        template_rendered.connect(rec, self.app)
+        try:
+            self.abrir("?semana=15")
+        finally:
+            template_rendered.disconnect(rec, self.app)
+        with self.app.test_request_context("/confrontos"):
+            login_user(User.query.get(self.uid))
+            mod = self.app.jinja_env.get_template("confrontos.html").make_module(capt[0])
+            return str(getattr(mod, "lado_" + lado)(j, None))
+
+    def _reserva(self, pos, supera):
+        import routes.confrontos as rc
+        j = {"nome": "R", "posicao": pos, "time_nfl": "KC", "projecao": 9.0,
+             "pontos_reais": None, "ausencia": None, "lesao": None, "supera": supera,
+             "adversario": "LV", "rank_posicao": 10, "media": 9.5}
+        return rc._com_lesao(j)
+
+    def test_semana15_barra_do_reserva_e_texto_do_titular(self):
+        html = self.abrir(f"?semana=15&m={self._mid(15, 9)}")
+        cores = self._cores(html)
+        self.assertEqual(cores["Woody Marks"], ("RB", "WR"))      # RB entra na FLEX do WR
+        self.assertEqual(cores["Caleb Douglas"], ("WR", "WR"))
+        self.assertEqual(len(cores), 3)
+
+    def test_cada_posicao_na_barra(self):
+        sup = {"vaga": "FLEX", "indice": 7, "titular": "T", "numero_titular": 1.0,
+               "numero_reserva": 9.0, "vazia": False, "motivo": None, "posicao_titular": "WR"}
+        for pos in ("QB", "RB", "WR", "TE", "K", "DEF"):
+            for lado in "ab":
+                html = self._celula(self._reserva(pos, sup), lado)
+                self.assertIn(f'data-pos-barra="{pos}"', html)
+                self.assertIn('data-pos-texto="WR"', html)
+
+    def test_texto_na_cor_do_titular_quando_as_posicoes_diferem(self):
+        sup = {"vaga": "SUPER_FLEX", "indice": 9, "titular": "T", "numero_titular": 1.0,
+               "numero_reserva": 9.0, "vazia": False, "motivo": None, "posicao_titular": "QB"}
+        html = self._celula(self._reserva("TE", sup))
+        self.assertIn('data-pos-barra="TE"', html)
+        self.assertIn('data-pos-texto="QB"', html)
+
+    def test_vaga_vazia_e_titular_ausente_com_texto_neutro(self):
+        base = {"vaga": "K", "indice": 8, "numero_titular": None, "numero_reserva": 9.0,
+                "vazia": True, "posicao_titular": None}
+        for titular, motivo, texto in ((None, None, "vaga K vazia"),
+                                       ("Aubrey", "BYE", "titular Aubrey em bye · K"),
+                                       ("Aubrey", "IR", "titular Aubrey em IR · K")):
+            html = self._celula(self._reserva("K", dict(base, titular=titular, motivo=motivo)))
+            self.assertIn('data-pos-texto=""', html)
+            self.assertIn('data-pos-barra="K"', html)
+            self.assertIn(texto, html)
+
+    def test_reserva_sem_posicao_com_barra_neutra(self):
+        sup = {"vaga": "FLEX", "indice": 7, "titular": "T", "numero_titular": 1.0,
+               "numero_reserva": 9.0, "vazia": False, "motivo": None, "posicao_titular": "RB"}
+        html = self._celula(self._reserva(None, sup))
+        self.assertIn('data-pos-barra=""', html)
+        self.assertIn('data-pos-texto="RB"', html)
+
+    def test_sem_destaque_sem_atributo_de_cor(self):
+        html = self._celula(self._reserva("WR", None))
+        self.assertNotIn("data-pos-barra", html)
+        self.assertNotIn("data-pos-texto", html)
+
+    def test_css_reusa_as_cores_canonicas(self):
+        """Mapa posição → cor só por referência às --pos-color-* (UX4), nenhum literal; sem
+        posição cai no neutro (--text)."""
+        css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
+        for pos in ("QB", "RB", "WR", "TE", "K", "DEF"):
+            for papel, var in (("barra", "--cf-barra"), ("texto", "--cf-texto")):
+                self.assertRegex(css, r'\[data-pos-%s="%s"\]\s*\{ %s: var\(--pos-color-%s\); \}'
+                                 % (papel, pos, var, pos.lower()))
+        novas = re.findall(r'\[data-pos-(?:barra|texto)="\w+"\]\s*\{([^}]*)\}', css)
+        self.assertEqual(len(novas), 12)
+        self.assertFalse(any("#" in r for r in novas))
+        self.assertIn("inset 3px 0 0 var(--cf-barra, var(--text))", css)
+        self.assertIn("inset -3px 0 0 var(--cf-barra, var(--text))", css)
+        self.assertRegex(css, r"\.cf-supera-txt \{[^}]*color: var\(--cf-texto, var\(--text\)\)")
+        self.assertEqual(len(re.findall(r"--pos-color-qb:", css)), 1)   # uma só tabela
+
     def test_template_nao_ordena(self):
         src = (ROOT / "templates" / "confrontos.html").read_text(encoding="utf-8")
         self.assertNotIn("|sort", src.replace(" ", ""))

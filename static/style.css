@@ -2871,9 +2871,25 @@ a.player-name:hover {
 .cf-linha-reserva .cf-nome { font-weight: 400; }
 .cf-linha-reserva td.cf-supera { opacity: 1; font-weight: 700; }
 .cf-linha-reserva td.cf-supera .cf-nome { font-weight: 700; }
-.cf-linha-reserva td.cf-supera-nome { box-shadow: inset 3px 0 0 var(--yellow); }
-.cf-linha-reserva td.cf-jog-b.cf-supera-nome { box-shadow: inset -3px 0 0 var(--yellow); }
-.cf-supera-txt { display: block; color: var(--yellow); font-size: .72rem; font-weight: 600; }
+/* AJUSTE5 (owner, 16/12): filete na cor da posição do RESERVA e texto na cor da posição
+   do TITULAR citado. Só referências às cores canônicas (--pos-color-*, UX4) — nenhuma
+   segunda tabela. Sem posição (reserva desconhecido, vaga vazia, titular em BYE/IR) =
+   neutro (--text). Contraste medido no tema escuro: ≥ 4,8:1 nas 6 cores, sem ajuste. */
+.cf-linha-reserva td.cf-supera-nome { box-shadow: inset 3px 0 0 var(--cf-barra, var(--text)); }
+.cf-linha-reserva td.cf-jog-b.cf-supera-nome { box-shadow: inset -3px 0 0 var(--cf-barra, var(--text)); }
+.cf-supera-txt { display: block; color: var(--cf-texto, var(--text)); font-size: .72rem; font-weight: 600; }
+[data-pos-barra="QB"]  { --cf-barra: var(--pos-color-qb); }
+[data-pos-barra="RB"]  { --cf-barra: var(--pos-color-rb); }
+[data-pos-barra="WR"]  { --cf-barra: var(--pos-color-wr); }
+[data-pos-barra="TE"]  { --cf-barra: var(--pos-color-te); }
+[data-pos-barra="K"]   { --cf-barra: var(--pos-color-k); }
+[data-pos-barra="DEF"] { --cf-barra: var(--pos-color-def); }
+[data-pos-texto="QB"]  { --cf-texto: var(--pos-color-qb); }
+[data-pos-texto="RB"]  { --cf-texto: var(--pos-color-rb); }
+[data-pos-texto="WR"]  { --cf-texto: var(--pos-color-wr); }
+[data-pos-texto="TE"]  { --cf-texto: var(--pos-color-te); }
+[data-pos-texto="K"]   { --cf-texto: var(--pos-color-k); }
+[data-pos-texto="DEF"] { --cf-texto: var(--pos-color-def); }
 /* BYE/IR (AJUSTE3): tom apagado no nome e nos números; o selo de lesão mantém a cor. */
 .cf-tabela td.cf-ausente, .cf-tabela td.cf-ausente .cf-nome, .cf-tabela td.cf-ausente .cf-meta { color: var(--text-muted); }
 .cf-tabela td.cf-ausente.cf-melhor { color: var(--text-muted); font-weight: 400; }
