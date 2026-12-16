@@ -7,6 +7,9 @@
 {% macro pts(v) -%}{% if v is none %}—{% else %}{{ '%.2f'|format(v) }}{% endif %}{%- endmacro %}
 {#- BYE/IR: o núcleo decide (`ausencia`); aqui só troca o número pelo rótulo. -#}
 {% macro pts_jog(j, v) -%}{% if j and j.ausencia %}<span class="cf-ausencia">{{ j.ausencia }}</span>{% else %}{{ pts(v) }}{% endif %}{%- endmacro %}
+{#- Reserva que supera titular (decisão do núcleo): negrito no nome e nos números; o
+    filete amarelo fica só na célula do nome (AJUSTE4). -#}
+{% macro sup(j) -%}{% if j and j.supera_texto %} cf-supera{% endif %}{%- endmacro %}
 {% macro aus(j) -%}{% if j and j.ausencia %} cf-ausente{% endif %}{%- endmacro %}
 {% macro media(v) -%}{% if v is none %}—{% else %}{{ '%.1f'|format(v) }}{% endif %}{%- endmacro %}
 {% macro num(v) -%}{% if v is none %}—{% else %}{{ v }}{% endif %}{%- endmacro %}
@@ -23,21 +26,21 @@
 {%- endmacro %}
 
 {% macro lado_a(j, vant) -%}
-<td class="cf-jog{% if j and j.supera_texto %} cf-supera{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
-<td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
-<td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
-<td class="cf-num">{{ media(j.media if j else none) }}</td>
-<td class="cf-num cf-proj{% if not iniciada and vant == 'a' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.projecao if j else none) }}</td>
-<td class="cf-num cf-real{% if iniciada and vant == 'a' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.pontos_reais if j else none) }}</td>
+<td class="cf-jog{% if j and j.supera_texto %} cf-supera cf-supera-nome{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
+<td class="cf-num cf-adv{{ sup(j) }}">{{ j.adversario if j and j.adversario else '—' }}</td>
+<td class="cf-num{{ sup(j) }}">{{ num(j.rank_posicao if j else none) }}</td>
+<td class="cf-num{{ sup(j) }}">{{ media(j.media if j else none) }}</td>
+<td class="cf-num cf-proj{% if not iniciada and vant == 'a' %} cf-melhor{% endif %}{{ aus(j) }}{{ sup(j) }}">{{ pts_jog(j, j.projecao if j else none) }}</td>
+<td class="cf-num cf-real{% if iniciada and vant == 'a' %} cf-melhor{% endif %}{{ aus(j) }}{{ sup(j) }}">{{ pts_jog(j, j.pontos_reais if j else none) }}</td>
 {%- endmacro %}
 
 {% macro lado_b(j, vant) -%}
-<td class="cf-num cf-real{% if iniciada and vant == 'b' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.pontos_reais if j else none) }}</td>
-<td class="cf-num cf-proj{% if not iniciada and vant == 'b' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.projecao if j else none) }}</td>
-<td class="cf-num">{{ media(j.media if j else none) }}</td>
-<td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
-<td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
-<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
+<td class="cf-num cf-real{% if iniciada and vant == 'b' %} cf-melhor{% endif %}{{ aus(j) }}{{ sup(j) }}">{{ pts_jog(j, j.pontos_reais if j else none) }}</td>
+<td class="cf-num cf-proj{% if not iniciada and vant == 'b' %} cf-melhor{% endif %}{{ aus(j) }}{{ sup(j) }}">{{ pts_jog(j, j.projecao if j else none) }}</td>
+<td class="cf-num{{ sup(j) }}">{{ media(j.media if j else none) }}</td>
+<td class="cf-num{{ sup(j) }}">{{ num(j.rank_posicao if j else none) }}</td>
+<td class="cf-num cf-adv{{ sup(j) }}">{{ j.adversario if j and j.adversario else '—' }}</td>
+<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera cf-supera-nome{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
 {%- endmacro %}
 
 {% macro marca(v) -%}

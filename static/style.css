@@ -2866,8 +2866,13 @@ a.player-name:hover {
 .cf-tabela tbody tr.cf-linha:nth-child(even) { background: rgba(255,255,255,.035); }
 .cf-reservas-titulo td { color: var(--text-dim); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 1rem; }
 .cf-linha-reserva td { opacity: .85; }
-.cf-linha-reserva td.cf-supera { opacity: 1; box-shadow: inset 3px 0 0 var(--yellow); background: rgba(245,158,11,.07); }
-.cf-linha-reserva td.cf-jog-b.cf-supera { box-shadow: inset -3px 0 0 var(--yellow); }
+/* AJUSTE4 (owner, 16/12): banco em peso normal; o reserva que supera titular fica em
+   NEGRITO (nome e números), sem fundo, com o filete amarelo só na célula do nome. */
+.cf-linha-reserva .cf-nome { font-weight: 400; }
+.cf-linha-reserva td.cf-supera { opacity: 1; font-weight: 700; }
+.cf-linha-reserva td.cf-supera .cf-nome { font-weight: 700; }
+.cf-linha-reserva td.cf-supera-nome { box-shadow: inset 3px 0 0 var(--yellow); }
+.cf-linha-reserva td.cf-jog-b.cf-supera-nome { box-shadow: inset -3px 0 0 var(--yellow); }
 .cf-supera-txt { display: block; color: var(--yellow); font-size: .72rem; font-weight: 600; }
 /* BYE/IR (AJUSTE3): tom apagado no nome e nos números; o selo de lesão mantém a cor. */
 .cf-tabela td.cf-ausente, .cf-tabela td.cf-ausente .cf-nome, .cf-tabela td.cf-ausente .cf-meta { color: var(--text-muted); }

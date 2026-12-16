@@ -366,7 +366,7 @@ class TestAjusteOwner(_Base):
         self.assertIn("≥ Philadelphia Eagles · DEF", txt)         # Kansas City
         self.assertIn("≥ Adonai Mitchell · WR", txt)              # Caleb Douglas
         self.assertEqual(len(txt), 3)
-        self.assertEqual(html.count('cf-supera"'), 3)
+        self.assertEqual(html.count("cf-supera-nome"), 3)
 
     def test_semana_jogada_compara_pelo_real(self):
         html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
@@ -411,6 +411,32 @@ class TestAjusteOwner(_Base):
             self.assertEqual(len(re.findall(r'class="cf-total-proj-num"', html)), 2)
             cab = html.split('class="cf-cabecalho"')[1].split('class="cf-tabela-wrap"')[0]
             self.assertLess(cab.index("cf-total-real"), cab.index("cf-total-proj"))
+
+    def test_destaque_em_negrito_sem_fundo(self):
+        """AJUSTE4: reserva destacado em negrito (nome e números), filete só no nome, sem
+        fundo; os demais reservas em peso normal; BYE/IR nunca em negrito."""
+        html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
+        corpo = html.split('<tbody class="cf-reservas">')[1]
+        linhas = re.findall(r'<tr class="cf-linha cf-linha-reserva">(.*?)</tr>', corpo, re.S)
+        negritos = []
+        for l in linhas:
+            for lado in l.split('<td class="cf-slot">'):
+                nome = re.search(r'<span class="cf-nome">(.*?)</span>', lado)
+                tds = re.findall(r'<td class="([^"]*)"', lado)
+                sup = [c for c in tds if "cf-supera" in c.split()]
+                if sup:
+                    negritos.append(_texto(nome.group(1)))
+                    self.assertEqual(len(sup), 6)                 # nome + 5 números
+                    self.assertEqual(sum("cf-supera-nome" in c for c in tds), 1)
+                if any("cf-ausente" in c.split() for c in tds):
+                    self.assertEqual(sup, [])
+        self.assertEqual(sorted(negritos), ["Caleb Douglas", "Ted Hurst"])
+        css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
+        regras = re.findall(r"\.cf-linha-reserva td\.cf-supera[^{]*\{([^}]*)\}", css)
+        self.assertTrue(regras)
+        self.assertTrue(all("background" not in r for r in regras))
+        self.assertIn("font-weight: 700", regras[0])
+        self.assertRegex(css, r"\.cf-linha-reserva \.cf-nome \{ font-weight: 400; \}")
 
     def test_template_nao_ordena(self):
         src = (ROOT / "templates" / "confrontos.html").read_text(encoding="utf-8")

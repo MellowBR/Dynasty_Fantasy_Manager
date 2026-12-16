@@ -6782,3 +6782,14 @@ alterado.
   (Out) e Lloyd (sem status) não são BYE nem IR — premissa corrigida.
 - **Destaques:** 40 e 14, mesmos jogadores. Suítes: 42 arquivos, 1211 testes; gate visual 0
   (duas visões novas na sonda). [[SEA26-3]] segue 🔲.
+
+### MAN-SEA26-3-F2B-AJUSTE4 (16/12/2026) — destaque do reserva por negrito, sem a caixa de fundo
+
+- **Mudança (só template e CSS):** banco em peso normal; o reserva destacado fica em negrito no
+  nome e nos números; sai o fundo da célula do nome; ficam o filete amarelo (só na célula do nome)
+  e a linha "≥ titular · vaga". Titulares com o peso de antes. BYE/IR nunca em negrito.
+- **Por que não sombrear a linha com a cor da posição:** a linha espelhada pintaria os dois
+  jogadores; o verde já é número vencedor; a cor repetiria a posição em vez de dizer o motivo.
+- **Semana 14:** Ted Hurst (Cangaceiros) e Caleb Douglas (Trust) em negrito; os outros reservas
+  dos dois times em peso normal. Mesmos destaques: 40 e 14. Suítes: 42 arquivos, 1212 testes;
+  gate visual 0. [[SEA26-3]] segue 🔲.
