@@ -1,11 +1,11 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 16/12/2026-pt32 (sessão **MAN-CLASSIF-2026-REG-F1**, **docs-only — diagnose só leitura**). Registrados **[[M22]]** (classificação da temporada regular de 2026; totais do Sleeper congelados na regular — prova histórica 2025 12/12; importação existente abre passo 2, simulação e projeção "travada" sem campeão/vice), **[[M23]]** (escolhas fixas: defeito em 22/24 cenários; regra vigente confirmada pelo owner: campeão 12, vice 11, demais 7–10 pela regular, do pior para o melhor), **[[M24]]** (pesos padrão 24/12/6/3/2/1; legenda do `/picks` de 2027 hoje com 50/25/12/5/3/1) e **[[M25]]** (`season_closed`/`season_locked` nunca regravadas). Regulamento 8.2.4 e 8.2.5 divergem da prática — com o comissário. Nenhum código alterado.
 > Atualizado em: 16/12/2026-pt31 (sessão **MAN-SEA26-3-F2B-AJUSTE5**, **núcleo (um campo) + template + CSS + testes + docs — zero rota, schema, banco, sync e salary_engine**). **[[SEA26-3]]** (segue 🔲): o destaque do reserva usa as cores de posição já existentes (`--pos-color-*`): filete na cor do reserva, texto "≥ titular · vaga" na cor do titular citado; vaga vazia e titular em BYE/IR com texto neutro. O núcleo passa a entregar `posicao_titular`. Contraste ≥ 4,8:1 nas seis cores, sem ajuste. A objeção do AJUSTE4 valia para sombrear a linha inteira, não para o filete e o texto. Mesmos destaques (40 e 14). Suítes: 42 arquivos, 1221 testes; gate visual 0.
 > Atualizado em: 16/12/2026-pt30 (sessão **MAN-SEA26-3-F2B-AJUSTE4**, **template + CSS + teste + docs — zero núcleo, rota, schema, banco, sync e salary_engine**). **[[SEA26-3]]** (segue 🔲): o reserva que iguala ou supera um titular passa a ser destacado em negrito (nome e números), sem o fundo da célula; ficam o filete amarelo e a linha "≥ titular · vaga". Os demais reservas ficam em peso normal. Sombrear a linha pela cor da posição foi descartado: atingiria os dois lados da linha espelhada, o verde já é número vencedor e a cor não diz o motivo. Mesmos destaques (40 e 14). Suítes: 42 arquivos, 1212 testes; gate visual 0.
 > Atualizado em: 16/12/2026-pt29 (sessão **MAN-SEA26-3-F2B-AJUSTE3**, **código + template + CSS + docs — zero schema, banco, sync e salary_engine**). **[[SEA26-3]]** (segue 🔲): projetado do cabeçalho de 0,78rem para 1,25rem (66% do real); BYE só com evidência positiva (time fora dos times com jogo na semana) e IR pelo status de lesão do jogador, os dois no lugar dos números e em tom apagado; titular em BYE/IR vira vaga vazia para o destaque do banco, e reserva em BYE/IR nunca é destacado. Destaques seguem 40 e 14. Premissa corrigida: Maye (Out) e Lloyd (sem status) não são BYE nem IR. Suítes: 42 arquivos, 1211 testes; gate visual 0.
 > Atualizado em: 16/12/2026-pt28 (sessão **MAN-SEA26-3-F2B-AJUSTE2**, **código + CSS + docs — zero schema, banco, sync e salary_engine**). **[[SEA26-3]]** (segue 🔲): linhas alternadas nas tabelas de titulares e reservas, sem competir com os destaques; banco ordenado por posição (QB, RB, WR, TE, K, DEF) e, dentro dela, pelo maior número (projeção antes, real depois), regra no núcleo `confrontos.ordenar_reservas`. Destaques nos mesmos jogadores (40 na semana 14, 14 na 15). Owner confirmou: zero × zero não gera destaque. Suítes: 42 arquivos, 1197 testes; gate visual 0.
-> Atualizado em: 16/12/2026-pt27 (sessão **MAN-SEA26-3-F2B-AJUSTE**, **código + template + CSS + docs — zero schema, banco, sync e salary_engine**). **[[SEA26-3]]**: smoke do owner em produção ✅ 16/12 (`eb9a4c9`). Dois ajustes pedidos por ele: o cabeçalho passa a ter o total real em destaque (traço antes dos jogos) e o projetado sempre embaixo; reservas com número maior ou igual ao de um titular que poderiam substituir ficam destacados, citando titular e vaga (regra no núcleo: elegibilidade por vaga, número real ou projeção). 40 destaques na semana 14 e 14 na 15. Suítes: 42 arquivos, 1187 testes; gate visual 0. Segue 🔲 até a segunda versão.
 > 📁 Entradas anteriores em **`improvements_sessions.md`** (133 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
@@ -184,6 +184,10 @@
 | OFF26-32 | **Contagem de contrato herdada do pré-drop nos 24 `fa_auction`** — readquiridos no leilão FA de 2025 após drop; pela **6.1** o leilão abre contrato NOVO (ano 1 = 2025), mas `contract_year` seguiu contando do contrato anterior. Caso âncora: **Caleb Williams** ("Ano 3/4" convivendo com "Início do contrato: 2025" na player page). Salário CERTO (valorização indiferente ao ano ≥ 2) e `contract_start_season` certo — não tocar; dano real = renovação um ano CEDO (2028 em vez de 2029) + display enganoso hoje. Grupo (c) do censo [[OFF26-20]] (F1C), adiado como "sem pressa" e nunca registrado como item próprio (⚠️ o "OFF26-25" do prompt de registro colidia com o gate ESPN; ID de backlog = **32**). F1 read-only → FIX via porta canônica `contract_year_correction.py` + molde do runner `off26_20_fix.py` — nunca patch direto | Média | ✅ 16/12/2026 (MAN-CLOSE-LOTE-1612 — runner executado em produção: 19 eventos `fix:off26-32` em 25/08/2026 14:14:46, os 19 alvos da revalidação F1B; a execução ficou sem registro até hoje) |
 | REG1 | **Pauta de regulamento: FA add × waiver claim na renovação** — hoje `_WAIVER_TYPES` agrupa `waiver/free_agent/fa/fa_waiver` numa régua só (ano 2 = 0,8×ESPN); decidir se o regulamento DISTINGUE os canais (achado da forense [[OFF26-31]] — o achatamento do Little é a régua agrupada funcionando como escrita). **Registro de pauta, NÃO código** — decisão da liga — MAN-SESSION-CLOSE-1908 | A definir | 🔲 |
 | M21 | **Busca cobre o universo Sleeper** — duas fatias: **A — FAs da liga** (**✅ 10/08/2026**, MAN-M21-A + smoke prod MAN-ARC-BUSCA-DONE: badge FA, ordenação rosterado-antes-de-FA, perfil de FA corrigido; âncora **Kamara**, 41 dropados medidos) e **B — universo não-Player** (Média, pós-intertemporada, 🔲; ⚠️ arbitragem importar×federar em aberto p/ F1b; **caso Helm migrado p/ cá** — nunca foi Player, medição Shell 10/08) — MAN-M21-REG/F1a/A/ARC-BUSCA-DONE | A: Alta · B: Média | 🔲 (fatia A ✅ 10/08/2026 · fatia B pendente) |
+| M22 | **Classificação da temporada regular de 2026 no Manager** (base da loteria e da ordem do rookie draft de 2027) — MAN-CLASSIF-2026-REG-F1 (diagnose 16/12/2026): os totais do Sleeper ficam congelados na temporada regular (prova histórica em 2025: 12/12); a importação existente funciona com a liga corrente, mas abre o passo 2 do `/offseason`, a simulação e uma projeção "travada" sem campeão e vice. Fatias da F2 propostas na seção | Alta | 🔲 |
+| M23 | **Escolhas fixas 7–12: defeito com finalista fora do 1º/2º e regra vigente (owner, 16/12/2026)** — `_build_fixed_picks` dá 7–10 aos 6º–3º sem excluir campeão e vice: 22 dos 24 cenários possíveis de 2026 dão duas escolhas a um time e nenhuma a outro. Regra vigente: campeão 12, vice 11, os outros quatro times de playoff 7–10 pela temporada regular, do pior para o melhor. Implementação na F2 do [[M22]] | Alta | 🔲 |
+| M24 | **Pesos padrão da loteria passam a 24/12/6/3/2/1** (decisão do owner, 16/12/2026; regra da liga, usada no sorteio de 2026) — o código ainda tem 50/25/12/5/3/1, e o `/picks` já mostra a legenda de 2027 com esses pesos (52,1% … 1,0%) por não haver sorteio canônico de 2027 | Média | 🔲 |
+| M25 | **Flags de ciclo `season_closed`/`season_locked` nunca voltam a `false`** — seguem `true` desde o ciclo 2025→2026 (banco local e backup de prod de 26/08); com a classificação de 2026 gravada, as 30 picks de 2027 com projeção sairiam marcadas como travadas (no `/trades`, "#N" em vez de "~#N") sem sorteio. Parente do [[L4]] | Média | 🔲 |
 | MAN-METH-REG | Candidato a baseline do DEV_METHODOLOGY: F1 refuta premissas do prompt contra o código (**registro apenas** — candidato, não regra vigente; destino: consolidação em sessão de revisão de metodologia dedicada, transversal manager/optimizer/predictor) — row criada pelo [[O5]] (a seção detalhada existia sem entrada no namespace) | A definir | 🔲 |
 | MAN-METH-2 | **Parecer pré-execução como FASE do fluxo** — formalizar no `DEV_METHODOLOGY.md`: quando o owner solicitar (recomendado para **F2 em caminho crítico**, mutação irreversível e itens que tocam `salary_engine`/schema/contratos), o Code analisa o prompt contra o **código real ANTES de executar** e **aguarda as decisões do owner** — reportando premissas refutadas com evidência, furos de desenho, réplicas que o escopo criaria, decisões em aberto e riscos de calendário. **Caso de referência: MAN-OFF26-25 (14/08/2026)**, onde o parecer pegou um erro factual (`is_final` não existe no `espn_import_log` — o campo é `status`), um **furo de correção** no predicado proposto (*"existe um final"* prova evento e daria **falso OK** no cenário final-seguido-de-provisória) e uma **réplica** que o escopo criaria (3ª cópia de "a definitiva entrou"); o prompt corrigido produziu o fix certo. ⚠️ **Não duplica o [[MAN-METH-REG]]**: aquele é regra de **entregável da F1** (seção de refutação dentro da diagnose); este é **fase que precede e bloqueia a execução**, e cobre o caso em que **não há F1** — o OFF26-25 foi de registro direto a F2. A F2 deste item edita o `DEV_METHODOLOGY.md` (**transversal** manager/optimizer/predictor) e define os critérios de quando a fase é recomendada — MAN-METH-REG-PARECER | Média | 🔲 |
 | MAN-ESPN12 | Diagnose read-only: onde o fator ×1.2 do ESPN é aplicado — veredito da suspeita central (réplica ×1.2 no client) **negativo**; débito real (a/b/c) registrado na seção como F2 opcional (helper único `adjust_espn` + reponteirar 5 sítios), decisão aguarda o owner — row criada pelo [[O5]] (a seção detalhada existia sem entrada no namespace) | A definir | 🔲 |
@@ -1835,6 +1839,134 @@ por arquivo" teve **1 única ocorrência viva** nos runbooks (`runbook_cowork_li
 corrigida — referência por ID + nota de que ✅ vive no archive); classe **não recorrente** → a
 regra candidata "runbooks referenciam por ID, não por arquivo" não foi registrada (critério do
 prompt: só se recorrente).
+
+---
+
+### M22 — Classificação da temporada regular de 2026 no Manager
+🔲 **Registrado 16/12/2026** (MAN-CLASSIF-2026-REG-F1, diagnose só leitura) — Prioridade **Alta**
+
+**Contexto.** A temporada regular de 2026 terminou na semana 14; playoffs nas semanas 15–17. A
+classificação define os seis times da loteria do rookie draft de 2027 e a ordem dos demais. O
+owner quer gravá-la já.
+
+**Classificação (fixture do SEA26-3, 16/12/2026 13:49 UTC = API ao vivo em 16/12, 12/12 iguais):**
+Tropa da LIDERANÇA 11-3 2045,94 · Pitbull do Samba 10-4 2038,08 · Amigos do Efton Chism III 9-5
+2024,54 · Trust The Process 9-5 1884,46 · AlexTheDawg 8-6 1861,52 · Vila Gugu Fc 6-8 1644,24 ·
+**loteria:** 7º rafaelferreirap 6-8 1644,16 · 8º Cangaceiros da Colina 6-8 1520,34 · 9º Julia
+Mendes 5-9 1739,58 · 10º mongoloides a carreta 5-9 1734,06 · 11º Haliburton Time! 5-9 1617,68 ·
+12º ESPN FANTASY LEAGUE 4-10 1665,90. A 6ª e a 7ª estão separadas por 0,08 ponto (desempate por
+pontos, regulamento 2.3). A chave do Sleeper (3×6, 4×5, byes 1 e 2) confirma a mesma ordem.
+
+**Achados da F1:**
+- **Os totais não andam com os playoffs.** Na liga de 2025, encerrada, `settings.fpts` e W-L do
+  roster batem 12/12 com a soma das semanas 1–14 e 0/12 com 1–17. Para 2026 a prova direta só
+  existe depois que a semana 15 for pontuada (`last_scored_leg` = 15): reler e comparar com a
+  fixture. Consequência: não há risco de perder o dado esperando; 2025 segue legível hoje.
+- **Importação existente usada agora** (ensaio numa cópia temporária, com o id da liga corrente,
+  já que a "liga anterior" do Sleeper é a de 2025 e a tela recusa):
+  - grava só `season_standings` (12 linhas, season 2026, ordem vitórias → pontos, campeão e vice
+    vazios); `app_config` não muda porque `season_closed` já é `true` (ver [[M25]]);
+  - `/league` e `/team/<id>` passam a mostrar campanha, pontos e rank de 2026;
+  - `/offseason`: passo 1 concluído e passo 2 destravado — o sorteio oficial de 2027 fica
+    executável, com os pesos padrão de hoje e as escolhas fixas defeituosas ([[M23]], [[M24]]);
+  - simulação aberta a qualquer logado, com 10 escolhas (11 e 12 faltam sem campeão e vice);
+  - `/picks` e `/api/picks`: 30 picks de 2027 ganham projeção, todas marcadas travadas; a 1ª
+    rodada aparece sob o rótulo "Sorteio (lottery)" sem sorteio; Tropa e Pitbull ficam sem
+    projeção até haver campeão e vice.
+- **Caminho mais seguro:** não usar a importação como está. Gravar por uma ação própria (F2B)
+  que lê a liga corrente ao vivo (a fixture fica como controle de igualdade, não como fonte),
+  só com a temporada regular encerrada (`last_scored_leg` ≥ `playoff_week_start` − 1), sem
+  tocar flag, com campeão e vice vazios, e com os consumidores protegidos antes.
+- **Réplicas da regra** (fronteira loteria × fixos, rodadas 2–3, pesos): `routes/offseason.py`
+  (`DEFAULT_LOTTERY_WEIGHTS`, `_seed_rank` = 13 − seed, `_build_fixed_picks` com 11/12 e o
+  limite do 3º fixos no código, docstring do `run_lottery`); `templates/picks.html:134` e `:144`
+  (texto fixo "1–6" e "7–12 por classificação"); `templates/offseason.html:127` e `:154` (derivam
+  dos pesos, ok); `save_lottery` (N = tamanho do padrão). Rodadas 2–3 e board espelho já usam a
+  fonte única `_build_default_draft_order`. Nenhuma suíte testa loteria ou escolhas fixas.
+
+**Fatias propostas para a F2:**
+- **F2A — regras (antes do sorteio de 2027; idealmente já):** [[M23]] pela regra vigente e
+  [[M24]], com testes da função pura nos 24 cenários; legenda do `/picks` corrige sozinha.
+- **F2B — gravar a classificação da temporada regular:** ação admin dedicada (acima) + [[M25]]
+  (projeção travada só com sorteio travado) + passo 2 e simulação recusando enquanto faltar
+  campeão ou vice. Pode ir ao ar antes da final.
+- **F2C — depois da final (semana 17):** marcar campeão e vice pela chave (`p = 1`) e conferir a
+  ordem 7–12; só então o sorteio oficial.
+
+**Decisões do owner pendentes:** gravar antes da final (F2B) ou só depois; o texto do regulamento
+8.2.4 (cinco pesos, 50/25/12/5/3) e 8.2.5 (sem vaga do vice) diverge da regra praticada e
+vigente — atualização do documento é do comissário.
+
+**Cross-refs:** [[M8]] [[M15]] [[M15-FIX]] [[M16]] [[M19]] [[L4]] [[SEA26-3]] (fixture).
+
+---
+
+### M23 — Escolhas fixas 7–12: defeito e regra vigente
+🔲 **Registrado 16/12/2026** (MAN-CLASSIF-2026-REG-F1) — Prioridade **Alta**
+
+**Regra vigente (confirmada pelo owner em 16/12/2026):** campeão na 12, vice na 11, e os outros
+quatro times de playoff nas escolhas 7 a 10 pela posição na temporada regular, do pior para o
+melhor. Implementação na F2A do [[M22]].
+
+**Defeito (confirmado por reprodução da função real em memória):** `_build_fixed_picks` percorre
+os ranks 6→3 para as escolhas 7→10 sem excluir campeão e vice, e depois põe vice na 11 e campeão
+na 12. Com finalista fora do 1º/2º, um time recebe duas escolhas e outro nenhuma: **22 dos 24**
+cenários possíveis da chave de 2026. O `lock_lottery` aceita (conta 12 linhas) e a projeção
+sobrescreve a duplicata, deixando uma vaga vazia. Em 2025 não apareceu (campeão 1º, vice 2º).
+
+Cenário campeão Amigos do Efton Chism III, vice Tropa da LIDERANÇA:
+
+| Escolha | Código atual | Regra vigente |
+|---|---|---|
+| 7 | Vila Gugu Fc | Vila Gugu Fc |
+| 8 | AlexTheDawg | AlexTheDawg |
+| 9 | Trust The Process | Trust The Process |
+| 10 | **Amigos do Efton Chism III** | Pitbull do Samba |
+| 11 | Tropa da LIDERANÇA | Tropa da LIDERANÇA |
+| 12 | Amigos do Efton Chism III | Amigos do Efton Chism III |
+
+Pitbull do Samba fica sem escolha no código atual.
+
+**Divergência com o regulamento 8.2.5:** o texto dá a 12ª (e 24ª, 36ª) ao campeão e ordena "os
+demais times que chegaram nos playoffs" pela temporada regular, sem vaga do vice. Regra vigente e
+texto diferem em 18 dos 24 cenários (quando o vice não é o melhor não-campeão). O texto do
+`/picks` ("picks 7–12 por classificação na temporada regular") também segue o regulamento, não a
+regra vigente.
+
+---
+
+### M24 — Pesos padrão da loteria: 24/12/6/3/2/1
+🔲 **Registrado 16/12/2026** (MAN-CLASSIF-2026-REG-F1) — Prioridade **Média**
+
+**Decisão do owner (16/12/2026):** 24/12/6/3/2/1 (do 12º ao 7º) é a regra da liga — foi o usado no
+sorteio oficial de 2026 (auditoria de 05/06/2026) — e passa a ser o padrão do sistema.
+
+**Onde está e quem consome:** `routes/offseason.py:37` (`DEFAULT_LOTTERY_WEIGHTS`, comentário
+"soma 96"). Consumidores: `_normalize_weights` (padrão), página `/offseason` (valores iniciais do
+editor, pool e legenda), `run_lottery`/`simulate`/`replace` quando o pedido vem sem pesos,
+`save_lottery` (só o número de seeds), legenda do `/picks` quando não há sorteio canônico da
+temporada do draft, `_build_default_draft_order` (só a quantidade de seeds).
+
+**O que muda:** legenda do `/picks` de 2027 (hoje 52,1/26,0/12,5/5,2/3,1/1,0% → 50,0/25,0/12,5/
+6,3/4,2/2,1%), editor e simulação do `/offseason` (48 bolinhas). **Não muda:** sorteio e
+auditoria de 2026 (gravam `weights_json`/`pool_json` próprios; o verify usa o pool gravado), a
+ordem padrão (depende só de haver 6 seeds). Atualizar CLAUDE.md ("pool 96") junto.
+
+**Divergência com o regulamento 8.2.4:** o texto lista cinco pesos (50/25/12/5/3) para seis times.
+
+---
+
+### M25 — Flags de ciclo `season_closed`/`season_locked` obsoletas
+🔲 **Registrado 16/12/2026** (MAN-CLASSIF-2026-REG-F1) — Prioridade **Média**
+
+**Evidência:** as duas seguem `true` no banco local (retrato de 18/09) e no backup de prod de
+26/08/2026, herdadas do ciclo 2025→2026; o rollover (`routes/offseason.py:788-790`) não as
+regrava. `season_closed` é inócua (só aparece em `/api/offseason/season_flags`; o passo 1 lê a
+existência da classificação). `season_locked` alimenta o "travado" da projeção do `/picks` e do
+`/api/picks` (`routes/picks.py:256`): com a classificação de 2026 gravada, as 30 picks de 2027
+com projeção sairiam como travadas e o `/trades` mostraria "#N" em vez de "~#N", sem sorteio.
+**Proposta (F2B do [[M22]]):** derivar o travado do sorteio da temporada do draft
+(`DraftLotteryResult.locked`), não da flag. Parente do [[L4]].
 
 ---
 

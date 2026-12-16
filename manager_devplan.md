@@ -6808,3 +6808,21 @@ alterado.
 - **Semana 15:** Woody Marks com filete de RB e texto de WR; Caleb Douglas com os dois de WR.
   Mesmos destaques: 40 e 14. Suítes: 42 arquivos, 1221 testes; gate visual 0.
   [[SEA26-3]] segue 🔲.
+
+### MAN-CLASSIF-2026-REG-F1 (16/12/2026) — classificação da temporada regular de 2026 e ordem do draft
+
+- **Registro:** [[M22]] (classificação de 2026), [[M23]] (escolhas fixas), [[M24]] (pesos padrão),
+  [[M25]] (flags de ciclo obsoletas). Diagnose só leitura; importação ensaiada em cópia temporária.
+- **Decisões do owner em 16/12/2026:**
+  - pesos 24/12/6/3/2/1 são a regra da liga e viram o padrão do sistema;
+  - regra VIGENTE das escolhas 7–12 (confirmada na mesma data, deixou de ser proposta): campeão na
+    12, vice na 11, os outros quatro times de playoff nas 7–10 pela posição na temporada regular,
+    do pior para o melhor. Implementação na F2.
+- **Achados:** totais do Sleeper congelados na temporada regular (2025: 12/12 com semanas 1–14);
+  `_build_fixed_picks` duplica/omite times em 22 dos 24 cenários de 2026; a importação existente
+  abriria passo 2, simulação e projeção "travada" sem campeão e vice; legenda do `/picks` de 2027
+  já mostra os pesos antigos; `season_locked` nunca volta a `false`.
+- **Divergências com o regulamento** (decisão do comissário, não do código): 8.2.4 lista cinco
+  pesos 50/25/12/5/3; 8.2.5 não reserva a 11ª ao vice.
+- **F2 proposta:** F2A regras ([[M23]] + [[M24]], com testes); F2B gravação da classificação por
+  ação própria + [[M25]] + recusa do sorteio sem campeão e vice; F2C campeão e vice após a final.
