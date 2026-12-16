@@ -47,6 +47,10 @@ def _texto_supera(s):
     if not s:
         return None
     if s["vazia"]:
+        if s.get("motivo") == confrontos.AUSENCIA_BYE:
+            return f"titular {s['titular']} em bye · {s['vaga']}"
+        if s.get("motivo") == confrontos.AUSENCIA_IR:
+            return f"titular {s['titular']} em IR · {s['vaga']}"
         return f"vaga {s['vaga']} vazia"
     return f"≥ {s['titular']} · {s['vaga']}"
 

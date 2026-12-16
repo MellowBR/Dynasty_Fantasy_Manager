@@ -603,6 +603,100 @@ class TestOrdemDoBanco(unittest.TestCase):
             self.assertEqual(pelo_banco, recalculado)
 
 
+# ── BYE e IR (MAN-SEA26-3-F2B-AJUSTE3) ───────────────────────────────────────
+
+class TestByeIr(unittest.TestCase):
+    JOGAM = {"NE", "GB", "PHI", "SEA"}
+
+    def test_bye_com_evidencia(self):
+        self.assertEqual(c.ausencia("DAL", None, None, self.JOGAM), "BYE")
+        self.assertIsNone(c.ausencia("NE", None, None, self.JOGAM))
+
+    def test_ir(self):
+        self.assertEqual(c.ausencia("NE", "IR", None, self.JOGAM), "IR")
+        self.assertIsNone(c.ausencia("NE", "Out", None, self.JOGAM))
+        self.assertIsNone(c.ausencia("NE", "Questionable", 0.0, self.JOGAM))
+
+    def test_os_dois_prevalece_ir(self):
+        self.assertEqual(c.ausencia("DAL", "IR", None, self.JOGAM), "IR")
+
+    def test_sem_evidencia_nunca_e_bye(self):
+        self.assertIsNone(c.ausencia("DAL", None, None, None))
+        self.assertIsNone(c.times_com_jogo(None))
+        self.assertIsNone(c.times_com_jogo([]))
+        self.assertIsNone(c.times_com_jogo([{"team": "DAL", "opponent": None}]))
+        self.assertIsNone(c.ausencia(None, None, None, self.JOGAM))   # sem time (FA)
+
+    def test_pontuou_nao_e_ausente(self):
+        self.assertIsNone(c.ausencia("DAL", "IR", 7.5, self.JOGAM))
+        self.assertEqual(c.ausencia("DAL", None, 0.0, self.JOGAM), "BYE")
+
+    def test_entrada_sem_adversario_de_time_que_joga_nao_e_bye(self):
+        proj = [{"team": "NE", "opponent": "BUF"}, {"team": "NE", "opponent": None},
+                {"team": "DAL", "opponent": None}]
+        self.assertEqual(c.times_com_jogo(proj), {"NE", "BUF"})
+
+    def test_projecao_ausente_nao_vira_bye_na_montagem(self):
+        r = montar(14, projecoes=None)
+        for x in r["confrontos"]:
+            for l in x["linhas"]:
+                for j in (l["a"], l["b"]):
+                    if j:
+                        self.assertNotEqual(j["ausencia"], "BYE")
+
+    def test_semana14_real(self):
+        r = montar(14)
+        x = next(x for x in r["confrontos"] if 5 in [t["roster_id"] for t in x["times"]])
+        i = [t["roster_id"] for t in x["times"]].index(5)
+        lado_trust = "ab"[1 - i]
+        k = x["linhas"][8][lado_trust]
+        self.assertEqual((k["nome"], k["time_nfl"], k["ausencia"]), ("Brandon Aubrey", "DAL", "BYE"))
+        self.assertEqual([t["pontos_reais"] for t in x["times"]][i], 120.04)
+        self.assertEqual([t["pontos_reais"] for t in x["times"]][1 - i], 146.84)
+        banco = {j["nome"]: j for j in x["reservas"][i]}
+        self.assertEqual((banco["Drake Maye"]["ausencia"], banco["Drake Maye"]["lesao"]),
+                         (None, "Out"))
+        self.assertIsNone(banco["MarShawn Lloyd"]["ausencia"])
+        self.assertEqual(c.times_com_jogo(FIX["semanas"]["14"]["projecoes"]) ^ set(
+            "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN "
+            "NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS".split()), {"ARI", "DAL"})
+
+    def test_titular_em_bye_vira_vaga_vazia_com_motivo(self):
+        tit = _escalacao(K8=dict(_j("Aubrey", "K", 0.0, 0.0), ausencia="BYE"))
+        s = c.titular_superado(_j("R", "K", 6.0), tit, SLOTS, False)
+        self.assertEqual((s["vazia"], s["motivo"], s["titular"], s["vaga"]),
+                         (True, "BYE", "Aubrey", "K"))
+        self.assertIsNone(c.titular_superado(_j("R", "K", 0.0), tit, SLOTS, False))
+        tit = _escalacao(WR3=dict(_j("Lesionado", "WR", 0.0), ausencia="IR"))
+        s = c.titular_superado(_j("R", "WR", 1.0), tit, SLOTS, False)
+        self.assertEqual((s["motivo"], s["titular"]), ("IR", "Lesionado"))
+
+    def test_reserva_em_bye_ou_ir_nunca_destacado(self):
+        tit = _escalacao(K8=None)
+        for motivo in ("BYE", "IR"):
+            r = dict(_j("R", "K", 30.0, 30.0), ausencia=motivo)
+            self.assertIsNone(c.titular_superado(r, tit, SLOTS, False))
+            self.assertIsNone(c.titular_superado(r, tit, SLOTS, True))
+
+    def test_totais_nao_mudam(self):
+        r = montar(14)
+        tot = {t["nome"]: t["pontos_reais"] for x in r["confrontos"] for t in x["times"]}
+        self.assertEqual(tot["Trust The Process"], 146.84)
+        for x in montar(15)["confrontos"]:
+            for i, t in enumerate(x["times"]):
+                vals = [l["ab"[i]]["projecao"] for l in x["linhas"] if l["ab"[i]]]
+                self.assertEqual(t["pontos_projetados"], round(sum(vals), 2))
+
+    def test_destaques_iguais_aos_de_antes(self):
+        """Nas semanas reais, BYE/IR não muda quem é destacado (40 e 14): o único titular
+        ausente (Aubrey, K) não tem kicker reserva no banco do Trust, e nenhum reserva em
+        BYE/IR tinha destaque."""
+        for w, n in ((14, 40), (15, 14)):
+            r = montar(w)
+            self.assertEqual(sum(1 for x in r["confrontos"] for res in x["reservas"]
+                                 for j in res if j["supera"]), n)
+
+
 # ── guardas ──────────────────────────────────────────────────────────────────
 
 class TestGuardas(unittest.TestCase):

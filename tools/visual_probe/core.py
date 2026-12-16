@@ -147,6 +147,26 @@ PAGES = [
                 "espelhada fica fora da geometria (<table> alinha por construção) e "
                 "rola no próprio contêiner; entra no overflow do documento.",
     },
+    {
+        # SEA26-3 AJUSTE3: o cabeçalho com o nome de time mais longo da liga (Amigos do
+        # Efton Chism III) e o projetado maior; mesma fixture, sem rede.
+        "nome": "confrontos_nome_longo",
+        "rota": "/confrontos?semana=15&m=2",
+        "preparo": "confrontos_fixture",
+        "geometria": [".page-header", ".cf-faixa", ".cf-cabecalho"],
+        "anatomia": None,
+        "nota": "SEA26-3: nome de time longo no cabeçalho, ao lado do projetado maior.",
+    },
+    {
+        # SEA26-3 AJUSTE3: semana jogada (real em destaque) com titular em BYE (Brandon
+        # Aubrey, DAL) e reservas em IR, em tom apagado.
+        "nome": "confrontos_s14",
+        "rota": "/confrontos?semana=14&m=4",
+        "preparo": "confrontos_fixture",
+        "geometria": [".page-header", ".cf-faixa", ".cf-cabecalho"],
+        "anatomia": None,
+        "nota": "SEA26-3: semana 14 (real + projetado no cabeçalho, BYE e IR na tabela).",
+    },
 ]
 
 # Preparações conhecidas pelo driver (cli.PREPAROS). Página que pede uma preparação fora

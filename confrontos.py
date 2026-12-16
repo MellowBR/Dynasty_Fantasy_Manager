@@ -178,7 +178,45 @@ def _nome_jogador(sid, pool, pj):
     return nome or str(sid)
 
 
-def _jogador(sid, pontos_jogador, semana_iniciada, proj_por_id, regras, pool, temp):
+AUSENCIA_BYE = "BYE"
+AUSENCIA_IR = "IR"
+
+
+def times_com_jogo(projecoes):
+    """Times da NFL com jogo na semana: todo `team` e `opponent` das entradas de projeção
+    que têm adversário. É a evidência POSITIVA de bye: time fora deste conjunto não joga.
+    Sem projeção, ou sem nenhuma entrada com adversário, devolve None — sem evidência,
+    ninguém é BYE (projeção ausente nunca vira BYE). Entrada sem adversário de um time que
+    joga (jogador fora, sem projeção) NÃO é evidência de bye: medido na semana 14 de 2026,
+    64 entradas sem adversário e só 2 times sem jogo."""
+    jogam = set()
+    for e in projecoes or []:
+        if isinstance(e, dict) and e.get("opponent") and e.get("team"):
+            jogam.update((e["team"], e["opponent"]))
+    return jogam or None
+
+
+def ausencia(time_nfl, lesao, pontos_reais, com_jogo):
+    """Por que o jogador não tem número na semana: "IR", "BYE" ou None.
+
+    - IR: situação de lesão do jogador = "IR" (a mesma fonte do selo de lesão).
+    - BYE: o time dele não está entre os times com jogo (`times_com_jogo`); sem essa
+      evidência, nunca é BYE.
+    - Os dois: prevalece IR (a condição do jogador, que segue depois do bye).
+    - Pontuou na semana (real ≠ 0): jogou, não há ausência — a situação de lesão é a de
+      hoje, não a da semana exibida.
+    """
+    if _num(pontos_reais) and pontos_reais != 0:
+        return None
+    if lesao == "IR":
+        return AUSENCIA_IR
+    if com_jogo is not None and time_nfl and time_nfl not in com_jogo:
+        return AUSENCIA_BYE
+    return None
+
+
+def _jogador(sid, pontos_jogador, semana_iniciada, proj_por_id, regras, pool, temp,
+             com_jogo=None):
     if sid in (None, SLOT_VAZIO, ""):
         return None
     pj = (proj_por_id or {}).get(sid)
@@ -192,15 +230,19 @@ def _jogador(sid, pontos_jogador, semana_iniciada, proj_por_id, regras, pool, te
         v = (pontos_jogador or {}).get(sid)
         real = round(float(v), 2) if _num(v) else 0.0
     t = (temp or {}).get(sid) or {}
+    time_nfl = (pj or {}).get("team") or pl.get("team") or pp.get("team")
+    # lesão: a da projeção é a mais fresca (vem junto, a cada leitura); o pool é
+    # o cache semanal.
+    lesao = pl.get("injury_status") if pj is not None else pp.get("injury_status")
     return {
         "sleeper_id": str(sid),
         "nome": _nome_jogador(sid, pool, pj),
         "posicao": pp.get("position") or pl.get("position"),
-        "time_nfl": (pj or {}).get("team") or pl.get("team") or pp.get("team"),
+        "time_nfl": time_nfl,
         "adversario": (pj or {}).get("opponent"),
-        # lesão: a da projeção é a mais fresca (vem junto, a cada leitura); o pool é
-        # o cache semanal.
-        "lesao": pl.get("injury_status") if pj is not None else pp.get("injury_status"),
+        "lesao": lesao,
+        # BYE/IR: rótulo no lugar dos números; os números seguem (os totais não mudam).
+        "ausencia": ausencia(time_nfl, lesao, real, com_jogo),
         "pontos_reais": real,
         "projecao": projecao,
         "media": t.get("media"),
@@ -260,29 +302,34 @@ def titular_superado(reserva, titulares, slots, semana_iniciada):
     igual — ou None.
 
     Comparáveis: as vagas em que a posição do reserva é elegível. Vaga vazia conta se o
-    reserva tem número maior que zero (e é a preferida); entre titulares, o de menor
-    número. Reserva sem número, ou titular sem número, não entra. Igualdade em zero não
+    reserva tem número maior que zero (e é a preferida); titular em BYE ou IR conta como
+    vaga vazia, com o motivo. Entre titulares, o de menor número. Reserva sem número, ou
+    titular sem número, não entra; reserva em BYE ou IR nunca. Igualdade em zero não
     conta (os dois sem pontos não é "superar"). Devolve {vaga, indice, titular,
-    numero_titular, numero_reserva, vazia}.
+    numero_titular, numero_reserva, vazia, motivo} — `motivo` é None, "BYE" ou "IR".
     """
+    if reserva is None or reserva.get("ausencia"):
+        return None
     r = numero_comparado(reserva, semana_iniciada)
-    if r is None or reserva is None:
+    if r is None:
         return None
     melhor = None
     for i, (vaga, t) in enumerate(zip(slots, titulares)):
         if not elegivel(reserva.get("posicao"), vaga):
             continue
-        if t is None:
+        if t is None or t.get("ausencia"):
             if r > 0:
-                return {"vaga": vaga, "indice": i, "titular": None,
-                        "numero_titular": None, "numero_reserva": r, "vazia": True}
+                return {"vaga": vaga, "indice": i, "titular": t and t["nome"],
+                        "numero_titular": None, "numero_reserva": r, "vazia": True,
+                        "motivo": t and t["ausencia"]}
             continue
         n = numero_comparado(t, semana_iniciada)
         if n is None or not (r > n or (r == n and r != 0)):
             continue
         if melhor is None or n < melhor["numero_titular"]:
             melhor = {"vaga": vaga, "indice": i, "titular": t["nome"],
-                      "numero_titular": n, "numero_reserva": r, "vazia": False}
+                      "numero_titular": n, "numero_reserva": r, "vazia": False,
+                      "motivo": None}
     return melhor
 
 
@@ -302,15 +349,16 @@ def ordenar_reservas(reservas, semana_iniciada):
     return sorted(reservas, key=chave)
 
 
-def _lado(m, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok):
+def _lado(m, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok,
+          com_jogo=None):
     starters = list(m.get("starters") or [])
     starters += [SLOT_VAZIO] * (len(slots) - len(starters))
     pts = m.get("players_points") or {}
-    titulares = [_jogador(sid, pts, semana_iniciada, proj_por_id, regras, pool, temp)
-                 for sid in starters[:len(slots)]]
+    titulares = [_jogador(sid, pts, semana_iniciada, proj_por_id, regras, pool, temp,
+                          com_jogo) for sid in starters[:len(slots)]]
     em_campo = {s for s in starters if s not in (None, SLOT_VAZIO, "")}
-    reservas = [_jogador(sid, pts, semana_iniciada, proj_por_id, regras, pool, temp)
-                for sid in (m.get("players") or []) if sid not in em_campo]
+    reservas = [_jogador(sid, pts, semana_iniciada, proj_por_id, regras, pool, temp,
+                         com_jogo) for sid in (m.get("players") or []) if sid not in em_campo]
     reservas = ordenar_reservas(reservas, semana_iniciada)
     for j in reservas:
         j["supera"] = titular_superado(j, titulares, slots, semana_iniciada)
@@ -347,6 +395,7 @@ def montar_semana(semana, league, users, rosters, matchups, winners=None,
         if isinstance(e, dict) and e.get("player_id") is not None:
             proj_por_id[str(e["player_id"])] = e
     proj_ok = bool(proj_por_id) and regras is not None
+    com_jogo = times_com_jogo(projecoes)
     temp = resumo_temporada(temporada, regras, pool, proj_por_id)
 
     rosters_por_id = {_to_int(r.get("roster_id")): r for r in rosters or []}
@@ -373,8 +422,10 @@ def montar_semana(semana, league, users, rosters, matchups, winners=None,
         b = lados[1] if len(lados) > 1 else {"roster_id": None}
         ra, rb = _to_int(a.get("roster_id")), _to_int(b.get("roster_id"))
         chave, colocacao = classificar_confronto(rodada, ra, rb, winners, losers)
-        la = _lado(a, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok)
-        lb = _lado(b, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok)
+        la = _lado(a, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok,
+                   com_jogo)
+        lb = _lado(b, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok,
+                   com_jogo)
         linhas = []
         for i, slot in enumerate(slots):
             ja, jb = la[0][i], lb[0][i]

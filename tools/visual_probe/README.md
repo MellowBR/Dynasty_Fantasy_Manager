@@ -66,6 +66,9 @@ nascida de um defeito que a anterior **aprovou**:
     rede pela fixture congelada da fatia 1 (semana 15, antes dos jogos) — sem rede e sem banco.
     Controle positivo medido: com a faixa rolando na horizontal (CSS anterior), 54 achados de
     transbordo e exit 1; com a faixa que quebra em linhas, verde.
+    AJUSTE3 (16/12/2026): mais duas visões da mesma tela com a fixture —
+    `confrontos_nome_longo` (nome de time mais longo no cabeçalho) e `confrontos_s14`
+    (semana jogada, com titular em BYE e reservas em IR).
   - **Fora:** `/trades` (9 fetches) — não pedido; mesma receita quando for.
 
 `--list` imprime a cobertura vigente e a justificativa de cada largura.

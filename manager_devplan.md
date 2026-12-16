@@ -6764,3 +6764,21 @@ alterado.
   Spann-Ford 0, Raridon 0, Ferguson 0 · K Smack 5.3.
 - **Destaques:** mesmos jogadores (40 na semana 14, 14 na 15). Suítes: 42 arquivos, 1197 testes;
   gate visual 0 achados. [[SEA26-3]] segue 🔲.
+
+### MAN-SEA26-3-F2B-AJUSTE3 (16/12/2026) — projetado maior no cabeçalho; BYE e IR
+
+- **Onde vivia:** "sem número" em `confrontos._jogador` (projeção None sem entrada; 0.0 com
+  `stats` vazio; real 0.0 fora de `players_points`); lesão também em `_jogador` (`lesao`), e a rota
+  só faz a sigla.
+- **Cabeçalho:** projetado de 0,78rem para 1,25rem em negrito (41% → 66% do real); celular, 71%.
+  Nome longo quebra em vez de cortar.
+- **Núcleo:** `times_com_jogo` (evidência positiva de bye), `ausencia` (IR pelo status de lesão;
+  BYE pelo time fora dos times com jogo; IR prevalece; quem pontuou não é ausente);
+  `titular_superado` trata titular ausente como vaga vazia com motivo e nunca destaca reserva
+  ausente. A rota compõe o texto; o template troca número por rótulo.
+- **IR pelo status, não pela vaga da liga:** a vaga marcaria 2 "Out" como IR e perderia 13 IR no
+  banco (medido ao vivo).
+- **Semana 14:** Brandon Aubrey (K, Trust) = BYE; totais 120.04 e 146.84 inalterados; Maye
+  (Out) e Lloyd (sem status) não são BYE nem IR — premissa corrigida.
+- **Destaques:** 40 e 14, mesmos jogadores. Suítes: 42 arquivos, 1211 testes; gate visual 0
+  (duas visões novas na sonda). [[SEA26-3]] segue 🔲.

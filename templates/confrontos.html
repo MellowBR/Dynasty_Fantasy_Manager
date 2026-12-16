@@ -5,6 +5,9 @@
 {#- SEA26-3 fatia 2: box score de confronto. Só exibe o que a rota montou; nenhuma conta
     aqui (totais, vantagens e rankings vêm do núcleo `confrontos`). -#}
 {% macro pts(v) -%}{% if v is none %}—{% else %}{{ '%.2f'|format(v) }}{% endif %}{%- endmacro %}
+{#- BYE/IR: o núcleo decide (`ausencia`); aqui só troca o número pelo rótulo. -#}
+{% macro pts_jog(j, v) -%}{% if j and j.ausencia %}<span class="cf-ausencia">{{ j.ausencia }}</span>{% else %}{{ pts(v) }}{% endif %}{%- endmacro %}
+{% macro aus(j) -%}{% if j and j.ausencia %} cf-ausente{% endif %}{%- endmacro %}
 {% macro media(v) -%}{% if v is none %}—{% else %}{{ '%.1f'|format(v) }}{% endif %}{%- endmacro %}
 {% macro num(v) -%}{% if v is none %}—{% else %}{{ v }}{% endif %}{%- endmacro %}
 
@@ -20,21 +23,21 @@
 {%- endmacro %}
 
 {% macro lado_a(j, vant) -%}
-<td class="cf-jog{% if j and j.supera_texto %} cf-supera{% endif %}">{{ jogador_celula(j) }}</td>
+<td class="cf-jog{% if j and j.supera_texto %} cf-supera{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
 <td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
 <td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
 <td class="cf-num">{{ media(j.media if j else none) }}</td>
-<td class="cf-num cf-proj{% if not iniciada and vant == 'a' %} cf-melhor{% endif %}">{{ pts(j.projecao if j else none) }}</td>
-<td class="cf-num cf-real{% if iniciada and vant == 'a' %} cf-melhor{% endif %}">{{ pts(j.pontos_reais if j else none) }}</td>
+<td class="cf-num cf-proj{% if not iniciada and vant == 'a' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.projecao if j else none) }}</td>
+<td class="cf-num cf-real{% if iniciada and vant == 'a' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.pontos_reais if j else none) }}</td>
 {%- endmacro %}
 
 {% macro lado_b(j, vant) -%}
-<td class="cf-num cf-real{% if iniciada and vant == 'b' %} cf-melhor{% endif %}">{{ pts(j.pontos_reais if j else none) }}</td>
-<td class="cf-num cf-proj{% if not iniciada and vant == 'b' %} cf-melhor{% endif %}">{{ pts(j.projecao if j else none) }}</td>
+<td class="cf-num cf-real{% if iniciada and vant == 'b' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.pontos_reais if j else none) }}</td>
+<td class="cf-num cf-proj{% if not iniciada and vant == 'b' %} cf-melhor{% endif %}{{ aus(j) }}">{{ pts_jog(j, j.projecao if j else none) }}</td>
 <td class="cf-num">{{ media(j.media if j else none) }}</td>
 <td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
 <td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
-<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera{% endif %}">{{ jogador_celula(j) }}</td>
+<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera{% endif %}{{ aus(j) }}">{{ jogador_celula(j) }}</td>
 {%- endmacro %}
 
 {% macro marca(v) -%}
@@ -117,7 +120,7 @@
           antes dos jogos), projetado sempre na posição menor. -#}
       <div class="cf-time-pts">
         <div class="cf-total-real" title="Total real dos titulares">{{ pts(t.pontos_reais) }}</div>
-        <div class="cf-total-proj" title="Total projetado dos titulares">projetado {{ pts(t.pontos_projetados) }}{% if not t.projecao_completa and t.pontos_projetados is not none %} (parcial){% endif %}</div>
+        <div class="cf-total-proj" title="Total projetado dos titulares"><span class="cf-total-proj-rot">projetado</span> <span class="cf-total-proj-num">{{ pts(t.pontos_projetados) }}</span>{% if not t.projecao_completa and t.pontos_projetados is not none %} <span class="cf-total-proj-rot">(parcial)</span>{% endif %}</div>
       </div>
     </div>
     {% if loop.first %}<div class="cf-vs">{{ confronto.rotulo }}<br>{{ marca(confronto.vantagem) }}</div>{% endif %}
@@ -163,7 +166,7 @@
       {% endif %}
     </table>
   </div>
-  <p class="cf-nota">Projeção da plataforma (Sleeper) pontuada pela regra da liga · PRK e Méd: temporada até aqui, pela regra da liga · ◀ ▶ marcam quem tem o maior número na linha ({% if iniciada %}pontos reais{% else %}projeção{% endif %}) · reserva destacado: número maior ou igual ao de um titular que ele poderia substituir.</p>
+  <p class="cf-nota">Projeção da plataforma (Sleeper) pontuada pela regra da liga · PRK e Méd: temporada até aqui, pela regra da liga · ◀ ▶ marcam quem tem o maior número na linha ({% if iniciada %}pontos reais{% else %}projeção{% endif %}) · reserva destacado: número maior ou igual ao de um titular que ele poderia substituir · BYE: o time não joga na semana · IR: jogador na lista de lesionados (conta zero no total).</p>
 </section>
 {% elif not avisos %}
 <div class="alert alert-info">Nenhum confronto nesta semana.</div>

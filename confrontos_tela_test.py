@@ -119,6 +119,8 @@ def destaques_reservas(html):
 
 
 def _f(x):
+    if x in ("BYE", "IR"):
+        return 0.0                                   # rótulo no lugar do número; conta zero
     return None if x == "—" else float(x)
 
 
@@ -383,6 +385,32 @@ class TestAjusteOwner(_Base):
         nomes = [_texto(x) for x in re.findall(r'<span class="cf-nome">(.*?)</span>', corpo)]
         self.assertLess(nomes.index("Ted Hurst"), nomes.index("Germie Bernard"))
         self.assertLess(nomes.index("Drake Maye"), nomes.index("Tank Bigsby"))
+
+    def test_semana14_bye_ir_no_html(self):
+        html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
+        self.assertEqual(destaques(html), ["120.04", "146.84"])     # totais não mudam
+        linhas = linhas_titulares(html)
+        k = linhas[8]                                 # vaga K: Trust The Process (lado b)
+        lado_b = k.split('<td class="cf-slot">')[1]
+        self.assertIn("Brandon Aubrey", lado_b)
+        self.assertEqual(lado_b.count('<span class="cf-ausencia">BYE</span>'), 2)
+        self.assertEqual(lado_b.count("cf-ausente"), 3)            # nome, real e projeção
+        self.assertNotIn("0.00", re.sub(r"<td class=\"cf-num\">.*?</td>", "", lado_b))
+        corpo = html.split('<tbody class="cf-reservas">')[1]
+        self.assertGreater(corpo.count('<span class="cf-ausencia">IR</span>'), 0)
+        # Maye (Out) e Lloyd (sem status) não são BYE nem IR: o NE e o GB jogam.
+        for nome in ("Drake Maye", "MarShawn Lloyd"):
+            linha = next(l for l in corpo.split("<tr ") if nome in l)
+            lado = linha.split('<td class="cf-slot">')[0 if linha.index(nome) <
+                                                       linha.index('cf-slot"') else 1]
+            self.assertNotIn("cf-ausencia", lado)
+
+    def test_projetado_com_numero_maior_no_mesmo_lugar(self):
+        for qs in ("?semana=14", "?semana=15"):
+            html = self.abrir(qs)
+            self.assertEqual(len(re.findall(r'class="cf-total-proj-num"', html)), 2)
+            cab = html.split('class="cf-cabecalho"')[1].split('class="cf-tabela-wrap"')[0]
+            self.assertLess(cab.index("cf-total-real"), cab.index("cf-total-proj"))
 
     def test_template_nao_ordena(self):
         src = (ROOT / "templates" / "confrontos.html").read_text(encoding="utf-8")

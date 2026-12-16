@@ -2834,11 +2834,14 @@ a.player-name:hover {
 .cf-time-2 { flex-direction: row-reverse; text-align: right; }
 .cf-avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; object-fit: cover; font-size: 1.2rem; }
 .cf-time-txt { min-width: 0; flex: 1 1 auto; }
-.cf-time-nome { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-time-nome { font-weight: 700; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }   /* nome longo quebra em vez de cortar (AJUSTE3) */
 .cf-time-campanha { color: var(--text-dim); font-size: .82rem; }
 .cf-time-pts { flex-shrink: 0; }
 .cf-total-real { font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.cf-total-proj { color: var(--text-dim); font-size: .78rem; font-variant-numeric: tabular-nums; }
+/* AJUSTE3 (owner, 16/12): projetado maior (1.25rem = 66% do real), ainda abaixo dele. */
+.cf-total-proj { color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cf-total-proj-num { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+.cf-total-proj-rot { font-size: .78rem; }
 .cf-vs { text-align: center; color: var(--text-dim); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
 .cf-tabela-wrap { overflow-x: auto; }
 .cf-tabela { width: 100%; border-collapse: collapse; font-size: .84rem; }
@@ -2866,10 +2869,15 @@ a.player-name:hover {
 .cf-linha-reserva td.cf-supera { opacity: 1; box-shadow: inset 3px 0 0 var(--yellow); background: rgba(245,158,11,.07); }
 .cf-linha-reserva td.cf-jog-b.cf-supera { box-shadow: inset -3px 0 0 var(--yellow); }
 .cf-supera-txt { display: block; color: var(--yellow); font-size: .72rem; font-weight: 600; }
+/* BYE/IR (AJUSTE3): tom apagado no nome e nos números; o selo de lesão mantém a cor. */
+.cf-tabela td.cf-ausente, .cf-tabela td.cf-ausente .cf-nome, .cf-tabela td.cf-ausente .cf-meta { color: var(--text-muted); }
+.cf-tabela td.cf-ausente.cf-melhor { color: var(--text-muted); font-weight: 400; }
+.cf-ausencia { font-size: .7rem; font-weight: 700; letter-spacing: .05em; color: var(--text-dim); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
 .cf-nota { color: var(--text-dim); font-size: .75rem; margin-top: .8rem; }
 @media (max-width: 720px) {
   .cf-cabecalho { grid-template-columns: 1fr; }
   .cf-time-2 { flex-direction: row; text-align: left; }
   .cf-total-real { font-size: 1.4rem; }
+  .cf-total-proj-num { font-size: 1rem; }
   .cf-vs .cf-marca { display: none; }   /* times empilhados: seta lateral enganaria */
 }

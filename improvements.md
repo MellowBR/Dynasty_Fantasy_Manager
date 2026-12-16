@@ -1,11 +1,11 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 16/12/2026-pt29 (sessão **MAN-SEA26-3-F2B-AJUSTE3**, **código + template + CSS + docs — zero schema, banco, sync e salary_engine**). **[[SEA26-3]]** (segue 🔲): projetado do cabeçalho de 0,78rem para 1,25rem (66% do real); BYE só com evidência positiva (time fora dos times com jogo na semana) e IR pelo status de lesão do jogador, os dois no lugar dos números e em tom apagado; titular em BYE/IR vira vaga vazia para o destaque do banco, e reserva em BYE/IR nunca é destacado. Destaques seguem 40 e 14. Premissa corrigida: Maye (Out) e Lloyd (sem status) não são BYE nem IR. Suítes: 42 arquivos, 1211 testes; gate visual 0.
 > Atualizado em: 16/12/2026-pt28 (sessão **MAN-SEA26-3-F2B-AJUSTE2**, **código + CSS + docs — zero schema, banco, sync e salary_engine**). **[[SEA26-3]]** (segue 🔲): linhas alternadas nas tabelas de titulares e reservas, sem competir com os destaques; banco ordenado por posição (QB, RB, WR, TE, K, DEF) e, dentro dela, pelo maior número (projeção antes, real depois), regra no núcleo `confrontos.ordenar_reservas`. Destaques nos mesmos jogadores (40 na semana 14, 14 na 15). Owner confirmou: zero × zero não gera destaque. Suítes: 42 arquivos, 1197 testes; gate visual 0.
 > Atualizado em: 16/12/2026-pt27 (sessão **MAN-SEA26-3-F2B-AJUSTE**, **código + template + CSS + docs — zero schema, banco, sync e salary_engine**). **[[SEA26-3]]**: smoke do owner em produção ✅ 16/12 (`eb9a4c9`). Dois ajustes pedidos por ele: o cabeçalho passa a ter o total real em destaque (traço antes dos jogos) e o projetado sempre embaixo; reservas com número maior ou igual ao de um titular que poderiam substituir ficam destacados, citando titular e vaga (regra no núcleo: elegibilidade por vaga, número real ou projeção). 40 destaques na semana 14 e 14 na 15. Suítes: 42 arquivos, 1187 testes; gate visual 0. Segue 🔲 até a segunda versão.
 > Atualizado em: 16/12/2026-pt26 (sessão **MAN-SEA26-3-F2B**, **código + template + CSS + docs — zero schema, banco, sync e salary_engine**). Fatia 2 do **[[SEA26-3]]** (segue 🔲 até o smoke do owner): `/confrontos` para qualquer usuário logado, no modelo do box score — faixa com principal antes da consolação e folgas pelo nome, cabeçalho com avatar, campanha e totais, tabela espelhada por slot com adversário, PRK, média, projeção e real, reservas, carimbo e "Atualizar". Leitura única do Sleeper (`confrontos_leitura.py`, reusa `BASE_URL` e `LEAGUE_ID`) com cache curto, limite de tempo e degradação com aviso. 32 testes novos; gate visual 0 achados (controle positivo: 54). Abertura: 0,37 s frio, 0,10 s quente. Suítes: 42 arquivos, 1169 testes.
 > Atualizado em: 16/12/2026-pt25 (sessão **MAN-SEA26-3-F2A**, **código + fixture + docs — zero rota, template, JS, CSS, schema e banco**). Fatia 1 do **[[SEA26-3]]** (segue 🔲): núcleo puro `confrontos.py` monta os confrontos da semana (chave principal × consolação × folga, titulares por slot com projeção pela regra da liga, vantagem por posição, totais, reservas), com fixture congelada das semanas 14 e 15 e 37 testes. Adversário e média entram; PRK é calculado (a fonte só tem o PPR, diferente em 22/118). Premissa da F1 corrigida: projeção × `pts_ppr` difere até 0,06 (fumble) e até 0,99 no kicker. Suítes: 41 arquivos, 1137 testes.
-> Atualizado em: 16/12/2026-pt24 (sessão **MAN-SEA26-3-REFINE**, **docs-only — zero código, schema, banco e ignore**). Recorte da tela de confrontos registrado no **[[SEA26-3]]** a partir da MAN-SEA26-3-F1: entregue **antes** do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper com cache curto, projeção pela fonte medida, acesso para logados; duas exceções declaradas (página que faz rede; liga fixa pela constante), cada uma com a condição que a desfaz; primeira e segunda versão e três fatias; **meta: smoke em prod até 22/12/2026** para a gravação de 23/12 (semana 16). SEA26-1 e o bloco da campanha registram a mudança de ordem. **[[OPS2]]** ✅ 16/12/2026 (freeze funcionou em 18/08). Abertos: 76 → 75.
 > 📁 Entradas anteriores em **`improvements_sessions.md`** (133 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
@@ -215,7 +215,7 @@
 | OFF26-47 | **Verificação: 8 jogadores com aquisição `unknown` (18/11) × 0 em revisão pendente no painel (19/11)** — sids 12634, 12491, 13297, 13333, 7562, 12961, 5119, 11593; a consulta só de leitura para o owner está na seção. Só registro, sem diagnose — MAN-OFF26-42-CLOSE | Baixa | 🔲 |
 | SEA26-1 | **Cadastro de ligas/participantes + ingestão de confrontos via Sleeper** — base da campanha [[SEA26]]: ligas configuráveis (id, plataforma, tipo **confrontos × guilhotina**, semanas de playoff e formato da chave), **mapa usuário↔time POR LIGA** (⚠️ os participantes diferem entre ligas, e o `User.team_id` de hoje é **um** time só — [[M12]]/[[M17]]), leitura de matchups por semana + resultado (quem venceu; quem foi eliminado). **Só Sleeper** (Dynasty e Chopp); ESPN entra pelo gate do [[SEA26-4]]. Tabelas **aditivas** — ⛔ zero efeito em cap/contrato/salário e no `dynasty.db` que o Optimizer lê. **Absorve [[L2]]** — MAN-SEA26-REG | Alta | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-2 | **Pick'em semanal (as 3 ligas)** — regras **fechadas pelo owner em 09/09/2026** e transcritas na seção: palpite no vencedor de cada confronto (6/semana; playoffs 15–17 só chave de cima, 2+2+1) e, no Chopp, no **eliminado** (semanas 1–12); 1 ponto por confronto; Chopp vale nº de sobreviventes com **mínimo 3**; tetos **89/89/81**. ⭐ **Aritmética conferida nesta sessão — fecha, e DERIVA dois fatos que o enunciado não declarava**: temporada regular = **semanas 1–14** (único valor que dá 89) e **Chopp não tem palpite de confronto** (81 = só eliminações). Lock único no **kickoff do 1º jogo da semana** (molde da urna [[OFF26-10]]: lock por horário, sem revelação antes do lock); ranking por liga + geral (soma das 3, teto **259**, só quem joga as três, sem prêmio); desempate: acertos em playoffs → acertos na semana mais recente; backfill manual da semana 1 marcado como backfill. Depende do [[SEA26-1]] — MAN-SEA26-REG | Alta | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
-| SEA26-3 | **Tela de confrontos para o podcast** — escalações lado a lado por confronto, pontos reais e **projeção da própria plataforma** (Sleeper), legível em desktop; a MESMA tela alimenta o palpite do [[SEA26-2]] (uma superfície, dois usos). Depende do [[SEA26-1]] — MAN-SEA26-REG **16/12 (MAN-SEA26-3-REFINE):** entregue antes do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper; meta de smoke em prod 22/12/2026 | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve · **16/12 (MAN-SEA26-3-F2A):** fatia 1 entregue — núcleo puro `confrontos.py` + 37 testes; adversário, média e PRK (calculado) entram · **16/12 (MAN-SEA26-3-F2B):** fatia 2 entregue — `/confrontos` para logados, leitura ao vivo com cache; aguarda o smoke do owner · **16/12:** ✅ smoke do owner aprovado (`eb9a4c9`); ajuste MAN-SEA26-3-F2B-AJUSTE (real em destaque no cabeçalho, reservas que superam titulares); segue 🔲 até a segunda versão · **16/12 (AJUSTE2):** linhas alternadas e banco por posição; zero × zero sem destaque confirmado pelo owner |
+| SEA26-3 | **Tela de confrontos para o podcast** — escalações lado a lado por confronto, pontos reais e **projeção da própria plataforma** (Sleeper), legível em desktop; a MESMA tela alimenta o palpite do [[SEA26-2]] (uma superfície, dois usos). Depende do [[SEA26-1]] — MAN-SEA26-REG **16/12 (MAN-SEA26-3-REFINE):** entregue antes do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper; meta de smoke em prod 22/12/2026 | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve · **16/12 (MAN-SEA26-3-F2A):** fatia 1 entregue — núcleo puro `confrontos.py` + 37 testes; adversário, média e PRK (calculado) entram · **16/12 (MAN-SEA26-3-F2B):** fatia 2 entregue — `/confrontos` para logados, leitura ao vivo com cache; aguarda o smoke do owner · **16/12:** ✅ smoke do owner aprovado (`eb9a4c9`); ajuste MAN-SEA26-3-F2B-AJUSTE (real em destaque no cabeçalho, reservas que superam titulares); segue 🔲 até a segunda versão · **16/12 (AJUSTE2):** linhas alternadas e banco por posição; zero × zero sem destaque confirmado pelo owner · **16/12 (AJUSTE3):** projetado maior no cabeçalho; BYE (evidência positiva) e IR (status de lesão) no lugar dos números, em tom apagado |
 | SEA26-4 | **Probe ESPN (op, read-only)** — a API de fantasy da ESPN responde **a partir do Render**? Via biblioteca `espn-api` (cwendt94), cookies **SWID/ESPN_S2** de liga privada em **variável de ambiente, ⛔ nunca no repo**. Veredito esperado: viável no servidor × exige coleta local + rota de ingestão. ⚠️ **[[E3]] é evidência ADJACENTE, não o mesmo caso**: lá o bloqueio é do **site/PDF** da ESPN ao IP de datacenter; aqui é **outro host e outra autenticação** — precedente de risco, não conclusão. **GATE** da inclusão da liga ESPN em [[SEA26-1]]/[[SEA26-2]]/[[SEA26-3]] — MAN-SEA26-REG | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-5 | **Cruzamento de fontes de projeção** (Sleeper × ESPN × externa) na tela do [[SEA26-3]] — ⛔ **explicitamente FORA do caminho crítico do pick'em**. Depende do [[SEA26-3]] e do [[SEA26-4]] — MAN-SEA26-REG | Baixa | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 
@@ -7824,6 +7824,46 @@ do Sleeper (o owner compara três jogadores no smoke).
   conjunto, não só a contagem).
 - **Testes:** `confrontos_test.py` 50 → 58 e `confrontos_tela_test.py` 37 → 39. Gate visual com 0
   achados nas 4 larguras.
+
+#### Projetado maior, BYE e IR (16/12/2026, MAN-SEA26-3-F2B-AJUSTE3)
+
+- **Cabeçalho:** o número do projetado passou de 0,78rem para **1,25rem** em negrito (de 41% para
+  66% do real, que é 1,9rem). No celular: 1,0rem contra 1,4rem (71%). O rótulo "projetado" segue
+  em 0,78rem. Continua no mesmo lugar, abaixo do real. Nome de time longo agora quebra em duas
+  linhas em vez de ser cortado.
+- **BYE:** o jogador mostra "BYE" no lugar dos números de projeção e de pontos quando o time dele
+  não está entre os times com jogo na semana (`confrontos.times_com_jogo`: todo time e adversário
+  das entradas de projeção que têm adversário).
+  - **Evidência positiva:** sem projeção, ou sem nenhuma entrada com adversário, ninguém é BYE.
+  - Medido: uma entrada sem adversário **não** prova bye. Na semana 14 há 64 entradas assim e só
+    2 times sem jogo (ARI, DAL).
+- **IR — fonte:** a **situação de lesão do jogador** (`injury_status` = "IR"), a mesma fonte do
+  selo de lesão (projeção, mais fresca; senão o pool). A vaga de IR da liga (`reserve`) foi
+  descartada, pelos dados medidos ao vivo em 16/12:
+  - ela marcaria como IR 2 jogadores que estão só "Out";
+  - ela deixaria de fora 13 jogadores com status IR que estão no banco.
+  - Além disso, a vaga não vem no `matchups`; exigiria cruzar com `rosters`, que é o estado de
+    hoje, não o da semana.
+- **Os dois:** prevalece **IR** (a condição do jogador, que segue depois do bye).
+- **Jogou, não é ausente:** se o jogador pontuou na semana (real ≠ 0), não há rótulo, porque a
+  situação de lesão é a de hoje, não a da semana exibida.
+- **Tom apagado** no nome e nos números, em titulares e reservas. O selo de lesão mantém a cor; o
+  amarelo do reserva destacado e o verde do número vencedor não se confundem com o apagado.
+- **Totais não mudam:** BYE e IR seguem contando zero.
+- **Banco:** titular em BYE ou IR conta como vaga vazia ("titular <nome> em bye · <vaga>" /
+  "... em IR · <vaga>"); reserva em BYE ou IR nunca é destacado. Regra em
+  `confrontos.ausencia` e `titular_superado`; o template só troca o número pelo rótulo.
+- **Destaques nas semanas reais:** continuam **40 e 14**, nos mesmos jogadores.
+  - O único titular ausente (Brandon Aubrey, K do Trust, BYE na semana 14) não tem kicker reserva
+    no banco do Trust.
+  - Nenhum reserva em BYE ou IR tinha destaque antes.
+- **Premissa corrigida:** Drake Maye e MarShawn Lloyd **não** são BYE nem IR na semana 14, porque
+  o NE e o GB jogam.
+  - Maye está "Out" (tornozelo), já com o selo "O".
+  - Lloyd não tem status, e a fonte devolve a projeção vazia.
+  - Os dois seguem com 0.00. Rotular "Out" e "sem projeção" é decisão do owner, não feita.
+- **Testes:** `confrontos_test.py` 58 → 70 e `confrontos_tela_test.py` 39 → 41. Sonda com duas
+  visões novas (`confrontos_nome_longo`, `confrontos_s14`), 0 achados.
 
 **Cross-refs:** [[SEA26-1]] (convergência, não mais dependência técnica — ver o recorte acima), [[SEA26-2]] (o palpite que ela alimenta), [[SEA26-5]]
 (o cruzamento de projeções que ela receberia depois), [[L1]]/[[L3]] (precedentes de tela de liga).
