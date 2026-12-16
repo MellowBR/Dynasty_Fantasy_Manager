@@ -6826,3 +6826,20 @@ alterado.
   pesos 50/25/12/5/3; 8.2.5 não reserva a 11ª ao vice.
 - **F2 proposta:** F2A regras ([[M23]] + [[M24]], com testes); F2B gravação da classificação por
   ação própria + [[M25]] + recusa do sorteio sem campeão e vice; F2C campeão e vice após a final.
+
+### MAN-M23-M24-F2 (16/12/2026) — escolhas fixas pela regra vigente e pesos padrão da loteria
+
+- **[[M23]]:** `_build_fixed_picks` segue a regra vigente (campeão 12, vice 11, demais 7–10 pela
+  temporada regular, do pior para o melhor). Sem campeão e vice, ou em caso não coberto pela
+  regra, as fixas saem provisórias (`provisional`), pela temporada regular; a projeção não as
+  trava, a simulação as marca e o sorteio oficial recusa com 409 — decisão desta sessão para que
+  a ordem provisória não seja gravada como oficial.
+- **[[M24]]:** padrão 24/12/6/3/2/1 em fonte única; legenda do `/picks` com arredondamento meio
+  para cima (6,3%), igual ao editor do `/offseason`.
+- **Réplicas tocadas:** `_build_fixed_picks`, `DEFAULT_LOTTERY_WEIGHTS` e comentário, docstring
+  do `run_lottery`, textos do `/picks`, exibição dos fixos no JS do `/offseason`, CLAUDE.md.
+  **Ficam:** `_seed_rank` (tamanho da liga), `save_lottery` (nº de seeds), `offseason.html:127`
+  e `:154` (já derivados), pool/sorteio/hash/verificação (sorteio de 2026), `board_mirror`.
+- **Não feito, por decisão do owner:** gravação da classificação de 2026 ([[M22]]) e [[M25]],
+  na intertemporada.
+- Suíte nova `loteria_ordem_test.py` (21). Suítes: 43 arquivos, 1242 testes; gate visual 0.

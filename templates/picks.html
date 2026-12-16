@@ -37,7 +37,7 @@
            data-pick-id="{{ pick.id }}"
            title="Season {{ pick.season }} · Round {{ pick.round }} · Original: {{ pick.original_team_name }} · Atual: {{ dono }}">
         <div class="draft-order-position">{{ rnd }}.{{ '%02d' % entry.position }}</div>
-        <div class="draft-order-team">{{ dono }}</div>
+        <div class="draft-order-team">{{ dono }}{% if entry.provisional %} <span class="tag tag-prov" title="Ordem provisória: campeão e vice ainda não definidos">prov.</span>{% endif %}</div>
         {% if pick.traded_away %}
         <div class="draft-order-via">via {{ pick.original_team_name }}</div>
         {% endif %}
@@ -131,7 +131,8 @@
 <!-- Lottery odds -->
 <div class="card">
   <h2 class="card-title">🎰 Lottery Odds — 1ª Rodada</h2>
-  <p class="text-dim" style="margin-bottom:.75rem">Equipes não-playoff disputam picks 1–6 via lottery.</p>
+  {%- set n_lot = lottery_odds|length %}
+  <p class="text-dim" style="margin-bottom:.75rem">Equipes não-playoff disputam as picks 1–{{ n_lot }} via lottery.</p>
   <table class="data-table" style="max-width:360px">
     <thead><tr><th>Posição (não-playoff)</th><th>Bolinhas</th><th>Odds</th></tr></thead>
     <tbody>
@@ -141,7 +142,8 @@
     </tbody>
   </table>
   <p class="text-dim" style="margin-top:.75rem;font-size:.82rem">
-    Equipes de playoff: picks 7–12 por classificação na temporada regular. Campeão = 12ª pick.
+    Equipes de playoff: campeão na 12ª pick, vice na 11ª e os demais nas picks {{ n_lot + 1 }}–10, pela classificação da temporada regular, do pior para o melhor.
+    Até a final, a ordem dessas picks é provisória (só pela temporada regular).
   </p>
 </div>
 

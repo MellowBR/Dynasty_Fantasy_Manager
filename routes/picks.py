@@ -12,6 +12,14 @@ picks_bp = Blueprint("picks", __name__)
 PICK_SEASONS = [2025, 2026, 2027, 2028]
 PICK_ROUNDS = [1, 2, 3]
 
+def _pct_meio_para_cima(weight, total):
+    """Percentual com uma casa, meio para cima — o mesmo número que o `toFixed(1)` do
+    editor do /offseason mostra (3/48 = 6,25 → 6,3; o `round` do Python daria 6,2)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    v = Decimal(str(weight)) * 100 / Decimal(str(total))
+    return float(v.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
 def _build_lottery_odds(weights=None):
     """M15: legenda de odds derivada de pesos (pct = peso/total — nunca hardcoded).
     M15-FIX: audit-first — quando há audit canônica da draft_season, passa-se o
@@ -26,7 +34,7 @@ def _build_lottery_odds(weights=None):
         odds[seed_idx] = {
             "label": f"{_seed_rank(seed_idx)}º lugar",
             "weight": weight,
-            "pct": round(weight * 100.0 / total, 1) if total else 0,
+            "pct": _pct_meio_para_cima(weight, total) if total else 0,
         }
     return odds
 
@@ -110,6 +118,7 @@ def picks_page():
                         'team_name': teams_by_id[team_id].name,
                         'pick': pick_obj,
                         'locked': proj_data['locked'],
+                        'provisional': proj_data.get('provisional', False),
                     })
             if not picks_in_round:
                 continue
@@ -200,10 +209,12 @@ def api_picks():
         if pos_info:
             d["projected_pick"] = pos_info["pick_number"]
             d["projection_locked"] = pos_info["locked"]
+            d["projection_provisional"] = pos_info.get("provisional", False)
             p.projected_pick = pos_info["pick_number"]
         else:
             d["projected_pick"] = None
             d["projection_locked"] = False
+            d["projection_provisional"] = False
         sid = pick_sleeper_id(p, current_season, values_map)
         d["dynasty_value"] = resolve_asset_value(values_map, sid)
         # T3: picks têm redraft=0 sempre (puro futuro). Mantém key explícito para simetria.
@@ -303,14 +314,17 @@ def _apply_standings_order(proj: dict, standings_season: int,
     if not standings:
         return
 
-    for pick_num, team_id, team_name in _build_default_draft_order(standings):
+    # M23: escolha fixa provisória (sem campeão e vice) nunca sai como travada.
+    for pick_num, team_id, team_name, prov in _build_default_draft_order(
+            standings, with_status=True):
         tid = _resolve_tid(team_id, team_name, name_to_id)
         if tid is None:
             continue
         for rnd in PICK_ROUNDS:
             proj[(draft_season, rnd, tid)] = {
                 "pick_number": pick_num,
-                "locked": locked,
+                "locked": locked and not prov,
+                "provisional": prov,
             }
 
 
@@ -331,19 +345,22 @@ def _apply_lottery_with_standings_tail(proj, lottery_rows, standings_season,
         proj[(draft_season, 1, tid)] = {
             "pick_number": lr.pick_number,
             "locked": lr.locked,
+            "provisional": False,
         }
     # R2/R3 = standings invertido (lottery não se aplica aos rounds seguintes)
     standings = SeasonStandings.query.filter_by(season=standings_season)\
         .order_by(SeasonStandings.rank).all()
     tail_rounds = [r for r in PICK_ROUNDS if r != 1]
-    for pick_num, team_id, team_name in _build_default_draft_order(standings):
+    for pick_num, team_id, team_name, prov in _build_default_draft_order(
+            standings, with_status=True):
         tid = _resolve_tid(team_id, team_name, name_to_id)
         if tid is None:
             continue
         for rnd in tail_rounds:
             proj[(draft_season, rnd, tid)] = {
                 "pick_number": pick_num,
-                "locked": tail_locked,
+                "locked": tail_locked and not prov,
+                "provisional": prov,
             }
 
 

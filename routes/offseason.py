@@ -32,9 +32,12 @@ SLEEPER_BASE = "https://api.sleeper.app/v1"
 # ── M15: fonte única da configuração do lottery ───────────────────────────────
 # seed_idx → peso (bolinhas). seed 1 = 12º (pior); seed N = (13 - N)º colocado.
 # Decisão da liga 05/06/2026: 6 seeds — o 7º colocado entra com 1 bolinha.
-# Soma = 96 (não fecha em 100, por decisão da liga). TODOS os pontos do lottery
-# (pool, simulação, persistência, fronteira, legendas, paleta) derivam daqui.
-DEFAULT_LOTTERY_WEIGHTS = {1: 50, 2: 25, 3: 12, 4: 5, 5: 3, 6: 1}
+# M24 (owner, 16/12/2026): o padrão é 24/12/6/3/2/1 (soma 48), a regra da liga e o
+# conjunto do sorteio oficial de 2026. Os pesos seguem editáveis por execução; isto é
+# só o valor inicial. TODOS os pontos do lottery (pool, simulação, persistência,
+# fronteira, legendas, paleta) derivam daqui. Sorteios já gravados guardam os próprios
+# pesos e pool (`LotteryAudit`) e não dependem deste valor.
+DEFAULT_LOTTERY_WEIGHTS = {1: 24, 2: 12, 3: 6, 4: 3, 5: 2, 6: 1}
 
 
 def _normalize_weights(weights):
@@ -120,33 +123,58 @@ def _build_lottery_pool(standings, weights=None):
     return pool
 
 
+def _playoff_finalists(playoff, standings):
+    """(campeão, vice) entre os times de playoff, ou None quando a regra vigente não se
+    aplica: finalistas ainda desconhecidos, só um marcado, mais de um de cada, o mesmo
+    time nos dois papéis ou finalista fora dos times de playoff. Esses casos não são
+    decididos aqui (regra de liga): a ordem sai provisória."""
+    champions = [s for s in standings if s.is_champion]
+    runners = [s for s in standings if s.is_runner_up]
+    if len(champions) != 1 or len(runners) != 1:
+        return None
+    champ, vice = champions[0], runners[0]
+    in_playoff = {id(s) for s in playoff}
+    if champ is vice or id(champ) not in in_playoff or id(vice) not in in_playoff:
+        return None
+    return champ, vice
+
+
 def _build_fixed_picks(standings, num_lottery_seeds):
-    """Picks fixos por standings, começando logo após os picks do lottery.
-    Ranks (pior_fora_do_lottery)…3 viram picks; vice = pick 11, campeão = pick 12.
-    Só o limiar lottery/standings muda com num_lottery_seeds; 11/12 são fixos.
-    Ex (6 seeds): ranks 6,5,4,3 → picks 7,8,9,10; vice→11; campeão→12."""
-    by_rank = {s.rank: s for s in standings}
-    worst_lottery_rank = 13 - num_lottery_seeds  # 6 seeds → 7 (pior fora = rank 6)
-    fixed = []
-    pick_num = num_lottery_seeds + 1
-    for rank in range(worst_lottery_rank - 1, 2, -1):  # 6 seeds → [6,5,4,3]
-        s = by_rank.get(rank)
-        if s:
-            fixed.append({"pick_number": pick_num, "team_name": s.team_name,
-                          "team_id": s.team_id, "source": "standings"})
-        pick_num += 1
-    runner_up = next((s for s in standings if s.is_runner_up), None)
-    champion = next((s for s in standings if s.is_champion), None)
-    if runner_up:
-        fixed.append({"pick_number": 11, "team_name": runner_up.team_name,
-                      "team_id": runner_up.team_id, "source": "standings"})
-    if champion:
-        fixed.append({"pick_number": 12, "team_name": champion.team_name,
-                      "team_id": champion.team_id, "source": "standings"})
-    return fixed
+    """Picks fixos (os times fora do lottery), logo após os picks do lottery.
+
+    M23 — regra vigente (owner, 16/12/2026): campeão na última escolha, vice na
+    penúltima, e os demais times de playoff nas anteriores pela posição na temporada
+    regular, do pior para o melhor. Ex (6 seeds): 7–10 = demais por rank decrescente,
+    11 = vice, 12 = campeão. Cada time aparece uma única vez.
+
+    Enquanto campeão e vice não forem conhecidos (ou nos casos que a regra não cobre —
+    `_playoff_finalists`), a ordem é a da temporada regular, do pior para o melhor, e
+    cada pick sai com `provisional: True`. Quem persiste ordem oficial recusa
+    provisória (`run_lottery`/`replace`); quem projeta a exibe como não travada."""
+    lottery_ranks = {_seed_rank(i) for i in range(1, num_lottery_seeds + 1)}
+    playoff = sorted((s for s in standings if s.rank not in lottery_ranks),
+                     key=lambda s: -s.rank)                     # do pior para o melhor
+    finalists = _playoff_finalists(playoff, standings)
+    if finalists:
+        champ, vice = finalists
+        order = [s for s in playoff if s is not champ and s is not vice] + [vice, champ]
+    else:
+        order = playoff
+    return [{"pick_number": num_lottery_seeds + 1 + i, "team_name": s.team_name,
+             "team_id": s.team_id, "source": "standings",
+             "provisional": finalists is None}
+            for i, s in enumerate(order)]
 
 
-def _build_default_draft_order(standings, weights=None):
+def fixed_order_is_provisional(standings, weights=None):
+    """True quando as escolhas fixas ainda são provisórias (sem campeão e vice válidos).
+    Mesma decisão de `_build_fixed_picks` — não há segunda definição."""
+    pool = _build_lottery_pool(standings, weights)
+    fixed = _build_fixed_picks(standings, len(pool))
+    return any(f["provisional"] for f in fixed)
+
+
+def _build_default_draft_order(standings, weights=None, with_status=False):
     """Ordem completa picks 1-12 por standings, SEM sorteio real (fallback de
     projeção quando não há lottery). Picks 1..N = seeds (rank 13-seed, worst
     first); picks N+1..12 = fixos. Mesma fonte/fronteira do sorteio real.
@@ -154,18 +182,22 @@ def _build_default_draft_order(standings, weights=None):
     S3: retorna [(pick_number, team_id, team_name), ...] — o `team_id` é a chave
     estável do join da projeção; o `team_name` fica só como rótulo. Não altera o
     sorteio nem a auditoria (M8): `_build_lottery_pool`/`_build_fixed_picks`, que
-    alimentam o `pool_json` congelado, seguem intocados."""
+    alimentam o `pool_json` congelado, seguem intocados.
+
+    M23: com `with_status=True` cada item ganha um 4º campo, `provisional` (True nas
+    escolhas fixas enquanto campeão e vice não forem conhecidos — `_build_fixed_picks`);
+    sem o parâmetro a forma é a de sempre (3 campos)."""
     w = _normalize_weights(weights)
     by_rank = {s.rank: s for s in standings}
     order = []
     for seed_idx in sorted(w.keys()):
         s = by_rank.get(_seed_rank(seed_idx))
         if s:
-            order.append((seed_idx, s.team_id, s.team_name))
+            order.append((seed_idx, s.team_id, s.team_name, False))
     num_seeds = len(order) if order else len(w)
     for f in _build_fixed_picks(standings, num_seeds):
-        order.append((f["pick_number"], f["team_id"], f["team_name"]))
-    return order
+        order.append((f["pick_number"], f["team_id"], f["team_name"], f["provisional"]))
+    return order if with_status else [o[:3] for o in order]
 
 
 # ── Helper: step status ─────────────────────────────────────────────────────
@@ -418,11 +450,14 @@ def run_lottery():
     """
     Run weighted lottery for picks 1..N and assign fixed picks N+1..12.
     M15: N = nº de seeds (default 6 — inclui o 7º colocado com 1 bolinha).
-    Draft order rules (6 seeds):
+    Draft order rules (6 seeds) — M23, regra vigente (owner, 16/12/2026):
       Picks 1-6:   Lottery among 7th-12th place (worst teams)
-      Picks 7-10:  6th-3rd place (fixed; 6th → pick 7, etc.)
+      Picks 7-10:  os outros quatro times de playoff, pela temporada regular, do pior
+                   para o melhor (campeão e vice fora)
       Pick 11:     Runner-up
       Pick 12:     Champion
+    Recusa (409) enquanto campeão e vice não forem conhecidos: a ordem fixa seria
+    provisória e ficaria gravada como oficial (`fixed_order_is_provisional`).
     """
     # M8: block duplicate official execution — force /replace with reason
     season = get_current_season()
@@ -440,6 +475,11 @@ def run_lottery():
         .order_by(SeasonStandings.rank).all()
     if len(standings) < 12:
         return jsonify({"error": f"Standings incompletos ({len(standings)} times)"}), 400
+    if fixed_order_is_provisional(standings, weights):
+        return jsonify({"error": "Campeão e vice ainda não estão definidos na classificação: "
+                                 "a ordem das escolhas fixas é provisória e o sorteio "
+                                 "oficial não pode ser gravado.",
+                        "blocked_by": "ordem_fixa_provisoria"}), 409
 
     audit, all_results = _execute_lottery_and_persist(
         season=season,
@@ -520,11 +560,17 @@ def lottery_replace():
     if len(standings) < 12:
         return jsonify({"error": f"Standings incompletos ({len(standings)} times)"}), 400
 
+    weights = data.get("weights", DEFAULT_LOTTERY_WEIGHTS)
+    if fixed_order_is_provisional(standings, weights):
+        return jsonify({"error": "Campeão e vice ainda não estão definidos na classificação: "
+                                 "a ordem das escolhas fixas é provisória e o sorteio "
+                                 "oficial não pode ser gravado.",
+                        "blocked_by": "ordem_fixa_provisoria"}), 409
+
     # Demote previous
     prev_audit.is_canonical = False
     db.session.add(prev_audit)
 
-    weights = data.get("weights", DEFAULT_LOTTERY_WEIGHTS)
     audit, all_results = _execute_lottery_and_persist(
         season=season,
         draft_season=draft_season,

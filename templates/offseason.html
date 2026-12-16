@@ -676,7 +676,11 @@ function revealWinner(pick) {
 function finishStagedReveal() {
   // Picks 6-12 aparecem de uma vez
   stagedState.fixed.forEach(r => {
-    stagedState.tbody.innerHTML += `<tr><td><strong>${r.pick_number}</strong></td><td>${r.team_name}</td><td><span class="tag tag-current">standings</span></td></tr>`;
+    // M23: sem campeão e vice, a ordem fixa é provisória (marcada pelo servidor).
+    const origem = r.provisional
+      ? '<span class="tag tag-prov" title="Campeão e vice ainda não definidos">standings · provisória</span>'
+      : '<span class="tag tag-current">standings</span>';
+    stagedState.tbody.innerHTML += `<tr><td><strong>${r.pick_number}</strong></td><td>${r.team_name}</td><td>${origem}</td></tr>`;
   });
 
   // Esconde botão "Sortear Pick"
