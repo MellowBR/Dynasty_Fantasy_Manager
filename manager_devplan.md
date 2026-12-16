@@ -6675,3 +6675,23 @@ alterado.
 - **Observações de campo:** [[OFF26-34]] (Harrison Jr. e Lloyd como "Startup Auction") e
   [[OFF26-46]] (segundo caso de timeline fora de ordem, Caleb Williams).
 - **Contagens:** abertos 87 → 76 (67 🔲 e 9 ⚠️); seções ativas 87 → 76.
+
+### MAN-SEA26-3-REFINE (16/12/2026) — recorte da tela de confrontos para os playoffs de 2026 (docs-only)
+
+- **Base:** MAN-SEA26-3-F1 (16/12, somente leitura): a tela é viável só com a API pública do
+  Sleeper, sem tabela nova; chave principal × consolação pelo `winners_bracket`/`losers_bracket`
+  da rodada; projeção disponível por caminho público sem autenticação, mas não documentado
+  (fonte rotowire, cobertura 283/283, bate com `pts_ppr` pela regra da liga).
+- **Decisões do owner:** [[SEA26-3]] entregue **antes** do [[SEA26-1]], só para a Dynasty SB;
+  página busca o Sleeper ao abrir, com cache curto e degradação com aviso; liga fixa pela
+  constante; tela funciona sem projeção; acesso para logados; podcast gravado na quarta antes dos
+  jogos (projeção é o conteúdo principal); **meta de smoke em prod até 22/12/2026** para a
+  gravação de 23/12 (semana 16); layout pelo box score da ESPN que o grupo usa.
+- **Exceções declaradas desta fase:** (1) página que faz rede, desfeita se os confrontos passarem a
+  ser ingeridos; (2) liga fixa pela constante, desfeita quando o SEA26-1 for construído.
+- **Primeira versão, segunda versão (alvo semana 17) e três fatias** (núcleo puro com fixtures das
+  semanas 14 e 15; rota e tela; complementos) registradas na seção. SEA26-1 e o bloco da campanha
+  registram a mudança de ordem; status e prioridades da SEA26 intocados.
+- **[[OPS2]] ✅ 16/12/2026:** o owner confirmou que o freeze do sync funcionou no uso real de
+  18/08/2026, na montagem manual dos rookies no Sleeper. Seção migrada ao archive.
+- **Contagens:** abertos 76 → 75; Status Rápido 202 rows.

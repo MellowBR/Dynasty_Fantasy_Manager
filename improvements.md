@@ -1,11 +1,11 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 16/12/2026-pt24 (sessão **MAN-SEA26-3-REFINE**, **docs-only — zero código, schema, banco e ignore**). Recorte da tela de confrontos registrado no **[[SEA26-3]]** a partir da MAN-SEA26-3-F1: entregue **antes** do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper com cache curto, projeção pela fonte medida, acesso para logados; duas exceções declaradas (página que faz rede; liga fixa pela constante), cada uma com a condição que a desfaz; primeira e segunda versão e três fatias; **meta: smoke em prod até 22/12/2026** para a gravação de 23/12 (semana 16). SEA26-1 e o bloco da campanha registram a mudança de ordem. **[[OPS2]]** ✅ 16/12/2026 (freeze funcionou em 18/08). Abertos: 76 → 75.
 > Atualizado em: 16/12/2026-pt23 (sessão **MAN-CLOSE-LOTE-1612-B**, **docs-only — zero código, schema, banco e ignore**). Segundo lote do fechamento, pelas respostas do owner e duas capturas de produção: **[[F8]], [[OFF26-7]], [[M17]], [[UX13]], [[IR-CLEANUP]], [[OFF26-4]], [[OFF26-25]], [[DP1]], [[MAN-AUTH1]], [[OFF26-8]]** e, por absorção conferida, **[[OFF26-14]]** ✅ 16/12/2026. [[OFF26-20]] mantido ⚠️ (a captura não satisfaz o critério de smoke). [[OFF26-22]], [[E5]], [[UX19]] e [[F9]] seguem ⚠️ com reteste anotado; SEA26-1 a 5 seguem 🔲 para 2027; [[M20]] desbloqueado. Abertos: 87 → 76 (67 🔲 e 9 ⚠️).
 > Atualizado em: 16/12/2026-pt22 (sessão **MAN-CLOSE-LOTE-1612**, **docs-only — zero código, schema, banco e ignore**). Fechamento por evidência de seis itens, depois do levantamento MAN-CLOSE-LOTE-F1 e da consulta à cópia local do banco de produção (estado de 18/09): **[[OFF26-11]]**, **[[OFF26-24]]**, **[[OFF26-41]]**, **[[OFF26-32]]**, **[[E2]]** e **[[E3]]** ✅ 16/12/2026, seções migradas ao archive. Correções registradas: a população do board foi em 21/08 (não 22/08); o runner do OFF26-32 rodou em 25/08 às 14:14, depois do texto "nunca executado". Abertos: 93 → 87 (69 🔲 e 18 ⚠️). As demais respostas do owner ficam para um segundo lote.
 > Atualizado em: 15/12/2026-pt21 (sessão **MAN-OPS1-REG**, **docs-only — zero código, template, CSS, schema, banco, ignore e objetos do git**). Fatia de proteção do **[[OPS1]]** encerrada (item segue 🔲). Correção do MAN-OPS1-PARECER: o perfil da ferramenta entrou no commit `a161bdf` (incidente de 11/08, force-push), que segue acessível no GitHub pelo hash. Medição do planejamento: 0 logins, 16 cookies cifrados (13 do Sleeper, nenhum de sessão), 1 token de notificações expirado em 18/08/2026. Owner: sem troca de senha, sem pedido ao GitHub, sem limpeza dos objetos soltos locais.
 > Atualizado em: 15/12/2026-pt20 (sessão **MAN-OPS1-F2A**, **`.gitignore` + docs — zero código, template, CSS, schema e banco**). Fatia destacada do **[[OPS1]]** (segue 🔲): `.phantom_board_profile/` ignorado em qualquer profundidade; sobra do perfil na raiz (11/08, 135 MB) apagada; pasta viva de `tools/phantom_board/` intocada. Limpeza dos objetos soltos do `.git` **parada para decisão do owner**: há um stash descartado de 10/08 (`a7cdb5a`) e blobs que não são do perfil.
-> Atualizado em: 15/12/2026-pt19 (sessão **MAN-C7-REG**, **docs-only — zero código, template, CSS, schema e banco**). Decisão do owner sobre a renovação registrada no **[[C7]]** (status 🔲 e prioridade Média mantidos): renovar ou não é flag por jogador; o não renovado vai ao Auction; vencimento e renovação estimada no planejador e na página do jogador, sem colunas de vários anos; retomar depois do rollover de 2027, primeiro uso no rollover de 2028. Questões em aberto listadas sem arbítrio. Cross-refs mínimos em [[F16]] e [[OFF26-19]]. Divergências anotadas no C7: o aviso do roster e a seção do OFF26-19 falam em "renovar ou cortar"; gatilho do C7 (semana 13 de 2027) compatível com retomar depois do rollover de 2027.
 > 📁 Entradas anteriores em **`improvements_sessions.md`** (133 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
@@ -190,7 +190,7 @@
 | O5 | Quitação da dívida O3 + auditor poka-yoke do backlog: reancorar sub-seções `###` órfãs, migrar seções ✅ ao archive, `tools/backlog_audit.py` (stdlib, read-only, exit ≠ 0) como **gate do checklist de fim de sessão** — MAN-O5-REG/MAN-O5 | Média | ✅ 13/08/2026 (mesma sessão, precedente O3 de self-aplicação: reorg íntegra por asserts de máquina + auditor demonstrado nos dois sentidos — ativo pós-limpeza exit 0, backup pré-limpeza exit 1 com 83 violações; **zero seções ✅ de item existiam para migrar** — a baseline externa leu marcos ✅ internos de itens abertos; 42 headings reancorados sob o [[OFF26-20]]; detalhe no archive) |
 | MAN-AUTH1 | **Login OAuth não oferece seletor de contas Google — usuário com sessão Google não-cadastrada cai em 403 sem saída** — relato do owner (Murilo, WhatsApp, 17/08): no PC do trabalho o clique em login **não pergunta qual conta**; o Google autentica direto com a sessão ativa do navegador (email corporativo, fora do `users.csv`) e a rota devolve **403**. O `/logout` do app **não muda nada** (encerra a sessão Flask, não a do Google), então o usuário fica **preso no loop**: reentrar reautentica a mesma conta errada. Workaround em uso: **aba anônima**. Bug de **UX de autenticação** na camada [[X1b]] (Google OpenID Connect via authlib) — não é permissão nem cadastro (a conta certa existe). ⛔ **Nenhuma direção arbitrada e nada verificado contra o código neste registro** (o parâmetro de autorização, a página do 403 e o alcance do `/logout` são perguntas da F1) — **F1 obrigatória antes de F2**. **F1 17/08 (MAN-AUTH1-F1, read-only):** hipótese **confirmada por medição** — a chamada de [auth.py:61](routes/auth.py#L61) não passa `prompt` nem `login_hint` (authlib só mescla `authorize_params` + kwargs, ambos vazios), e o redirect sai com `client_id·nonce·redirect_uri·response_type·scope·state`. **Sítio único, zero réplicas** (o único link em todo o app é [login.html:8](templates/login.html#L8)). O 403 media pior que o relatado: **sem o email**, sem link de login **e sem link de logout** (a navbar esconde o menu para anônimo), e a única frase acionável — *"fale com o administrador"* — **aponta o remédio errado** (a conta certa existe). **Ciclo de 3 saltos medido:** 403 → *Voltar ao Início* → `/` → 302 `/login` → botão → 403. `/logout` é **inerte por 3 motivos independentes** (o rejeitado **nunca foi logado** — o 403 retorna antes do `login_user`; não tocaria a sessão Google; e o link nem aparece). ⛔ **Premissa "11 owners entram com 1 clique" DESLOCADA:** `remember=True` + `REMEMBER_COOKIE_DURATION` default **365 dias** ⇒ o caminho diário é **zero clique no fluxo OAuth** — forçar o seletor só custa no caminho **frio**. ⛔ Armadilha registrada: **não** levar ao logout do Google (desconectaria a máquina inteira). **F2 17/08 (MAN-AUTH1-F2 — direção A+C do owner):** (**A**) `prompt="select_account"` no sítio único; (**C**) template próprio `login_denied.html` — nomeia **qual** email foi rejeitado, explica em 2 frases que a causa provável é a sessão do navegador, oferece **"Entrar com outra conta"** (que reentra no fluxo e agora abre o seletor) e rebaixa o *"fale com o administrador"* ao **caso residual** correto. ⛔ `error.html` genérico intacto (segue servindo 404/500 e `admin_required`); zero mudança em sessão/cookie/permissões. Smoke **sobre as rotas reais** (cópia do banco, sem rede): `prompt=select_account` na URL do `/login/google`; 403 exibindo email + explicação + botão, **sem** criar sessão para o rejeitado; caminho feliz logando e emitindo o `remember_token` como antes. ⭐ A medição ad-hoc da tela nova (o gate do [[O7]] **não a alcança** — não há rota sem OAuth) **pegou transbordo a 390px** com email corporativo longo, fechado no nascimento — MAN-AUTH1-REG/**MAN-AUTH1-F1**/**MAN-AUTH1-F2** | Média | ✅ 16/12/2026 (MAN-CLOSE-LOTE-1612-B — o owner não sabe se o seletor de contas foi visto, mas o acesso do usuário afetado funcionou) |
 | MAN-AUTH2 | **`next` morto no callback OAuth (cheiro de open redirect se populado) + deep link descartado no `unauthorized_handler`** — dois comportamentos da mesma cadeia: (1) [auth.py:36](routes/auth.py#L36) redireciona o anônimo a `/login` **sem preservar o destino** ⇒ quem abre um link profundo cai na home depois de logar (**medido na F1**: `GET /team/1` → `Location: /login`, sem `next`); (2) [auth.py:88](routes/auth.py#L88) lê `request.args.get("next", ...)` no callback, mas **o redirect do Google não carrega esse parâmetro** — o `next` **nunca chega populado** pelo fluxo real ⇒ **código morto**, e se algum dia passasse a chegar seria `next` **não validado** (destino externo aceito sem checagem — cheiro de **open redirect**). ⚠️ **Natureza dupla, e as duas metades são independentes:** limpeza de código morto **com validação defensiva** (higiene, não muda comportamento observável) × **decisão de produto opcional** — restaurar o deep link ponta a ponta **ou** assumir a home como destino fixo e apagar o resto. Achado de **carona da [[MAN-AUTH1]]-F1** (seção *achados fora do escopo*), não registrado na hora por restrição daquele prompt. ⛔ **Nenhuma direção arbitrada** — MAN-AUTH2-REG | Baixa | 🔲 |
-| OPS2 | **Freeze administrativo de sync (janela de operação manual no Sleeper)** — durante operação manual nos rosters (caso de estreia: draft replay do OFF26-30, 18/08), um sync fotografaria o estado transitório (36 como dropados) — sujeira em folha/keeper sheet na semana de cortes. Lição [[OFF26-23]]: **o sistema recusa, não depende da disciplina dos 3 admins**. Flag `sync_frozen` (AppConfig, molde das season flags) + `POST /api/admin/sync_freeze` (admin, liga/desliga manual — **sem TTL, sem auto-destrave**, por decisão de escopo) + **guarda-helper única** `sync_freeze_reason()` consultada pelas DUAS entradas de motor: `run_sync` (recusa **antes de qualquer I/O** — zero rede, zero SyncLog) e `_sync_trades` (o backfill chama direto, sem passar pelo run_sync — mapeado e coberto pelo mesmo helper, nenhuma réplica por porta). Botão da navbar recebe **409 com mensagem acionável** (o banner existente a exibe); card do `/admin` ganha estado 🧊 + toggle. Boot do app degrada gracioso (payload com zeros). `sync_freeze_test.py` (6: recusa pré-I/O com sentinela de rede, 2ª entrada, destravado-passa, toggle, 409 da porta, 403 sem admin); smoke real: congelar → botão 409 + backfill frozen → destravar → sync roda. Gate [[O7]] exit 0 (diff toca admin.html). ⚠️ **ID: o prompt veio MAN-OPS1-*, mas OPS1 é a higiene do working tree (14/08)** — nasceu OPS2, colisão registrada — MAN-OPS1-REG-F2 | Alta | ⚠️ **no ar — smoke de prod = primeiro uso real no leilão de 24/08** (decisão 19/08; a operação de 18/08 correu sem expor janela de sync) |
+| OPS2 | **Freeze administrativo de sync (janela de operação manual no Sleeper)** — durante operação manual nos rosters (caso de estreia: draft replay do OFF26-30, 18/08), um sync fotografaria o estado transitório (36 como dropados) — sujeira em folha/keeper sheet na semana de cortes. Lição [[OFF26-23]]: **o sistema recusa, não depende da disciplina dos 3 admins**. Flag `sync_frozen` (AppConfig, molde das season flags) + `POST /api/admin/sync_freeze` (admin, liga/desliga manual — **sem TTL, sem auto-destrave**, por decisão de escopo) + **guarda-helper única** `sync_freeze_reason()` consultada pelas DUAS entradas de motor: `run_sync` (recusa **antes de qualquer I/O** — zero rede, zero SyncLog) e `_sync_trades` (o backfill chama direto, sem passar pelo run_sync — mapeado e coberto pelo mesmo helper, nenhuma réplica por porta). Botão da navbar recebe **409 com mensagem acionável** (o banner existente a exibe); card do `/admin` ganha estado 🧊 + toggle. Boot do app degrada gracioso (payload com zeros). `sync_freeze_test.py` (6: recusa pré-I/O com sentinela de rede, 2ª entrada, destravado-passa, toggle, 409 da porta, 403 sem admin); smoke real: congelar → botão 409 + backfill frozen → destravar → sync roda. Gate [[O7]] exit 0 (diff toca admin.html). ⚠️ **ID: o prompt veio MAN-OPS1-*, mas OPS1 é a higiene do working tree (14/08)** — nasceu OPS2, colisão registrada — MAN-OPS1-REG-F2 | Alta | ✅ 16/12/2026 (MAN-SEA26-3-REFINE — confirmação do owner: o freeze funcionou no uso real de 18/08/2026, na montagem manual dos rookies no Sleeper) |
 | O6 | Split do backlog por campanha: `improvements_off26.md` receberia as seções OFF26-* verbatim (pertencimento por prefixo), Status Rápido segue ÚNICO no ativo, auditor valida a união — **rota CANDIDATA, não decidida**. F1 read-only 13/08: família OFF26 = **49,9% do ativo** (236,3 KB / 13 seções, 8🔲/5⚠️, zero ✅); partição por prefixo tem 3 classes de resíduo; ~97% da família tem fechamento previsto 18–24/08 → **recomendação: NÃO executar agora; re-medir pós-26/08** (sunset natural) e decidir com números; **decisões do owner 13/08 (MAN-O6-REFINE):** split adiado (gate = re-medição pós-26/08) · **B implementada** (leitura seletiva no CLAUDE.md — motivação: consumo de token do Code, não navegação humana) · **D aceita** (OFF27 nasce em arquivo de campanha próprio + retrofit do auditor, 1ª sessão pós-campanha) — MAN-O6-REG/MAN-O6-F1/MAN-O6-REFINE | Média | 🔲 (gate: re-medição pós-26/08) |
 | UX29 | **Fusão do roster principal com o detalhe de time numa superfície única** (Opção 3 da F1 do [[UX28]]) — uma só tela de time, com "Meu Roster" virando o caso particular do time do usuário; o cap projector fica como **ferramenta separada** de chegada parametrizada. A Opção 1 (decidida no [[UX28]]) é **subconjunto aproveitado integralmente** por este item: a chegada por parâmetro e as três saídas continuam válidas — só o destino de "roster completo" muda, passando a ser a superfície fundida. **Absorção dos itens de paridade (medida, não assumida):** [[UX17]] **dissolve** (sem duas telas não há pergunta de paridade); [[UX24]] **NÃO desaparece** — o rótulo "Proj `current+1`" segue errado pós-rollover independentemente de quantas telas o exibem, e a fusão só reduz o trabalho de 2 sítios para 1 (⚠️ correção da própria F1, que dizia "absorvidos ou descartados" para os dois). **Questão aberta do item: id × nome na URL canônica** (o `/team/<id>` é por id, o `?team=` do roster é por nome — ver refutação 5 da F1). Custo **alto**: converge 7 entradas de uma superfície + 4 da outra, mexe em redirect de login, páginas de erro e navbar. Risco declarado: **perda de informação por silêncio** (lição do [[UX4]]-b) — a F1 lista o que é exclusivo de cada tela — MAN-UX28-REG-DECISOES | Baixa | 🔲 |
 | UX30 | **Cenário de rookies do cap projector não é reiniciado ao trocar de time pelo seletor** — colateral medido na F1 do [[UX28]]: `scenario` (Set de sids) e `keepState` são estado de módulo e `loadTeam()` não os limpa ([cap_projector.html:111-131](templates/cap_projector.html#L111-L131)); o `refreshScenario` seguinte posta os `rookie_sids` do time ANTERIOR no `/budget` do time novo, inflando folha e "cortar ≥N" de um time que não escolheu aqueles rookies. O board é global (`/api/cap_projector/rookies` não tem parâmetro de time). ⭐ **Chegada por URL não sofre** (load limpo) — logo o fix é **independente** da F2 do [[UX28]] e não a bloqueia. Reachable hoje: **287 rookies `in_class` na season 2026** (contagem no banco local; o clear do passo 5 ainda não rodou). Fix candidato: limpar `scenario`/`keepState` no `loadTeam` — ⛔ não arbitrado (há leitura alternativa de que o cenário de cortes seja estado do usuário, não do time) — MAN-UX28-REG-DECISOES. **Decidido 11/12 (MAN-C2-REFINE):** o cenário é do time exibido e reinicia inteiro ao trocar de time; entra como **fatia 0 do [[C2]]**. **F2 11/12 (MAN-UX30):** `resetScenario()` no `loadTeam` (zera rookies e keep/corte, avança `scenarioSeq`, redesenha o board) + guarda de ordem da carga do time; suíte `cap_projector_scenario_test.py` (6, controle positivo embutido) e ponta a ponta Playwright verdes. **Correção 11/12 (MAN-C2-F2A):** só 19 de 34 suítes rodaram na sessão; as 15 restantes rodaram no parecer da F2A sobre `154b9be`, todas verdes  · **✅ 14/12 (MAN-C2-FASE1-CLOSE):** smoke de prod do owner sobre o deploy com o `03a7659` — troca de time e volta com cenário limpo | Baixa | ✅ 14/12/2026 (smoke de prod do owner — troca de time e volta com cenário limpo, inclusive com troca simulada; **detalhe no archive**) |
@@ -215,7 +215,7 @@
 | OFF26-47 | **Verificação: 8 jogadores com aquisição `unknown` (18/11) × 0 em revisão pendente no painel (19/11)** — sids 12634, 12491, 13297, 13333, 7562, 12961, 5119, 11593; a consulta só de leitura para o owner está na seção. Só registro, sem diagnose — MAN-OFF26-42-CLOSE | Baixa | 🔲 |
 | SEA26-1 | **Cadastro de ligas/participantes + ingestão de confrontos via Sleeper** — base da campanha [[SEA26]]: ligas configuráveis (id, plataforma, tipo **confrontos × guilhotina**, semanas de playoff e formato da chave), **mapa usuário↔time POR LIGA** (⚠️ os participantes diferem entre ligas, e o `User.team_id` de hoje é **um** time só — [[M12]]/[[M17]]), leitura de matchups por semana + resultado (quem venceu; quem foi eliminado). **Só Sleeper** (Dynasty e Chopp); ESPN entra pelo gate do [[SEA26-4]]. Tabelas **aditivas** — ⛔ zero efeito em cap/contrato/salário e no `dynasty.db` que o Optimizer lê. **Absorve [[L2]]** — MAN-SEA26-REG | Alta | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-2 | **Pick'em semanal (as 3 ligas)** — regras **fechadas pelo owner em 09/09/2026** e transcritas na seção: palpite no vencedor de cada confronto (6/semana; playoffs 15–17 só chave de cima, 2+2+1) e, no Chopp, no **eliminado** (semanas 1–12); 1 ponto por confronto; Chopp vale nº de sobreviventes com **mínimo 3**; tetos **89/89/81**. ⭐ **Aritmética conferida nesta sessão — fecha, e DERIVA dois fatos que o enunciado não declarava**: temporada regular = **semanas 1–14** (único valor que dá 89) e **Chopp não tem palpite de confronto** (81 = só eliminações). Lock único no **kickoff do 1º jogo da semana** (molde da urna [[OFF26-10]]: lock por horário, sem revelação antes do lock); ranking por liga + geral (soma das 3, teto **259**, só quem joga as três, sem prêmio); desempate: acertos em playoffs → acertos na semana mais recente; backfill manual da semana 1 marcado como backfill. Depende do [[SEA26-1]] — MAN-SEA26-REG | Alta | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
-| SEA26-3 | **Tela de confrontos para o podcast** — escalações lado a lado por confronto, pontos reais e **projeção da própria plataforma** (Sleeper), legível em desktop; a MESMA tela alimenta o palpite do [[SEA26-2]] (uma superfície, dois usos). Depende do [[SEA26-1]] — MAN-SEA26-REG | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
+| SEA26-3 | **Tela de confrontos para o podcast** — escalações lado a lado por confronto, pontos reais e **projeção da própria plataforma** (Sleeper), legível em desktop; a MESMA tela alimenta o palpite do [[SEA26-2]] (uma superfície, dois usos). Depende do [[SEA26-1]] — MAN-SEA26-REG **16/12 (MAN-SEA26-3-REFINE):** entregue antes do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper; meta de smoke em prod 22/12/2026 | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-4 | **Probe ESPN (op, read-only)** — a API de fantasy da ESPN responde **a partir do Render**? Via biblioteca `espn-api` (cwendt94), cookies **SWID/ESPN_S2** de liga privada em **variável de ambiente, ⛔ nunca no repo**. Veredito esperado: viável no servidor × exige coleta local + rota de ingestão. ⚠️ **[[E3]] é evidência ADJACENTE, não o mesmo caso**: lá o bloqueio é do **site/PDF** da ESPN ao IP de datacenter; aqui é **outro host e outra autenticação** — precedente de risco, não conclusão. **GATE** da inclusão da liga ESPN em [[SEA26-1]]/[[SEA26-2]]/[[SEA26-3]] — MAN-SEA26-REG | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-5 | **Cruzamento de fontes de projeção** (Sleeper × ESPN × externa) na tela do [[SEA26-3]] — ⛔ **explicitamente FORA do caminho crítico do pick'em**. Depende do [[SEA26-3]] e do [[SEA26-4]] — MAN-SEA26-REG | Baixa | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 
@@ -5417,51 +5417,6 @@ projeção por fase (questão 6 da F1 do C2).
 
 ---
 
-### OPS2 — Freeze administrativo de sync (janela de operação manual no Sleeper)
-⚠️ **Implementado 18/08/2026 (MAN-OPS1-REG-F2) — o smoke de prod é o PRÓPRIO uso de hoje**
-(congelar antes de o co-admin iniciar a operação) — Prioridade **Alta** (uso imediato)
-
-> ⚠️ **Nota de ID:** o prompt veio como `MAN-OPS1-*`, mas **OPS1 é a higiene do working tree**
-> (registrado 14/08). Nasceu **OPS2** — mesma regra de dedupe de sempre ([[O3]]).
-
-**Problema:** operação manual em curso nos rosters do Sleeper (draft replay do OFF26-30 para
-consumir as picks 2026): entre os drops e o complete, os rosters ficam **transitórios** — um sync
-nessa janela fotografaria os 36 como dropados, sujando folha e keeper sheet na semana de cortes.
-O botão é restrito a 3 admins, mas a lição [[OFF26-23]] vale: **o sistema recusa; não se depende
-de disciplina.**
-
-**Mecanismo (escopo mínimo, decisões do prompt honradas — sem TTL, sem agendamento, sem
-auto-destrave):**
-
-- **Flag** `sync_frozen` em AppConfig (molde das season flags; zero schema).
-- **Guarda-helper única** `sync_sleeper.sync_freeze_reason()` — consultada pelas **duas entradas
-  de motor**: [run_sync](sync_sleeper.py) recusa **antes de qualquer I/O** (nenhuma chamada de
-  rede, nenhum SyncLog — a recusa não fotografa nada) e [_sync_trades](sync_sleeper.py), porque o
-  **backfill de trades chama essa função direto**, sem passar pelo `run_sync` — porta mapeada e
-  coberta pelo MESMO helper. ⛔ Nenhuma rota replica a checagem.
-- **Portas cobertas:** botão da navbar (`POST /api/admin/sync` → **409** com mensagem acionável —
-  *"…Destrave no painel /admin (card Sleeper Sync)"* — que o banner existente já exibe),
-  backfill de trades (payload `frozen`, nada executa) e o boot do `app.py` (dormente em prod;
-  degrada gracioso com payload de zeros). Não existe sync agendado — mapeado, nada mais a cobrir.
-- **Toggle:** `POST /api/admin/sync_freeze` (`@admin_required`) + card do `/admin` com estado 🧊
-  visível e botão Congelar/Destravar (decisão de menor atrito: o card de sync que os admins já
-  usam; a navbar recusa com a mensagem, sem indicador novo).
-- **Zero efeito fora do sync:** trades, telas e APIs de leitura intocadas; destravado, o
-  comportamento é byte-idêntico (provado por sentinela: a guarda deixa o sync alcançar a camada
-  de rede).
-
-**Verificação:** `sync_freeze_test.py` (6 — recusa pré-I/O com sentinela de rede na 1ª e na 2ª
-entrada de motor; destravado-passa; toggle liga/desliga; 409 da porta do botão; 403 sem admin);
-smoke com app real sobre cópia: **congelar → botão 409 + backfill frozen + card 🧊 → destravar →
-sync roda** (`success=True`). Gate [[O7]] exit 0 (diff toca `admin.html`); `template_js_test` +
-suítes verdes.
-
-**Relações:** [[OFF26-23]] (o princípio poka-yoke e o molde flag+endpoint+UI), [[OFF26-30]] (a
-operação que estreia o freeze), [[OFF26-2]]/[[OFF26-4]] (as folhas/sheets que o freeze protege de
-fotografia suja), [[OPS1]] (colisão de ID — item distinto, higiene do working tree).
-
----
-
 ### REG1 — Pauta de regulamento: FA add × waiver claim na renovação
 🔲 **Registrado 19/08/2026 (MAN-SESSION-CLOSE-1908)** — Prioridade **A definir** —
 **registro de PAUTA, não de código: a decisão é da liga**
@@ -7495,7 +7450,7 @@ leem.
 | **Chopp** | Sleeper | 13 | **guilhotina** (12 eliminações, semanas 1–12) | **time eliminado** |
 | **ESPN** | ESPN | 12 | confrontos (playoffs 15–17) | vencedor de cada confronto — **gated pelo [[SEA26-4]]** |
 
-**Dependências:** [[SEA26-1]] → [[SEA26-2]]; [[SEA26-1]] → [[SEA26-3]]; [[SEA26-4]] é **gate**
+**Dependências:** [[SEA26-1]] → [[SEA26-2]]; ~~[[SEA26-1]] → [[SEA26-3]]~~ (**16/12/2026, MAN-SEA26-3-REFINE: o SEA26-3 é entregue antes, só para a Dynasty, e converge para o SEA26-1 depois**); [[SEA26-4]] é **gate**
 da liga ESPN nos três; [[SEA26-5]] depende de [[SEA26-3]] + [[SEA26-4]] e está **fora do caminho
 crítico**.
 
@@ -7520,6 +7475,8 @@ nasceu tudo sob um header só, com prefixo único).
 🔲 **Registrado em 09/09/2026 (MAN-SEA26-REG)** — Prioridade **Alta** (é a base: [[SEA26-2]] e
 [[SEA26-3]] dependem dela). **Absorve o [[L2]]** — ⛔ o L2 não é reaberto como item separado;
 fecha por absorção quando este fechar.
+
+**Mudança de ordem (16/12/2026, MAN-SEA26-3-REFINE):** o [[SEA26-3]] passa a ser entregue **antes** deste item, só para a liga Dynasty, com a liga fixa pela constante como exceção declarada. A dependência do SEA26-3 em relação a este item deixa de ser técnica; quando este item for construído, a tela passa a ler as ligas do cadastro e a exceção se desfaz.
 
 **16/12/2026 (MAN-CLOSE-LOTE-1612-B):** nada da campanha foi implementado na temporada de 2026. Decisão do owner: o item segue aberto para a temporada de **2027**, e ele quer retomar o desenho em breve. O [[L2]] segue absorvido por este item.
 
@@ -7632,7 +7589,7 @@ participante logado).
 
 ### SEA26-3 — Tela de confrontos para o podcast
 
-🔲 **Registrado em 09/09/2026 (MAN-SEA26-REG)** — Prioridade **Média**. Depende do [[SEA26-1]].
+🔲 **Registrado em 09/09/2026 (MAN-SEA26-REG)** — Prioridade **Média**. ~~Depende do [[SEA26-1]].~~ **Entregue antes do SEA26-1 (decisão do owner, 16/12/2026 — ver o recorte abaixo).**
 
 **16/12/2026 (MAN-CLOSE-LOTE-1612-B):** nada da campanha foi implementado na temporada de 2026. Decisão do owner: o item segue aberto para a temporada de **2027**, e ele quer retomar o desenho em breve.
 
@@ -7648,7 +7605,85 @@ duas telas com o mesmo dado.
 (campo do matchup × endpoint separado) e o que a tela mostra **depois do lock** — os palpites de
 todos (revelação, molde urna) ou só o próprio.
 
-**Cross-refs:** [[SEA26-1]] (dependência), [[SEA26-2]] (o palpite que ela alimenta), [[SEA26-5]]
+#### Recorte para os playoffs de 2026 — F1 e decisões do owner (16/12/2026, MAN-SEA26-3-F1 e MAN-SEA26-3-REFINE)
+
+⭐ **Mudança de ordem:** o owner decidiu construir este item **antes** do [[SEA26-1]] e usá-lo ainda
+nos playoffs de 2026. A dependência do SEA26-1 **deixa de ser técnica** (o recorte funciona sem
+ele) e passa a ser de **convergência**: quando o SEA26-1 vier, esta tela passa a ler as ligas
+cadastradas por ele. Isto substitui, para este item, a anotação de 16/12 acima ("aberto para
+2027").
+
+**O que a F1 mediu (somente leitura, API pública do Sleeper, liga Dynasty):**
+- `matchups/<semana>` entrega o par (`matchup_id`), pontos do time, titulares em ordem de slot com
+  pontos, todos os jogadores com pontos; nome de time vem de `rosters` + `users`
+  (`metadata.team_name`), nome de jogador vem do pool em cache. Latência de 0,15 a 0,34 s por
+  chamada.
+- Chave principal × consolação: rodada = semana − `playoff_week_start` + 1; o par de `roster_id`
+  se procura no `winners_bracket` (principal) ou no `losers_bracket` (consolação) daquela rodada;
+  `matchup_id` nulo = folga; `p` marca jogo de colocação (1 = final, 3, 5). `matchup_id` não é o
+  `m` do bracket.
+- Projeção: **disponível por caminho público sem autenticação**
+  (`api.sleeper.app/projections/nfl/<season>/<semana>?season_type=regular&position[]=…`, fonte
+  rotowire servida pelo Sleeper), cobertura de 283/283 jogadores da liga na semana 15; pontuada
+  por `league_scoring.score`, bate com o `pts_ppr` do endpoint até 0,05. **Endpoint não
+  documentado**, a mesma condição do `/v1/stats` da coleta do [[C3]].
+- Réplicas: nenhum leitor de matchups hoje; a leitura do Sleeper já está replicada (GET em 5
+  módulos, URL base definida 5 vezes, `LEAGUE_ID` em `models.py` e em 4 runners) — a tela não deve
+  criar mais uma definição.
+
+**Decisões do owner (16/12/2026):**
+- Escopo desta fase: **somente a liga Dynasty SB**.
+- A página busca o Sleeper **ao ser aberta**, com cache curto no servidor e degradação com aviso.
+- Liga fixa pela constante já existente (`models.LEAGUE_ID`).
+- Projeção pela fonte medida na F1; **a tela tem de funcionar sem projeção** se a fonte falhar.
+- Acesso: **todos os usuários logados**.
+- O podcast é gravado na **quarta-feira, antes dos jogos** da semana: a projeção é o conteúdo
+  principal, e a atualização ao vivo durante os jogos não é prioridade.
+- **Meta: testado em produção pelo owner até 22/12/2026**, para a gravação de **23/12/2026**
+  (semana 16, semifinais); a semana 17 é margem.
+- Modelo de layout: a tela de box score de confronto da ESPN que o grupo usa hoje (captura
+  enviada pelo owner).
+
+**Exceções declaradas desta fase (cada uma com a condição que a desfaz):**
+1. **Página que faz rede ao abrir**, contra o precedente da página que nunca faz rede ([[O2]]):
+   aceita porque o dado só serve fresco. **Desfeita** se os confrontos passarem a ser ingeridos e
+   guardados (o [[SEA26-1]] ou uma coleta própria) — aí a página lê o dado coletado.
+2. **Liga fixa pela constante**, contra a regra de ligas configuráveis do [[SEA26-1]]. **Desfeita
+   quando o SEA26-1 for construído**: a tela passa a ler a liga do cadastro.
+
+**Primeira versão (meta 22/12/2026):**
+- faixa com todos os confrontos da semana, para alternar entre eles, com a chave principal antes da
+  consolação e a indicação de quem folga;
+- cabeçalho com os dois times, a campanha de cada um e o total projetado;
+- tabela lado a lado por posição da escalação: jogador, time da NFL, posição, projeção e, depois
+  dos jogos, pontos reais;
+- coluna central indicando quem tem vantagem em cada posição;
+- totais, reservas abaixo dos titulares e indicação de jogador lesionado;
+- ranking do jogador na posição (o PRK da ESPN): a posição do jogador entre os da mesma posição
+  pelos pontos da temporada na regra da liga.
+
+**A medir na primeira fatia de código** (entram na primeira versão se forem simples): o adversário
+de cada jogador na rodada; a média de pontos do jogador na temporada; se o ranking na posição vem
+pronto da fonte ou precisa ser calculado.
+
+**Segunda versão (alvo: semana 17):** gráfico de pontos por semana dos dois times; histórico de
+confrontos entre eles; atualização durante os jogos com carimbo de horário.
+
+**Fatias:**
+1. **Núcleo puro** — montador dos confrontos e classificador da chave, com fixtures congeladas das
+   semanas 14 e 15 e testes; projeção pontuada pela regra da liga; sem rede, sem tabela.
+2. **Rota e tela** — página para logados, leitura ao vivo com cache curto, timeout e degradação
+   com aviso, layout desktop da primeira versão; o gate visual roda (template novo).
+3. **Complementos da segunda versão.**
+
+**Riscos registrados pela F1:** o endpoint de projeção não é documentado; o atraso de atualização
+dos pontos durante os jogos não foi medido; a chave da rodada seguinte só é preenchida pelo
+Sleeper depois do fim da rodada anterior; a projeção ainda não foi conferida contra o aplicativo
+do Sleeper (o owner compara três jogadores no smoke).
+
+⛔ O pick'em ([[SEA26-2]]) não é desenhado aqui; entra só como consumidor futuro do mesmo dado.
+
+**Cross-refs:** [[SEA26-1]] (convergência, não mais dependência técnica — ver o recorte acima), [[SEA26-2]] (o palpite que ela alimenta), [[SEA26-5]]
 (o cruzamento de projeções que ela receberia depois), [[L1]]/[[L3]] (precedentes de tela de liga).
 
 ---

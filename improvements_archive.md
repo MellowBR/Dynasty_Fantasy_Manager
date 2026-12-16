@@ -16587,3 +16587,49 @@ cookie/duração de sessão, seed de users, qualquer coisa que toque a sessão G
   capturas (390px e 1024px) conferidas a olho.
 
 ---
+
+### OPS2 — Freeze administrativo de sync (janela de operação manual no Sleeper)
+> ✅ **FECHADO 16/12/2026 (MAN-SEA26-3-REFINE):** confirmação do owner — o freeze do sync funcionou no uso real de 18/08/2026, durante a montagem manual dos rookies no Sleeper. Seção movida verbatim (regra O3).
+✅ **Implementado 18/08/2026 (MAN-OPS1-REG-F2) — o smoke de prod é o PRÓPRIO uso de hoje**
+(congelar antes de o co-admin iniciar a operação) — Prioridade **Alta** (uso imediato)
+
+> ⚠️ **Nota de ID:** o prompt veio como `MAN-OPS1-*`, mas **OPS1 é a higiene do working tree**
+> (registrado 14/08). Nasceu **OPS2** — mesma regra de dedupe de sempre ([[O3]]).
+
+**Problema:** operação manual em curso nos rosters do Sleeper (draft replay do OFF26-30 para
+consumir as picks 2026): entre os drops e o complete, os rosters ficam **transitórios** — um sync
+nessa janela fotografaria os 36 como dropados, sujando folha e keeper sheet na semana de cortes.
+O botão é restrito a 3 admins, mas a lição [[OFF26-23]] vale: **o sistema recusa; não se depende
+de disciplina.**
+
+**Mecanismo (escopo mínimo, decisões do prompt honradas — sem TTL, sem agendamento, sem
+auto-destrave):**
+
+- **Flag** `sync_frozen` em AppConfig (molde das season flags; zero schema).
+- **Guarda-helper única** `sync_sleeper.sync_freeze_reason()` — consultada pelas **duas entradas
+  de motor**: [run_sync](sync_sleeper.py) recusa **antes de qualquer I/O** (nenhuma chamada de
+  rede, nenhum SyncLog — a recusa não fotografa nada) e [_sync_trades](sync_sleeper.py), porque o
+  **backfill de trades chama essa função direto**, sem passar pelo `run_sync` — porta mapeada e
+  coberta pelo MESMO helper. ⛔ Nenhuma rota replica a checagem.
+- **Portas cobertas:** botão da navbar (`POST /api/admin/sync` → **409** com mensagem acionável —
+  *"…Destrave no painel /admin (card Sleeper Sync)"* — que o banner existente já exibe),
+  backfill de trades (payload `frozen`, nada executa) e o boot do `app.py` (dormente em prod;
+  degrada gracioso com payload de zeros). Não existe sync agendado — mapeado, nada mais a cobrir.
+- **Toggle:** `POST /api/admin/sync_freeze` (`@admin_required`) + card do `/admin` com estado 🧊
+  visível e botão Congelar/Destravar (decisão de menor atrito: o card de sync que os admins já
+  usam; a navbar recusa com a mensagem, sem indicador novo).
+- **Zero efeito fora do sync:** trades, telas e APIs de leitura intocadas; destravado, o
+  comportamento é byte-idêntico (provado por sentinela: a guarda deixa o sync alcançar a camada
+  de rede).
+
+**Verificação:** `sync_freeze_test.py` (6 — recusa pré-I/O com sentinela de rede na 1ª e na 2ª
+entrada de motor; destravado-passa; toggle liga/desliga; 409 da porta do botão; 403 sem admin);
+smoke com app real sobre cópia: **congelar → botão 409 + backfill frozen + card 🧊 → destravar →
+sync roda** (`success=True`). Gate [[O7]] exit 0 (diff toca `admin.html`); `template_js_test` +
+suítes verdes.
+
+**Relações:** [[OFF26-23]] (o princípio poka-yoke e o molde flag+endpoint+UI), [[OFF26-30]] (a
+operação que estreia o freeze), [[OFF26-2]]/[[OFF26-4]] (as folhas/sheets que o freeze protege de
+fotografia suja), [[OPS1]] (colisão de ID — item distinto, higiene do working tree).
+
+---
