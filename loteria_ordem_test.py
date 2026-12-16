@@ -249,8 +249,8 @@ class TestSorteio2026Gravado(unittest.TestCase):
                          gravado)
 
 
-class TestRotas(unittest.TestCase):
-    """Sorteio oficial recusa ordem provisória; simulação a marca; projeção não a trava."""
+class _RotasBase(unittest.TestCase):
+    """App em ORM de memória: classificação de 2026 sem finalistas, picks de 2027, admin."""
 
     @classmethod
     def setUpClass(cls):
@@ -310,6 +310,11 @@ class TestRotas(unittest.TestCase):
         db.session.remove()
         self.ctx.pop()
 
+
+
+class TestRotas(_RotasBase):
+    """Sorteio oficial recusa ordem provisória; simulação a marca; projeção não a trava."""
+
     def _contagens(self):
         from models import db, LotteryAudit, DraftLotteryResult
         return (LotteryAudit.query.count(), DraftLotteryResult.query.count())
@@ -363,6 +368,66 @@ class TestRotas(unittest.TestCase):
         self.assertIn("as picks 1–6 via lottery", texto)
         self.assertIn("12º lugar 24 50.0%", texto)
         self.assertNotIn("picks 7–12 por classificação", texto)
+
+
+class TestClassificacaoManualBloqueada(_RotasBase):
+    """M26 (MAN-M26-F2A): o preenchimento manual da classificação está desativado na tela e
+    no servidor até a correção completa (intertemporada); nada é gravado."""
+
+    def _por_temporada(self):
+        from models import db, SeasonStandings
+        return dict(db.session.query(SeasonStandings.season, db.func.count())
+                    .group_by(SeasonStandings.season).all())
+
+    def _config(self):
+        from models import AppConfig
+        return {c.key: c.value for c in AppConfig.query.all()}
+
+    def _sem_2026_com_2025(self):
+        from models import db, SeasonStandings
+        SeasonStandings.query.filter_by(season=2026).delete()
+        for r, t, n, c, v in STD_2025:
+            db.session.add(SeasonStandings(season=2025, team_id=t, team_name=n, rank=r, wins=0,
+                                           losses=0, points_for=0, is_champion=c, is_runner_up=v))
+        db.session.commit()
+
+    def test_painel_mostra_aviso_e_nenhum_campo_manual(self):
+        self._sem_2026_com_2025()
+        h = self.cli.get("/offseason").get_data(as_text=True)
+        self.assertIn('id="manual-standings-off"', h)
+        self.assertIn("Preenchimento manual desativado", h)
+        self.assertIn("será gravada na intertemporada", h)
+        for proibido in ('id="manual-standings"', "manual-team", "manual-wins", "manual-pts",
+                         "saveManualStandings", "/api/offseason/save_standings",
+                         "preencha manualmente"):
+            self.assertNotIn(proibido, h)
+
+    def test_chamada_direta_recusada_sem_gravar(self):
+        self._sem_2026_com_2025()
+        antes, cfg = self._por_temporada(), self._config()
+        self.assertEqual(antes, {2025: 12})
+        linhas = [{"rank": i, "team_name": s.team_name, "team_id": s.team_id, "wins": 1,
+                   "losses": 1, "points_for": 1.0} for i, s in enumerate(classificacao_2026(), 1)]
+        for corpo in ({"standings": linhas}, {"standings": []}, {}):
+            r = self.cli.post("/api/offseason/save_standings", json=corpo)
+            self.assertEqual(r.status_code, 409)
+            self.assertEqual(r.get_json()["blocked_by"], "classificacao_manual_desativada")
+            self.assertIn("Nada foi gravado", r.get_json()["error"])
+        self.assertEqual(self._por_temporada(), antes)
+        self.assertEqual(self._config(), cfg)
+
+    def test_lista_vazia_nao_apaga_classificacao_existente(self):
+        """O salvamento antigo com lista vazia apagava a classificação da temporada."""
+        antes = self._por_temporada()
+        self.assertEqual(antes, {2026: 12})
+        r = self.cli.post("/api/offseason/save_standings", json={"standings": []})
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(self._por_temporada(), antes)
+
+    def test_importacao_segue_registrada(self):
+        rotas = {r.rule for r in self.app.url_map.iter_rules()}
+        self.assertIn("/api/offseason/import_standings", rotas)
+        self.assertIn("/api/offseason/check_previous_league", rotas)
 
 
 class TestTextos(unittest.TestCase):

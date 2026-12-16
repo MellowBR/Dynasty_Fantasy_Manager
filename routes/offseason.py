@@ -415,29 +415,21 @@ def import_standings():
 @offseason_bp.route("/api/offseason/save_standings", methods=["POST"])
 @admin_required
 def save_standings():
-    """Save manually edited standings."""
-    season = get_current_season()
-    data = request.get_json() or {}
-    entries = data.get("standings", [])
+    """Salvamento manual da classificação — DESATIVADO (M26, MAN-M26-F2A, 16/12/2026).
 
-    SeasonStandings.query.filter_by(season=season).delete()
-    for s in entries:
-        entry = SeasonStandings(
-            season=season,
-            team_id=s.get("team_id"),
-            team_name=s.get("team_name", ""),
-            rank=s.get("rank", 0),
-            wins=s.get("wins", 0),
-            losses=s.get("losses", 0),
-            points_for=float(s.get("points_for", 0)),
-            is_champion=s.get("is_champion", False),
-            is_runner_up=s.get("is_runner_up", False),
-        )
-        db.session.add(entry)
-
-    set_config("season_closed", "true")
-    db.session.commit()
-    return jsonify({"success": True})
+    O caminho antigo gravava só o nome enviado pelo cliente (sem vínculo com o time),
+    aceitava o mesmo time em duas linhas e, em 16/12/2026, produziu em produção uma
+    classificação de 2026 errada (desfeita pelo owner). Decisão do owner: bloquear até
+    a intertemporada. O desbloqueio É a correção completa do M26 (dono visível, vínculo
+    pelo id do time, recusa de time repetido ou faltando) junto com o caminho próprio do
+    M22 — não há flag para religar. Recusa antes de qualquer leitura ou escrita.
+    A importação pós-temporada (`import_standings`) não muda."""
+    return jsonify({
+        "error": ("O preenchimento manual da classificação está desativado. A classificação "
+                  "de 2026 será gravada na intertemporada, por um caminho próprio que liga "
+                  "cada linha ao time pelo dono. Nada foi gravado."),
+        "blocked_by": "classificacao_manual_desativada",
+    }), 409
 
 
 # ══════════════════════════════════════════════════════════════════════════════

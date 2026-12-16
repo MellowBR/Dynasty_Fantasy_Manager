@@ -6858,3 +6858,17 @@ alterado.
   `save_standings` com lista vazia); ensaiado nas duas formas. Aguarda aprovação do owner.
 - **Proposta:** corrigir o formulário (id do time, dono visível, validação no servidor) ou
   bloquear o salvamento manual da temporada corrente até a intertemporada — decisão do owner.
+
+### MAN-M26-F2A (16/12/2026) — preenchimento manual da classificação bloqueado até a intertemporada
+
+- **Desfazer em prod (owner, orientado pelo planejamento):** backup
+  `/data/pre_limpeza_classif2026.db` (2.109.440 bytes, 18:36 UTC); conferência prévia (0 sorteio
+  e 0 auditoria de 2027; 12 linhas de 2026; 12 de 2025); remoção das 12 linhas de 2026;
+  conferência final (só 2025, 12 linhas). Passo 1 voltou a pendente.
+- **Bloqueio ([[M26]], decisão do owner):** `save_standings` recusa com 409 sem gravar (inclusive
+  lista vazia, que apagava a classificação); o passo 1 mostra aviso no lugar do formulário; saiu a
+  função JS que só esse formulário usava. Sem flag — o desbloqueio é a correção completa do
+  [[M26]] com o caminho do [[M22]], na intertemporada.
+- **Importação intocada.** "Verificar Sleeper" hoje: liga anterior = 2025 → sem botão de importar
+  e com a frase "Preencha manualmente", que o aviso manda ignorar.
+- Testes: `loteria_ordem_test.py` 21 → 25. Suítes: 43 arquivos, 1246 testes; gate visual 0.

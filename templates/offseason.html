@@ -62,36 +62,24 @@
             </tr>
             {% endfor %}
           {% else %}
-            <tr><td colspan="7" class="text-dim">Sem standings. Importe do Sleeper ou preencha manualmente.</td></tr>
+            <tr><td colspan="7" class="text-dim">Sem classificação gravada para {{ season }}.</td></tr>
           {% endif %}
           </tbody>
         </table>
 
         {% if not standings %}
-        <div style="margin-top:.75rem">
-          <h4>Preencher manualmente</h4>
-          <table class="data-table" id="manual-standings">
-            <thead><tr><th>#</th><th>Time</th><th>W</th><th>L</th><th>Pts</th><th>🏆</th><th>🥈</th></tr></thead>
-            <tbody>
-            {% for i in range(1, 13) %}
-            <tr>
-              <td>{{ i }}</td>
-              <td><select class="manual-team" data-rank="{{ i }}">
-                <option value="">— selecionar —</option>
-                {% for t in teams %}<option value="{{ t.name }}">{{ t.name }}</option>{% endfor %}
-              </select></td>
-              <td><input type="number" class="input-sm manual-wins" value="0" min="0" style="width:40px"></td>
-              <td><input type="number" class="input-sm manual-losses" value="0" min="0" style="width:40px"></td>
-              <td><input type="number" class="input-sm manual-pts" value="0" step="0.1" min="0" style="width:60px"></td>
-              <td><input type="checkbox" class="manual-champ"></td>
-              <td><input type="checkbox" class="manual-runner"></td>
-            </tr>
-            {% endfor %}
-            </tbody>
-          </table>
-          <button class="btn btn-primary" style="margin-top:.75rem" onclick="saveManualStandings()">
-            💾 Salvar Standings
-          </button>
+        {#- M26 (MAN-M26-F2A, 16/12/2026): preenchimento manual DESATIVADO, na tela e no
+            servidor (`save_standings` recusa com 409). Volta com a correção completa do M26
+            e o caminho próprio do M22, na intertemporada. -#}
+        <div class="alert alert-warn" id="manual-standings-off" style="margin-top:.75rem">
+          <strong>Preenchimento manual desativado.</strong>
+          A classificação de {{ season }} será gravada na intertemporada, por um caminho próprio
+          que liga cada linha ao time pelo dono.
+          O formulário manual foi desligado porque permitia escolher o mesmo time em duas linhas,
+          não mostrava o dono e gravava as linhas sem ligação com o time; em 16/12 isso gerou uma
+          classificação errada, já desfeita.
+          Se o botão “Verificar Sleeper” sugerir preencher manualmente, ignore: não há o que
+          preencher agora.
         </div>
         {% endif %}
         <div id="step1-result" class="result-box" style="display:none;margin-top:.75rem"></div>
@@ -372,30 +360,6 @@ function importFromSleeper() {
   });
 }
 
-function saveManualStandings() {
-  const rows = document.querySelectorAll('#manual-standings tbody tr');
-  const standings = [];
-  rows.forEach((row, i) => {
-    const team = row.querySelector('.manual-team').value;
-    if (!team) return;
-    standings.push({
-      rank: i + 1,
-      team_name: team,
-      wins: parseInt(row.querySelector('.manual-wins').value) || 0,
-      losses: parseInt(row.querySelector('.manual-losses').value) || 0,
-      points_for: parseFloat(row.querySelector('.manual-pts').value) || 0,
-      is_champion: row.querySelector('.manual-champ').checked,
-      is_runner_up: row.querySelector('.manual-runner').checked,
-    });
-  });
-  fetch('/api/offseason/save_standings', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({standings})
-  }).then(r => r.json()).then(d => {
-    showResult('step1-result', d.success, d.error || 'Standings salvos');
-    if (d.success) setTimeout(() => location.reload(), 1500);
-  });
-}
 
 // ── Step 2: Lottery (M8) ──
 

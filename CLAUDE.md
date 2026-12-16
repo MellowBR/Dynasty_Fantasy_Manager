@@ -134,7 +134,7 @@ python tools/production_collect.py --db <abs> [--max-weeks 3]
 python tools/production_collect.py --status --db <abs>
 
 # Demais suítes do repo (MAN-C2-F2A, 11/12/2026: esta lista não as nomeava, e o UX30 rodou só
-# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 43 arquivos, 1242 testes:
+# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 43 arquivos, 1246 testes:
 #   for f in *_test.py; do python "$f"; done
 python contract_year_correction_test.py   # OFF26-20-FIX: porta de correção de contract_year (20)
 python espn_prov_badge_test.py            # UX26: badge PROV por jogador no projector (6)
@@ -148,7 +148,8 @@ python planning_target_test.py            # season-alvo do planejador, regra do 
 python roster_excess_test.py              # UX25: excesso de roster no card do Hub (9)
 python confrontos_test.py                 # SEA26-3 fatia 1: núcleo da tela de confrontos (72)
 python confrontos_tela_test.py            # SEA26-3 fatia 2: rota, leitura e página (49)
-python loteria_ordem_test.py              # M23/M24: escolhas fixas pela regra vigente + pesos padrão (21)
+python loteria_ordem_test.py              # M23/M24: escolhas fixas pela regra vigente + pesos padrão;
+                                          #   M26: salvamento manual da classificação bloqueado (25)
 python sync_freeze_test.py                # OPS2: freeze administrativo do sync (6)
 python sync_stub_season_test.py           # stub do sync lê a season canônica (6)
 python trilha_fa_proj_test.py             # OFF26-20-CLOSE: fa_waiver + coluna PROJ (17)
@@ -322,7 +323,7 @@ foi o owner.
 
 ### Offseason Workflow (7 steps)
 
-1. Close Season → import standings from Sleeper or manual entry
+1. Close Season → import standings from Sleeper (pós-temporada; casa pelo id do dono). **M26 (16/12/2026): o preenchimento manual está DESATIVADO** — o passo 1 mostra um aviso e `POST /api/offseason/save_standings` recusa com 409 (`blocked_by="classificacao_manual_desativada"`), sem gravar. Volta com a correção completa do M26 + caminho próprio do M22 (intertemporada); não há flag
 2. Lock Draft Order → weighted lottery for picks 1-6 (7th-12th place; M15: 7º com 1 bolinha; **M24: padrão 24/12/6/3/2/1, 48 bolinhas**, fonte única `DEFAULT_LOTTERY_WEIGHTS`, editável por execução). Fixos 7-12 pela **regra vigente (M23, owner 16/12/2026)**: campeão 12, vice 11, os outros quatro times de playoff 7-10 pela temporada regular, do pior para o melhor (`_build_fixed_picks`). Sem campeão e vice a ordem fixa é **provisória** (temporada regular, pior → melhor; `provisional` nas fixas, projeção não travada) e o sorteio oficial recusa com 409 (`blocked_by="ordem_fixa_provisoria"`). O sorteio define só o R1; R2/R3 seguem standings invertido (M16)
 3. Update ESPN Values → bulk PDF import + player matching. **Inclui a captura da classe entrante
    (DP3):** botão na tela do import ESPN → `POST /api/admin/capture_rookie_class` materializa a
@@ -621,7 +622,8 @@ fantasy_manager/
   confrontos_test.py                # SEA26-3: núcleo + fixture das semanas 14 e 15 (72)
   confrontos_tela_test.py           # SEA26-3 fatia 2: rota, leitura e página (49)
   loteria_ordem_test.py             # M23/M24: loteria e escolhas fixas — 24 cenários de 2026,
-                                    #   reprodução de 2025 e do sorteio gravado, provisória (21)
+                                    #   reprodução de 2025 e do sorteio gravado, provisória;
+                                    #   M26: classificação manual bloqueada (25)
   sea26_confrontos_fixtures_2026.json # SEA26-3: respostas do Sleeper congeladas (teste/sonda)
   player_search_test.py             # M10: busca de jogador — endpoint + guardas de identidade (37)
   trade_sim_test.py                 # C2 fase 1: simulação de troca no planejador (26)
