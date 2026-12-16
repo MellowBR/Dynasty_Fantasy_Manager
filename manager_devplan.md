@@ -6715,3 +6715,22 @@ alterado.
   timeout, decisão da fonte da temporada (`/v1/stats` × `player_week_production`), pool pelo F13,
   rótulos de texto, gate visual.
 - **Suítes:** 41 arquivos, 1137 testes, todos verdes. [[SEA26-3]] segue 🔲.
+
+### MAN-SEA26-3-F2B (16/12/2026) — fatia 2 da tela de confrontos: rota e página
+
+- **Entrega:** `confrontos_leitura.py` (ponto único de leitura do Sleeper para a tela),
+  `routes/confrontos.py` (`/confrontos`, para logados), `templates/confrontos.html`, CSS `cf-`,
+  entrada no menu Liga e no mobile, `confrontos_tela_test.py` (32) e a página na sonda visual
+  (preparo `confrontos_fixture`). Nenhum schema, tabela, banco, sync ou salary_engine.
+- **Reuso:** `sync_sleeper.BASE_URL` e `models.LEAGUE_ID`, sem nova definição; pool pelo
+  `nfl_context`; carimbo pela macro `local_dt`; selos `.pos-badge` e `.tag-ir`; avatar e campanha
+  já prontos do núcleo. Não havia helper de servidor para pontos nem avatar a reusar.
+- **Leitura:** cache por URL (120 s / 900 s), limite de tempo (3,05 s + 8 s) por chamada, duas
+  rodadas em paralelo, leitura anterior com aviso quando o Sleeper falha. Defeito achado pelo teste
+  e corrigido: depois de um "Atualizar" que falhou, a abertura seguinte não avisava. A entrada do
+  cache passou a guardar a falha.
+- **Medido:** abertura em 1,36 s na 1ª do processo, 0,37 s com cache frio, 0,10 s com cache quente,
+  0,42 s no "Atualizar". Gate visual 0 achados; controle positivo 54.
+- **Premissa corrigida:** o roster 12 (sem K e sem DEF) está de folga na semana 15, e folga não
+  mostra escalação; a posição vazia é testada pareada.
+- **Suítes:** 42 arquivos, 1169 testes, todos verdes. [[SEA26-3]] segue 🔲 até o smoke do owner.

@@ -134,11 +134,24 @@ PAGES = [
                 "seletor, texto da estimativa, colunas e etiquetas novas). Banco da cópia "
                 "preparado com produção sintética; nada toca o banco real.",
     },
+    {
+        # SEA26-3 fatia 2 (MAN-SEA26-3-F2B): a página lê o Sleeper AO ABRIR. A `preparo`
+        # troca a leitura de rede pela fixture congelada da fatia 1 (semana 15, antes dos
+        # jogos) — a sonda segue sem rede. Renderizada pelo test client, como as demais.
+        "nome": "confrontos",
+        "rota": "/confrontos",
+        "preparo": "confrontos_fixture",
+        "geometria": [".page-header", ".cf-faixa", ".cf-cabecalho"],
+        "anatomia": None,
+        "nota": "SEA26-3: faixa de confrontos + cabeçalho do confronto. A tabela "
+                "espelhada fica fora da geometria (<table> alinha por construção) e "
+                "rola no próprio contêiner; entra no overflow do documento.",
+    },
 ]
 
 # Preparações conhecidas pelo driver (cli.PREPAROS). Página que pede uma preparação fora
 # desta lista é recusada pela validação da config.
-PREPAROS = ("projecao_sintetica",)
+PREPAROS = ("projecao_sintetica", "confrontos_fixture")
 
 
 # ══════════════════════════════════════════════════════════════════════════════

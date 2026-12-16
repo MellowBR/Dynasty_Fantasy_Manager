@@ -105,7 +105,19 @@ def _preparo_projecao_sintetica(app, tmp: Path):
             raise SystemExit(2)
 
 
-PREPAROS = {"projecao_sintetica": _preparo_projecao_sintetica}
+def _preparo_confrontos_fixture(app, tmp: Path):
+    """SEA26-3 fatia 2: a tela de confrontos lê o Sleeper ao abrir. Aqui a leitura de
+    rede é trocada pela fixture congelada da fatia 1 (mesma fonte da suíte da tela), e o
+    pool pelo da fixture. Não escreve no banco; vale só neste processo da sonda."""
+    import confrontos_leitura
+    from confrontos_tela_test import FIX, fonte_fixture
+    confrontos_leitura.limpar_cache()
+    confrontos_leitura._http_json = fonte_fixture()
+    confrontos_leitura._pool = lambda: FIX["pool"]
+
+
+PREPAROS = {"projecao_sintetica": _preparo_projecao_sintetica,
+            "confrontos_fixture": _preparo_confrontos_fixture}
 
 
 def _preparar_app(tmp: Path):

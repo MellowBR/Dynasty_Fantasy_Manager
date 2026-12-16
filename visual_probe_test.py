@@ -205,7 +205,12 @@ class TestConfig(unittest.TestCase):
         corpo = src.split("def _preparo_projecao_sintetica")[1].split("\ndef ")[0]
         self.assertIn("aberto.parent != tmp.resolve()", corpo)
         self.assertEqual(set(core.PREPAROS), set(
-            n for n in ("projecao_sintetica",) if f'"{n}"' in src))
+            n for n in ("projecao_sintetica", "confrontos_fixture") if f'"{n}"' in src))
+        # SEA26-3 fatia 2: o preparo da tela de confrontos troca só a leitura de rede pela
+        # fixture — não toca banco nenhum (nem a cópia).
+        corpo = src.split("def _preparo_confrontos_fixture")[1].split("\ndef ")[0]
+        for proibido in ("db.session", "commit(", "db.engine"):
+            self.assertNotIn(proibido, corpo)
 
     def test_defeito_conhecido_exige_nota(self):
         ruim = [{k: v for k, v in UX16.items() if k != "nota"}]

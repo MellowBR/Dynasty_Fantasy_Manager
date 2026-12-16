@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% from "_macros.html" import local_dt %}
+{% block title %}Confrontos — Dynasty SB{% endblock %}
+
+{#- SEA26-3 fatia 2: box score de confronto. Só exibe o que a rota montou; nenhuma conta
+    aqui (totais, vantagens e rankings vêm do núcleo `confrontos`). -#}
+{% macro pts(v) -%}{% if v is none %}—{% else %}{{ '%.2f'|format(v) }}{% endif %}{%- endmacro %}
+{% macro media(v) -%}{% if v is none %}—{% else %}{{ '%.1f'|format(v) }}{% endif %}{%- endmacro %}
+{% macro num(v) -%}{% if v is none %}—{% else %}{{ v }}{% endif %}{%- endmacro %}
+
+{% macro jogador_celula(j) -%}
+{%- if j -%}
+<span class="cf-nome">{{ j.nome }}</span>
+{%- if j.lesao_sigla %} <span class="tag tag-ir cf-lesao" title="{{ j.lesao }}">{{ j.lesao_sigla }}</span>{% endif %}
+<span class="cf-meta">{{ j.time_nfl or 'FA' }} · <span class="pos-badge pos-{{ j.posicao or '' }}">{{ j.posicao or '?' }}</span></span>
+{%- else -%}
+<span class="cf-vazio">Vazio</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro lado_a(j, vant) -%}
+<td class="cf-jog">{{ jogador_celula(j) }}</td>
+<td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
+<td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
+<td class="cf-num">{{ media(j.media if j else none) }}</td>
+<td class="cf-num cf-proj{% if not iniciada and vant == 'a' %} cf-melhor{% endif %}">{{ pts(j.projecao if j else none) }}</td>
+<td class="cf-num cf-real{% if iniciada and vant == 'a' %} cf-melhor{% endif %}">{{ pts(j.pontos_reais if j else none) }}</td>
+{%- endmacro %}
+
+{% macro lado_b(j, vant) -%}
+<td class="cf-num cf-real{% if iniciada and vant == 'b' %} cf-melhor{% endif %}">{{ pts(j.pontos_reais if j else none) }}</td>
+<td class="cf-num cf-proj{% if not iniciada and vant == 'b' %} cf-melhor{% endif %}">{{ pts(j.projecao if j else none) }}</td>
+<td class="cf-num">{{ media(j.media if j else none) }}</td>
+<td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
+<td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
+<td class="cf-jog cf-jog-b">{{ jogador_celula(j) }}</td>
+{%- endmacro %}
+
+{% macro marca(v) -%}
+{%- if v == 'a' %}<span class="cf-marca" title="Vantagem do time da esquerda">◀</span>
+{%- elif v == 'b' %}<span class="cf-marca" title="Vantagem do time da direita">▶</span>
+{%- elif v == 'empate' %}<span class="cf-marca" title="Empate">=</span>{% endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">🏈 Confrontos</h1>
+    <p class="page-subtitle">
+      Semana {{ semana or '—' }}{% if fase == 'playoffs' and rodada %} · playoffs, rodada {{ rodada }}{% endif %}
+      · {% if iniciada %}pontos reais e projeção{% else %}projeção antes dos jogos{% endif %}
+    </p>
+  </div>
+  <div class="page-header-right">
+    <form method="get" action="{{ url_for('confrontos.confrontos_page') }}" class="cf-seletor">
+      <label for="cf-semana">Semana</label>
+      <select id="cf-semana" name="semana" onchange="this.form.submit()">
+        {% for s in semanas %}
+        <option value="{{ s }}"{% if s == semana %} selected{% endif %}>{{ s }}{% if s == semana_padrao %} (atual){% endif %}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit" class="btn btn-sm">Ir</button></noscript>
+    </form>
+    <a class="btn btn-sm" id="cf-atualizar"
+       href="{{ url_for('confrontos.confrontos_page', semana=semana, m=confronto.matchup_id if confronto else none, atualizar=1) }}"
+       title="Ler o Sleeper de novo agora">↻ Atualizar</a>
+  </div>
+</div>
+
+<p class="cf-carimbo">Última leitura do Sleeper: {% if lido_em %}{{ local_dt(lido_em) }}{% else %}—{% endif %}</p>
+
+{% for a in avisos %}
+<div class="alert alert-warn cf-aviso">{{ a }}</div>
+{% endfor %}
+
+{% if grupos %}
+<nav class="cf-faixa" aria-label="Confrontos da semana">
+  {% for g in grupos %}
+  <div class="cf-grupo">
+    <div class="cf-grupo-rotulo">{{ g.rotulo }}</div>
+    <div class="cf-grupo-itens">
+      {% for it in g.itens %}
+      <a class="cf-item{% if confronto and it.matchup_id == confronto.matchup_id %} cf-item-ativo{% endif %}"
+         href="{{ url_for('confrontos.confrontos_page', semana=semana, m=it.matchup_id) }}">
+        <span class="cf-item-linha"><span class="cf-item-nome">{{ it.a }}</span><span class="cf-item-pts">{{ pts(it.pa) }}</span></span>
+        <span class="cf-item-linha"><span class="cf-item-nome">{{ it.b }}</span><span class="cf-item-pts">{{ pts(it.pb) }}</span></span>
+      </a>
+      {% endfor %}
+      {% if g.folgas %}
+      <div class="cf-folgas"><span class="cf-folgas-rotulo">Folga</span>{% for n in g.folgas %}<span class="cf-folga">{{ n }}</span>{% endfor %}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if confronto %}
+{% set ta, tb = confronto.times[0], confronto.times[1] %}
+<section class="card cf-confronto" id="cf-confronto" data-matchup="{{ confronto.matchup_id }}">
+  <div class="cf-cabecalho">
+    {% for t in (ta, tb) %}
+    <div class="cf-time cf-time-{{ loop.index }}">
+      {% if t.avatar_url %}
+      <img class="cf-avatar" src="{{ t.avatar_url }}" alt=""
+           onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+      <span class="nav-avatar-fallback cf-avatar" style="display:none">{{ t.nome[0]|upper }}</span>
+      {% else %}
+      <span class="nav-avatar-fallback cf-avatar">{{ t.nome[0]|upper }}</span>
+      {% endif %}
+      <div class="cf-time-txt">
+        <div class="cf-time-nome">{{ t.nome }}</div>
+        <div class="cf-time-campanha">{{ t.campanha }}</div>
+      </div>
+      <div class="cf-time-pts">
+        <div class="cf-total-proj" title="Total projetado dos titulares">{{ pts(t.pontos_projetados) }}</div>
+        <div class="cf-total-rotulo">projetado{% if not t.projecao_completa and t.pontos_projetados is not none %} (parcial){% endif %}</div>
+        {% if t.pontos_reais is not none %}<div class="cf-total-real">Real {{ pts(t.pontos_reais) }}</div>{% endif %}
+      </div>
+    </div>
+    {% if loop.first %}<div class="cf-vs">{{ confronto.rotulo }}<br>{{ marca(confronto.vantagem) }}</div>{% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="cf-tabela-wrap">
+    <table class="cf-tabela">
+      <thead>
+        <tr>
+          <th class="cf-jog">Jogador</th><th>Adv</th><th title="Ranking na posição, pela pontuação da liga na temporada">PRK</th><th title="Média por jogo na temporada">Méd</th><th>Proj</th><th>Real</th>
+          <th class="cf-slot">Pos</th>
+          <th>Real</th><th>Proj</th><th title="Média por jogo na temporada">Méd</th><th title="Ranking na posição, pela pontuação da liga na temporada">PRK</th><th>Adv</th><th class="cf-jog cf-jog-b">Jogador</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in confronto.linhas %}
+        <tr class="cf-linha">
+          {{ lado_a(l.a, l.vantagem) }}
+          <td class="cf-slot"><span class="cf-slot-nome">{{ l.slot }}</span>{{ marca(l.vantagem) }}</td>
+          {{ lado_b(l.b, l.vantagem) }}
+        </tr>
+        {% endfor %}
+        <tr class="cf-totais">
+          <td class="cf-jog">Totais</td><td></td><td></td><td></td>
+          <td class="cf-num cf-proj">{{ pts(ta.pontos_projetados) }}</td><td class="cf-num cf-real">{{ pts(ta.pontos_reais) }}</td>
+          <td class="cf-slot">{{ marca(confronto.vantagem) }}</td>
+          <td class="cf-num cf-real">{{ pts(tb.pontos_reais) }}</td><td class="cf-num cf-proj">{{ pts(tb.pontos_projetados) }}</td>
+          <td></td><td></td><td></td><td class="cf-jog cf-jog-b">Totais</td>
+        </tr>
+      </tbody>
+      {% if confronto.reservas %}
+      <tbody class="cf-reservas">
+        <tr class="cf-reservas-titulo"><td colspan="13">Reservas</td></tr>
+        {% for r in confronto.reservas %}
+        <tr class="cf-linha cf-linha-reserva">
+          {{ lado_a(r.a, none) }}
+          <td class="cf-slot"><span class="cf-slot-nome">BN</span></td>
+          {{ lado_b(r.b, none) }}
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% endif %}
+    </table>
+  </div>
+  <p class="cf-nota">Projeção da plataforma (Sleeper) pontuada pela regra da liga · PRK e Méd: temporada até aqui, pela regra da liga · ◀ ▶ marcam quem tem o maior número na linha ({% if iniciada %}pontos reais{% else %}projeção{% endif %}).</p>
+</section>
+{% elif not avisos %}
+<div class="alert alert-info">Nenhum confronto nesta semana.</div>
+{% endif %}
+{% endblock %}

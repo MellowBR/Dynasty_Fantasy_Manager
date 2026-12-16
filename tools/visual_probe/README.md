@@ -61,6 +61,11 @@ nascida de um defeito que a anterior **aprovou**:
       recusada); a medição espera `espera` (`#proj-nota`, o texto da estimativa).
     Controle positivo medido: com o seletor forçado a 520px por `--css`, 390px acusa
     `overflow_documento` com culpado `div.modo-seletor`; com o CSS atual, verde.
+  - **Coberta (SEA26-3 fatia 2, MAN-SEA26-3-F2B, 16/12/2026):** a tela de **confrontos**
+    (`/confrontos`), que lê o Sleeper ao abrir. O preparo `confrontos_fixture` troca a leitura de
+    rede pela fixture congelada da fatia 1 (semana 15, antes dos jogos) — sem rede e sem banco.
+    Controle positivo medido: com a faixa rolando na horizontal (CSS anterior), 54 achados de
+    transbordo e exit 1; com a faixa que quebra em linhas, verde.
   - **Fora:** `/trades` (9 fetches) — não pedido; mesma receita quando for.
 
 `--list` imprime a cobertura vigente e a justificativa de cada largura.

@@ -2805,3 +2805,66 @@ a.player-name:hover {
 .urn-pass { border-style: dashed; }
 .urn-blocked { opacity: .55; }
 .urn-blocked label { cursor: not-allowed; }
+
+/* ── Confrontos (SEA26-3 fatia 2) — box score de confronto ─────────────────────
+   Faixa com os confrontos da semana (quebra em linhas em tela estreita), cabeçalho
+   com os dois times e tabela espelhada por posição; a tabela rola dentro do próprio
+   contêiner para não transbordar a página. */
+.cf-seletor { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--text-dim); }
+.cf-seletor select { background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: .25rem .4rem; }
+.cf-carimbo { color: var(--text-dim); font-size: .8rem; margin: -1rem 0 1rem; }
+.cf-aviso { margin-bottom: .8rem; }
+.cf-faixa { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; margin-bottom: 1.1rem; }
+.cf-grupo { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.cf-grupo-rotulo { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin-bottom: .35rem; }
+.cf-grupo-itens { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+.cf-item { display: flex; flex-direction: column; gap: .2rem; width: 190px; max-width: 100%; padding: .45rem .6rem;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.cf-item:hover { border-color: var(--border2); }
+.cf-item-ativo { border-color: var(--accent); background: var(--bg3); }
+.cf-item-linha { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; }
+.cf-item-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cf-item-pts { font-variant-numeric: tabular-nums; color: var(--text-dim); flex-shrink: 0; }
+.cf-folgas { display: flex; flex-direction: column; justify-content: center; gap: .15rem; width: 160px; max-width: 100%; padding: .45rem .6rem;
+  border: 1px dashed var(--border); border-radius: var(--radius); font-size: .78rem; color: var(--text-dim); }
+.cf-folgas-rotulo { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
+.cf-folga { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-cabecalho { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.cf-time { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.cf-time-2 { flex-direction: row-reverse; text-align: right; }
+.cf-avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; object-fit: cover; font-size: 1.2rem; }
+.cf-time-txt { min-width: 0; flex: 1 1 auto; }
+.cf-time-nome { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-time-campanha { color: var(--text-dim); font-size: .82rem; }
+.cf-time-pts { flex-shrink: 0; }
+.cf-total-proj { font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cf-total-rotulo { color: var(--text-dim); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.cf-total-real { color: var(--green); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.cf-vs { text-align: center; color: var(--text-dim); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.cf-tabela-wrap { overflow-x: auto; }
+.cf-tabela { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.cf-tabela th { color: var(--text-dim); font-weight: 600; font-size: .72rem; text-transform: uppercase; padding: .35rem .4rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.cf-tabela td { padding: .4rem .4rem; border-bottom: 1px solid var(--bg3); white-space: nowrap; }
+.cf-tabela .cf-jog { text-align: left; min-width: 170px; }
+.cf-tabela .cf-jog-b { text-align: right; }
+.cf-nome { font-weight: 600; }
+.cf-meta { display: block; color: var(--text-dim); font-size: .74rem; }
+.cf-meta .pos-badge { font-size: .6rem; min-width: 26px; height: 16px; padding: 0 4px; border-radius: 4px; vertical-align: middle; }
+.cf-lesao { font-size: .62rem; padding: 0 4px; vertical-align: middle; }
+.cf-vazio { color: var(--text-muted); font-style: italic; }
+.cf-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.cf-proj, .cf-real { color: var(--text); }
+.cf-melhor { color: var(--green); font-weight: 700; }
+.cf-tabela .cf-slot { text-align: center; background: var(--bg3); width: 62px; }
+.cf-slot-nome { display: block; font-weight: 700; font-size: .75rem; }
+.cf-marca { color: var(--green); font-size: .8rem; }
+.cf-totais td { font-weight: 700; border-top: 2px solid var(--border); }
+.cf-reservas-titulo td { color: var(--text-dim); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 1rem; }
+.cf-linha-reserva td { opacity: .85; }
+.cf-nota { color: var(--text-dim); font-size: .75rem; margin-top: .8rem; }
+@media (max-width: 720px) {
+  .cf-cabecalho { grid-template-columns: 1fr; }
+  .cf-time-2 { flex-direction: row; text-align: left; }
+  .cf-total-proj { font-size: 1.4rem; }
+  .cf-vs .cf-marca { display: none; }   /* times empilhados: seta lateral enganaria */
+}
