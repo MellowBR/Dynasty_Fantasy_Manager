@@ -6843,3 +6843,18 @@ alterado.
 - **Não feito, por decisão do owner:** gravação da classificação de 2026 ([[M22]]) e [[M25]],
   na intertemporada.
 - Suíte nova `loteria_ordem_test.py` (21). Suítes: 43 arquivos, 1242 testes; gate visual 0.
+
+### MAN-STANDINGS-MANUAL-REG-F1 (16/12/2026) — classificação de 2026 gravada à mão, com time trocado
+
+- **Registro:** [[M26]], ligado ao [[M22]]. Diagnose só leitura; reprodução numa cópia temporária
+  com o formulário real preenchido no Chromium.
+- **Causas:** o formulário do passo 1 envia só o nome (sem `team_id`) e não valida repetição
+  nem falta de time; o dono do Pitbull do Samba é rafadgil e o time rafaelferreirap aparece com o
+  nome do dono, sem o formulário mostrar donos. Com `team_id` vazio o sorteio remove todas as
+  bolinhas após a 1ª escolha — causa diferente da troca de nome.
+- **Telas afetadas:** `/offseason`, `/picks` e `/trades` (2027; 1–5 "travadas" pela flag do
+  [[M25]]); `/league` e `/team` sem efeito.
+- **Desfazer:** backup + apagar só a classificação de 2026 (SQL no Shell do Render ou a rota
+  `save_standings` com lista vazia); ensaiado nas duas formas. Aguarda aprovação do owner.
+- **Proposta:** corrigir o formulário (id do time, dono visível, validação no servidor) ou
+  bloquear o salvamento manual da temporada corrente até a intertemporada — decisão do owner.
