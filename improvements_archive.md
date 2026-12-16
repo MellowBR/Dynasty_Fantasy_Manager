@@ -5101,6 +5101,13 @@ nº 1**; ver vereditos em "10". As reformuladas ficam abaixo como **1', 2', 3', 
 > como precedente de correção com histórico.
 
 ### OFF26-14 — Duas contagens de cap convivem: as telas de roster EXCLUEM o salário de IR
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Fechado por absorção, conferido contra o texto da seção: a unificação das superfícies foi feita pelo [[OFF26-16]] (✅ 04/08/2026, que reverteu a F2); os itens declarados fora do escopo estão todos ✅ — marcação de IR na keeper sheet ([[OFF26-15]], ✅ 07/08/2026) e `total_salary()` ([[OFF26-17]], ✅ 04/08/2026). O smoke pendente da F2 perdeu o objeto com a reversão. Não sobra resíduo aberto. O stub do ativo (criado pelo [[O5]]) foi retirado nesta data; texto dele, verbatim:
+> ### OFF26-14 — Duas contagens de cap convivem (telas de roster excluíam salário de IR)
+> ⚠️ **Ver estado na row do Status Rápido** — *stub estrutural criado pelo [[O5]] (13/08/2026)*.
+> O detalhe vive no `improvements_archive.md` (seção OFF26-14, movida em 04/08/2026 com o arco do
+> IR no cap — anomalia histórica à regra "⚠️ nunca migra" do [[O3]]; mantida lá para não duplicar).
+> A régua única do [[OFF26-16]] absorveu o grosso do item (`cap_regua_test.TestSemReplicaDeFolha`
+> guarda a não-regressão).
 ✅ **Fechado em 04/08/2026 — smoke consolidado de produção PASSOU** — Prioridade **Alta** — `MAN-OFF26-14-F1`/`-F2`. ⚠️ **A F2 (rotular duas réguas) foi REVERTIDA pelo [[OFF26-16]]** — racional preservado abaixo de propósito
 
 **A decisão do owner é o critério:** o **IR CONTA no cap**. Logo, toda superfície que exclui o
@@ -5648,6 +5655,12 @@ consumidores herdarem sem réplica).
 ---
 
 ### IR-CLEANUP — Remover Seletor Manual de IR no Roster
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Capturas de tela de produção de 16/12/2026: no roster próprio, o jogador em IR tem o selo de IR e não há controle manual de IR; na página do Caleb Williams também não há controle de IR. O stub do ativo (criado pelo [[O5]]) foi retirado nesta data; texto dele, verbatim:
+> ### IR-CLEANUP — Remover seletor manual de IR no roster
+> ⚠️ **Executado 04/08/2026 — resta o fechamento formal** — *stub estrutural criado pelo [[O5]]
+> (13/08/2026)*. O detalhe vive no `improvements_archive.md` (seção IR-CLEANUP, movida com o arco
+> do IR de 04/08 — anomalia histórica à regra "⚠️ nunca migra" do [[O3]]; mantida lá para não
+> duplicar). O Sleeper é autoridade sobre `is_on_ir`; não há toggle na UI (ver CLAUDE.md).
 ✅ **Fechado em 04/08/2026 — smoke consolidado de produção PASSOU** (inclusive o **sync manual mantendo os 5 em IR**) — Prioridade **Baixa** — `MAN-IR-CLEANUP`
 
 #### Execução (04/08/2026) — decisão do owner: remover
@@ -7103,6 +7116,11 @@ procedimento Cowork, observadas as decisões de design acima). Sem smoke prod ap
 ---
 
 ### F8 — Reconstruir PlayerHistory a partir da Sleeper API
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Confirmação do owner em 16/12/2026: o item fecha porque as três partes (F8a, F8b e F8c) estão concluídas desde 22/04/2026 e o guarda-chuva não tem escopo próprio. O stub do ativo (criado pelo [[O5]]) foi retirado nesta data; texto dele, verbatim:
+> ### F8 — Reconstruir PlayerHistory a partir da Sleeper API
+> ⚠️ **F8a concluído 22/04/2026; item segue ⚠️** — *stub estrutural criado pelo [[O5]] (13/08/2026)*.
+> O detalhe (F8a/F8-NOTES/F8-GAP, rollback via `F8PlayerBackup`) vive no `improvements_archive.md`
+> (seção F8) — anomalia histórica à regra "⚠️ nunca migra" do [[O3]]; mantido lá para não duplicar.
 ✅ **Concluído (22/04/2026)** — F8a + F8b + F8c. Prioridade **Alta**
 
 **Problema:** `PlayerHistory` tem informação fictícia para qualquer jogador que trocou de mão entre temporadas. O backfill atual (`_backfill_player_history()` em `routes/admin.py:428-503`) e o `import_csv.py` usam snapshot do CSV + estado atual do `Player` para inventar histórico, sem consultar `/drafts/<id>/picks` nem `/transactions/<week>` do Sleeper, que têm a verdade factual.
@@ -14952,5 +14970,1620 @@ comparar com o número citado no `CLAUDE.md` é do mesmo feitio. ⚠️ Decisão
 
 **Cross-refs:** [[O5]] (o auditor onde isso pegaria carona), [[OFF26-37]] (o arco onde a deriva
 apareceu).
+
+---
+
+### DP1 — Board de planejamento de cap pré-draft (rookies)
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Confirmação do owner em 16/12/2026: o board de rookies do planejador foi usado em produção nesta intertemporada. Seção movida verbatim (regra O3).
+✅ **Implementado (F2) — validado em localhost; smoke em prod pendente** — Prioridade **a definir** — MAN-DP1-REG (08/06/2026) / F1 / F2 (10/06/2026) — **F1 ✅ diagnose read-only concluída** (achados absorvidos abaixo); **F2 ✅ board + simulação multi-pick no backend** (validado localhost: `salary_engine_test` 48/48 verde, smoke das rotas OK; ⚠️ → ✅ só após smoke em prod)
+
+> **NOTA DE REVISÃO (12/06/2026, ver [[DP2]]):** a base da simulação do DP1-F2 — "roster integral
+> com salário ATUAL; cenário vazio = budget atual" (decisão explícita da F2 abaixo) — foi
+> **conscientemente revisada pelo DP2**. O fluxo virou uma cadeia só: a simulação de rookies passa a
+> partir do **cenário keep/corte** (com salário projetado, base idêntica à do summary do F10), e os
+> números de cap/budget/spots passam a viver numa **barra sticky única**. O endpoint `/simulate` do
+> DP1-F2 foi **removido** (fundido no `/budget` canônico do F10 estendido com `rookie_sids`). O
+> histórico do DP1 abaixo fica como está (registro da decisão original); o comportamento vivo é o do
+> DP2.
+
+**CONTEXTO**
+Owners precisam planejar o rookie draft contra o cap: avaliar drops, valorização de contratos
+e picks sabendo o valor de referência ESPN dos rookies e o salário que cada um custaria se
+draftado. Hoje isso não existe — exige planilha manual; é o gap que o Manager quer preencher.
+
+**DESCRIÇÃO**
+Um board que lista os **rookies entrantes** com `espn_ref_value` e o **salário projetado**
+(`floor(ESPN×1.2)`), e permite ao owner **simular** o impacto no cap de draftar um rookie numa
+pick. **Projeção, não pré-contrato** — o cap real só muda no draft (a simulação não cria
+contrato vivo).
+
+**DOMÍNIO / LOCALIZAÇÃO**
+Cap (não fantasy points) → mora no **Manager** (cap_projector), acessível a todos os owners —
+**não** no Optimizer (estatística, acesso restrito).
+
+**REUSO (sem réplica)**
+`floor(ESPN×1.2)` é fonte única no `salary_engine` (`year1_salary`) — reusar, **não** replicar
+em JS/template (mesmo princípio do T2-FIX-2 / F10).
+
+**Exemplo de uso:** owner da pick 1.1 avalia Jeremiyah Love (ESPN $46 → projeção ~$55) contra
+o próprio cap.
+
+**DEPENDÊNCIAS / FONTE DE DADOS (corrigida na F1/F2 — premissa do REG estava errada)**
+- O DP1 **lê `RookieEspnValue` filtrada pela season entrante** (`get_current_season()+1`),
+  **não** o store canônico via `espn_store_adjusted`. Motivo empírico: o backfill do
+  `EspnValueStore` veio de `SELECT FROM players` (`app.py:390`), ou seja **só rosterados** —
+  os rookies não-rosterados nunca entram no canônico hoje; ler o canônico devolveria board
+  **vazio** de entrantes. **[[E4-c-2]]** (que subsumiria `RookieEspnValue` no canônico) **não
+  bloqueia nem é pré-requisito do DP1** — quando rodar, o read vira troca de 1 linha
+  (`rookie_espn_adjusted` → `espn_store_adjusted`). A premissa do REG ("DP1 lê o canônico")
+  ficou **corrigida** aqui e na F1 (CORREÇÃO DE PREMISSA, abaixo).
+
+**F1 — ACHADOS (diagnose read-only, MAN-DP1-F1, 09/06/2026; sem alteração de código/schema/DB)**
+
+*Snapshot:* seed local `dynasty.db` está defasado — **não tem** as tabelas `rookie_espn_value`
+nem `espn_value_store` (criadas aditivamente no boot via `db.create_all()`; o backfill de 273
+linhas vive em **prod**). Logo a validação de **conteúdo** de linha é por código (caminhos de
+escrita), não por contagem local; a análise estrutural independe disso.
+
+**VEREDITO Q1 — cabe no modelo atual? → SIM.** Nenhuma nova representação de jogador
+não-rosterado é necessária. `RookieEspnValue` (`models.py:448`) **já é** essa representação:
+keyed por `(sleeper_id, season)`, deliberadamente **não-Player** (não polui roster/cap), e o
+próprio docstring nomeia o DP1 como consumidor. O **stub-$1 segue rejeitado** pelos mesmos
+motivos do E2-REFINE — `RookieEspnValue` existe precisamente como a alternativa não-stub; a
+conclusão se mantém, não há motivo novo para revisá-la. O board, a simulação e o salário
+projetado operam **sem nenhuma row de `player`** (ver Q3/Q4).
+
+**CORREÇÃO DE PREMISSA (decisiva).** A premissa do prompt e a linha de DEPENDÊNCIAS acima
+("DP1 lê o store canônico `espn_store_adjusted`") está **empiricamente incorreta para listar
+entrantes no estado de hoje (E4-c-2 pendente)**. Evidência de caminho de escrita:
+- O **único** escritor de `EspnValueStore` é `set_espn_value` (`models.py:551`), que **exige um
+  objeto `player`** (materializa `player.espn_ref_value`). Todos os 8 chamadores passam um
+  `Player` existente → o store canônico (273 linhas) contém **só rosterados**.
+- Os **entrantes não-rosterados** entram por `_resolve_not_found_to_store` (`admin.py:582`) →
+  `upsert_rookie_espn` → **`RookieEspnValue`**, nunca em `EspnValueStore` (não há Player).
+- Confirma o achado E4-F1 (linha ~1729): "`RookieEspnValue` é transitória e **complementar** —
+  cobre o vão pré-roster que as outras não cobrem".
+→ **DP1-F2 deve ler `RookieEspnValue` (`rookie_espn_adjusted` + query por season), NÃO
+`espn_store_adjusted`.** Ler só o canônico hoje renderiza board **vazio** de entrantes. A frase
+"lê o canônico" é **aspiracional (pós-E4-c-2)**, quando o `RookieEspnValue` for subsumido no
+store. Isto é o que faz "E4-c-2 não bloqueia DP1" ser verdadeiro: o DP1 lê a fonte transitória
+direto; quando E4-c-2 migrar as linhas, o read vira troca de 1 linha (`rookie_espn_adjusted` →
+`espn_store_adjusted`, ambos `adjusted` por sid+season).
+
+**Q2 — fonte da lista de entrantes.** Autoritativa = **`RookieEspnValue` filtrada por `season`**
+(alvo = `get_current_season()+1`). O **critério que separa entrante de veterano/FA já está
+embutido na construção da tabela**: ela só recebe entradas ESPN `not_found` (sem Player),
+skill (K/DST excluídos), valor>0, resolvidas a um `sid` **único** (Brown-safe,
+`_resolve_entry_sid` `admin.py:566`). O filtro de season é confiável (coluna + `uq(sid,season)`).
+*Janela de dados:* import ESPN → **limpa no fim do rookie draft** (`clear_rookie_espn_store`,
+`offseason.py:716`) — exatamente a janela de planejamento pré-draft que o DP1 serve; fora dela o
+board é vazio por design. *Nuance:* semanticamente é "entrante ESPN-valorado não-rosterado" (a
+classe de rookies + eventual FA não-rosterado no sheet), não estritamente "rookie".
+*Gap menor (read-only, sem schema):* não há helper "listar todos os rookies da season" — só o
+single `rookie_espn_adjusted`; F2 adiciona uma query `RookieEspnValue.query.filter_by(season=…)`
+(leitura, não modelo).
+
+**Q3 — salário projetado `floor(ESPN×1.2)`: fonte única confirmada, SEM réplica.** Canônico =
+`salary_engine.year1_salary("rookie_draft", 0, espn_adj)` (`salary_engine.py:63`; rookie →
+`_floor(espn_adj)`). O `×1.2` é aplicado na **escrita** do store (`espn_adjusted = raw×1.2`); o
+`floor` no `year1_salary`. O board invoca **exatamente como o `draft_import.py:135` já faz**:
+`year1_salary("rookie_draft", 0, rookie_espn_adjusted(sid, season))` — `rookie_espn_adjusted` lê
+por sid, **sem row de Player**. Consumidores de `year1_salary`/`floor(ESPN×1.2)`: `draft_import`
+(135/143/149/259), `record_acquisition` (`models.py:386`), `/api/salary/calculate`
+(`full_contract_table`). **Nenhuma réplica JS/template do cálculo de salário** — as strings
+`floor(ESPN×1.2)` em `salary.html`/`auction.html` são **texto de ajuda**, não cálculo; o `×1.2`
+em `salary.py:46`/`admin.py:173` é a conversão raw→adjusted na entrada (padrão canônico), não
+réplica do floor.
+
+**Q4 — simulação de cap: infra reaproveitável + RÉPLICA JS confirmada (débito F10).** Canônico =
+`salary_engine.draft_budget(team_players)` (puro: lista de players → dict de budget). O endpoint
+`/api/cap_projector/<team>` (`salary.py:64`) já devolve `budget` + `next_salary` por jogador.
+**Réplica JS confirmada:** `cap_projector.html` `updateSummary()` (linhas 142-176) **reimplementa
+em JS** a agregação de budget (total, remaining, usable, spots, min $1/spot, avisos over-cap) —
+duplica `draft_budget()`. É o débito que o F10/T2-FIX-2 sinaliza ("`draft_budget` já replicado em
+JS no cap_projector"). A simulação "draftar este rookie → cap fica assim" = somar o
+`projected_salary` do rookie ao total dos mantidos e recalcular budget; **se feita em JS encosta
+nessa réplica**. Caminho limpo: estender o **backend** a aceitar um salário hipotético e
+devolver `draft_budget` (evita ampliar a réplica) — decisão de F2. `draft_budget` lê só
+`p.salary`/`p.is_dropped`; o rookie hipotético entra como "+salário", **sem precisar de Player**.
+
+**Q5 — encaixe de tela + acesso.** Mora em **`cap_projector`** (`salary_bp`, rota `/cap_projector`
+`salary.py:19`, template `cap_projector.html`) — nova seção/aba na página existente. Acesso:
+`@login_required` **apenas**, **sem `@admin_required`** → todos os owners. Time do owner =
+`current_user.team_rel` (precedente M17), **já cabeado** em `salary.py:25-27` (pré-seleciona
+`my_team`). A simulação reusa o `teamData` já carregado (mantidos do owner) + salário do rookie.
+*Pick é só contexto de UX:* a regra 8.2.7 (`year1_salary` rookie) **não depende da pick** — o cap
+delta é o salário projetado independentemente do slot; mostrar "suas picks" (modelo `Pick`) é
+enriquecimento opcional, não requisito do cálculo.
+
+**ESCOPO PROPOSTO PARA O F2 (a confirmar antes de gerar prompt de IMPL):**
+1. Read source = **`RookieEspnValue` por season** (NÃO `espn_store_adjusted`) — +1 query de lista.
+2. Salário = `year1_salary("rookie_draft", 0, rookie_espn_adjusted(...))` — fonte única, reuso.
+3. Simulação = estender backend p/ budget com salário hipotético (não ampliar a réplica JS).
+4. Tela = nova seção em `cap_projector.html`; acesso `@login_required`; time via `current_user`.
+5. Réplicas encontradas: **1** — agregação de budget em JS (`updateSummary`, débito F10).
+   Salário: **0** réplicas. Decisão de modelo: **cabe no atual, sem nova representação**.
+
+**F2 — IMPLEMENTADO (MAN-DP1-F2, 10/06/2026)** — ⚠️ validado em localhost; smoke em prod pendente.
+
+Board entregue como **nova seção em `cap_projector.html`** ("🏈 Planejamento de Rookie Draft"),
+abaixo do projetor existente. Dois endpoints novos em `routes/salary.py` (ambos `@login_required`,
+sem admin gate):
+- `GET /api/cap_projector/rookies` — lista os entrantes da season-alvo de **`RookieEspnValue`**
+  (ordenado por valor), cada um com ESPN ref (raw) e `projected_salary` via
+  `year1_salary("rookie_draft", 0, espn_adjusted)` — **fonte única, sem row de Player, sem réplica**
+  (mesma invocação do `draft_import.py`).
+- `POST /api/cap_projector/simulate` — recebe `{rookie_sids: [...]}`, calcula o budget do cenário
+  **no backend** via `draft_budget()` canônico: roster ativo do `current_user.team_rel` (M17, cap
+  atual) + os rookies do cenário como "+salário" (objeto transitório em memória — **sem
+  materializar Player**, stub-$1 segue rejeitado). Cenário vazio → budget atual, idêntico ao
+  `/api/cap_projector`.
+
+**Simulação no backend (não amplia o F10):** a réplica JS de budget (`updateSummary`) ficou
+**intocada**; a nova seção lê `keeper_salaries`/`usable_draft_budget` direto da resposta do
+backend — **nenhuma agregação de cap em JS** e **0 réplica nova de `×1.2`** no template (grep
+confirmado). O F10 (deduplicar `updateSummary`) segue sendo trabalho próprio, fora deste escopo.
+
+**Fora de escopo (explícito):** **persistência de cenário** ("salvar meu plano de draft") — o
+cenário vive só no cliente durante a sessão; nada é escrito (validado: `RookieEspnValue` e o cap
+do time inalterados após simular). Seria item próprio se priorizado. **Pick é só contexto de UX**:
+a regra 8.2.7 não depende do slot, então o board não modela picks (enriquecimento opcional futuro).
+
+**Validação localhost (10/06/2026):** `salary_engine_test.py` 48/48 verde; smoke via test client
+(usuário não-admin logado): `GET /cap_projector` 200; rookies de `RookieEspnValue` (canônico vazio
+no DB — confirma fonte correta); spot-check `$46→$55` e `$3→$3`; cenário 2 picks → soma `+$58` no
+backend; cenário vazio → budget atual sem alteração; nada escrito (store + cap intactos). **Falta:**
+smoke em prod (depende de import ESPN da season popular `RookieEspnValue`) → manter ⚠️ até lá.
+
+---
+
+### M17 — Personalização por usuário logado (default team + cap widget)
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Confirmação do owner em 16/12/2026, em produção: ao abrir o Manager sem escolher time, ele cai no próprio time. Seção movida verbatim (regra O3).
+✅ **Implementado (F2) — pendente smoke em produção** — Prioridade **Alta** — prompt MAN-M15-REG (ID remapeado: M15 já era o Lottery)
+
+**CONTEXTO**
+Feedback de produção do Michel (owner do team_id=8, "Trust the Process") em
+07/06/2026, via screenshots no WhatsApp. Com o multi-usuário (X1) ativo e os 12
+owners acessando o Manager, surfaces que assumem um único usuário ficaram expostas.
+
+**PROBLEMA / OPORTUNIDADE**
+Duas surfaces ignoram o usuário logado e mostram dados do time do admin (Cangaceiros
+da Colina): (1) ao abrir o site, o primeiro time exibido é o do Erico, não o do
+usuário logado; (2) o widget de cap no topo mostra "$255/$200" — valores do
+Cangaceiros — estático para todos os usuários, em vez de puxar o cap do time de quem
+logou. Para um app multi-usuário, o estado padrão deve ser centrado no time do
+próprio owner.
+
+**DISCUSSÃO**
+- O valor $255 do screenshot bate com o active_salary atual do Cangaceiros
+  (confirmado pós MAN-S1-FIX), indicando que o widget renderiza o time errado, não
+  um valor stale.
+- Hipótese de causa raiz comum: resquício do conceito single-user "my team" (flag
+  legada em vez de `current_user.team_rel`). M9/M13 já usam o padrão correto
+  (`my_team_name = current_user.team_rel.name`), então existe precedente canônico.
+- Possível que existam outras surfaces com o mesmo vício além das duas reportadas —
+  F1 deve mapear o conjunto completo antes de fechar escopo.
+
+**DECISÕES JÁ TOMADAS**
+- Um único item para as duas surfaces (mesma família de causa raiz).
+- Padrão alvo: derivar o time padrão de `current_user`, com fallback definido para
+  admin/usuário sem time vinculado (comportamento exato a decidir na F1).
+
+**ALTERNATIVAS DESCARTADAS**
+- Dois itens separados (um por surface): rejeitado — fix fragmentado arriscaria
+  corrigir uma surface e deixar a outra com a mesma raiz.
+
+**QUESTÕES EM ABERTO** (F1)
+- De onde vem hoje o "time padrão" da home e o time do cap widget? Mesma fonte?
+- Quais outras surfaces assumem "my team" fixo?
+- Qual o fallback para usuário sem time vinculado (team_id NULL) e para o admin?
+- O cap widget tem réplica de lógica em JS/template além do backend?
+
+**F1 — ACHADOS (diagnose read-only, concluída)**
+
+Confirmada a hipótese de causa raiz: nenhuma surface reportada deriva de
+`current_user.team_rel`; todas ancoram no conceito legado single-user
+(`MY_TEAM_NAME` em `models.py:12` / flag `Team.is_my_team`), que resolve sempre
+para o time do admin (Cangaceiros). O `$255` bate com `active_salary()` real do
+Cangaceiros → time errado renderizado, não valor stale.
+
+*Conjunto completo de surfaces com "my team" fixo:*
+
+- **Funcionais** (renderizam dados/estado do time errado):
+  1. Home — default do roster: `routes/roster.py:53` (`request.args.get("team", MY_TEAM_NAME)`).
+  2. Home — fallback do roster: `routes/roster.py:63` (`Team.query.filter_by(is_my_team=True)`).
+  3. Cap widget — chip JS: `templates/base.html:157-167` (`teams.find(t => t.is_my_team)` sobre `/api/teams`).
+  4. Cap widget — título: `templates/base.html:71` (string `"Cangaceiros da Colina"` hardcoded).
+  5. Cap Projector — pré-seleção: `routes/salary.py:22-25` (`Team.query.filter_by(is_my_team=True)`).
+- **Cosméticas** (enfeite visual no time do admin para qualquer usuário):
+  6. Tag "EU" no dropdown "Times ▾": `templates/base.html:51` e `:116` (mobile).
+  7. League Hub — destaque do card `league-card-mine` + tag "EU": `templates/league.html:12,25`.
+  8. Header do roster — prefixo 🏆: `templates/roster.html:15` (`summary.team.is_my_team`).
+
+*Réplica, não fonte única:* a resolução do "meu time" existe em quatro lugares no
+padrão legado — rota Python (home + cap projector), JS client-side (chip),
+literal hardcoded (título do chip). O cap widget **re-resolve no cliente** (não
+consome valor server-side); o server não envia "qual é o time do usuário" ao
+template.
+
+*Precedente canônico a replicar:* derivação por `current_user.team_rel` já
+coexiste em `/team/<id>` (`routes/league.py:103-110`), banner M1
+(`routes/roster.py:89-92`) e picks (`routes/picks.py:81`) — inclusive já tratam
+`team_rel is None` como estado neutro.
+
+*Fallback hoje:* as surfaces fixas não quebram com usuário sem time — mostram o
+time do admin **por acidente**, não um estado neutro. As surfaces canônicas já
+tratam `team_rel is None` (estado neutro / `my_team_name=None`).
+
+*Observação:* `MY_TEAM_NAME` é importado em `routes/trades.py:9` mas **não** usado
+para default (pré-seleção é só via query param M14) — import possivelmente morto.
+
+**DECISÕES DE ESCOPO F2 (owner, pós-F1)**
+1. **Fallback para usuário sem time vinculado (team_id NULL): estado neutro**
+   (sem time, sem cap) — alinhado ao padrão canônico já existente
+   (`team_rel is None` → neutro em `/team/<id>` e M1).
+2. **Surfaces cosméticas entram na F2 junto com as funcionais** — mesma
+   causa-raiz; corrigir num só passo (as 8 surfaces acima).
+3. **Cap widget passa a resolução server-side, eliminando a réplica JS** —
+   reaproveitar o padrão de context processor já usado na navbar
+   (`inject_nav_teams` em `app.py:90-99`).
+
+**F2 — IMPLEMENTAÇÃO (08/06/2026, ⚠️ validado em localhost)**
+
+*Fonte única server-side:* novo context processor `inject_user_team` (`app.py`)
+injeta `g_user_team` (= `current_user.team_rel` ou `None`) e `g_user_team_cap`
+(= `active_salary()`) em todos os templates. É a única resolução do "time do
+usuário" nas surfaces de exibição; replica o precedente canônico (`/team/<id>`,
+M1, picks). Usuário sem time → `None` → estado neutro.
+
+*8 surfaces unificadas:*
+1. Home default — `roster.py:index` deriva de `current_user.team_rel.name`;
+   `?team=` ainda permite ver outro time; fallback robusto cai no próprio time, não
+   num time fixo; sem time → neutro (`summary=None`).
+2. Home fallback — eliminado `filter_by(is_my_team=True) or teams[0]`.
+3. Cap chip valor — renderizado server-side em `base.html` a partir de
+   `g_user_team_cap` (réplica JS `loadCapChip` removida).
+4. Cap chip título — `title="Cap: {{ g_user_team.name }}"` (literal "Cangaceiros
+   da Colina" removido).
+5. Cap projector — `salary.py` pré-seleciona `current_user.team_rel`.
+6. Tag "EU" dropdown Times (desktop+mobile) — `t.id == g_user_team.id`.
+7. League Hub `league-card-mine`+EU — `_build_team_card` recebe `my_team_id` do
+   usuário logado; flag legada `team.is_my_team` não é mais lida.
+8. Header roster 🏆 — `summary.team.id == g_user_team.id`.
+
+*Limpezas:* import morto `MY_TEAM_NAME` removido de `routes/trades.py` e
+`routes/roster.py`; projeção `Team.is_my_team` removida de `inject_nav_teams`
+(`app.py`) — agora dado morto na navbar. A flag `is_my_team` permanece como
+**dado** escrito pelo sync (schema/`sync_sleeper.py`/`record_acquisition`/
+`/api/teams` to_dict) — apenas deixou de ser fonte de "time do usuário".
+
+*Validação localhost (test_client, DB copiado, login via sessão):* 8/8 critérios.
+Michel (team 8) → home + chip `$183/$200` "Trust The Process"; Erico (team 5) →
+Cangaceiros; usuário sem time → neutro (200, "Sem dados", sem chip); cap projector
+pré-seleciona o time certo; `league-card-mine`/🏆 no time do usuário; chip
+server-side sem `teams.find`/`loadCapChip`. `salary_engine_test.py` 48/48.
+**Pendente:** smoke em produção (login real dos owners).
+
+**EMENDA (26/08/2026, MAN-CONTRATO-VIVO-CLOSE) — a coorte B mudou de tamanho efetivo sem ser
+tocada.** O runner `wv1_fix_coorte_b.py` segue **pronto e NUNCA executado** (9 candidatos), mas
+**três deles — `3451` Fairbairn, `8259` Dicker e `NE`** — foram corrigidos em produção pelo Grupo B
+do [[OFF26-37]] (`cy 3→2`, trilha `fix:off26-37-b`, 26/08/2026), pela **mesma régua** e para o
+**mesmo valor**.
+
+⭐ **Sem risco de dupla aplicação, e isso foi medido antes de executar:** o `triage` de lá trata
+`contract_year == new_year` como **`skipped`** ("já é 2 — nada a fazer"), **não** como abort — logo
+a coorte B continua escrevendo normalmente os **outros 6**. ⚠️ **O custo é operacional:** o
+`--check` sairá em **exit 1** por `elegíveis ≠ alvos`, e a execução exigirá **exclusão documentada**
+no molde já usado no precedente do **Goedert** (`DROPPED_2026` do `off26_32_fix.py`, commit
+`7eaa2aa`) — a exclusão é auditável, nunca silenciosa.
+
+⛔ **Ordem, para quem retomar:** o [[OFF26-37]] rodou **primeiro** por decisão do owner; a coorte B
+roda **depois**, com os 3 declarados fora por motivo. O inverso também seria seguro, mas o registro
+do que aconteceu é este.
+
+**DEPENDÊNCIAS**
+- Depende de: nenhum item aberto (X1 concluído). Bloqueia: nenhum.
+
+---
+
+### OFF26-4 — Auditoria de keepers pré-leilão
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Confirmação do owner em 16/12/2026: na manhã de 24/08/2026, a auditoria de keepers (`/admin/keeper_audit`) deu **abertura liberada**. Seção movida verbatim (regra O3).
+✅ **Parcial** — Prioridade **Média**
+
+**Descrição:** após a transcrição via Cowork, compara a keeper sheet (OFF26-2) com a
+configuração **real** da liga fantasma lida via API read-only, reportando diffs
+(keeper ausente, salário divergente, time errado) **antes** do início do leilão.
+
+**Motivação:** a transcrição manual é o ponto de falha; a auditoria pega divergências
+antes que o leilão comece sobre uma configuração errada.
+
+**Escopo resumido:** ler config da liga fantasma via API read-only; diff contra a
+keeper sheet; relatório de divergências como gate pré-leilão.
+
+**Dependências:** depende de **OFF26-1** e **OFF26-2**.
+
+
+#### Spec final — decisões de produto arbitradas (MAN-OFF26-4-REFINE, 03/08/2026)
+
+Decisões do owner pós-F1, **sincronizadas com a evidência empírica de 02/08** (liga fantasma real).
+**Esta spec é a verdade do item.** A F2 lê esta camada; a **F1** e a **ATUALIZAÇÃO EMPÍRICA**
+continuam válidas **abaixo, como terreno** — não foram alteradas.
+
+**Natureza do item — gate que roda MAIS DE UMA VEZ.** A auditoria é gate **pré-leilão**: roda
+depois da transcrição do board pelo Cowork e antes de abrir o FA auction em **24/08**. Na prática
+**roda 3× ou mais** numa janela apertada: após a **1ª leva de população (20/08)**, após o **remendo
+do late drop (22/08)** e possivelmente **uma vez final** antes da abertura. Essa repetição sob
+prazo é o que decide o **D1**.
+
+> ⛔ **REQUALIFICAÇÃO DA NATUREZA (MAN-OFF26-4-REFINE-PT2, 03/08/2026): isto não é conferência de
+> cap — é GATE DE INTEGRIDADE DO LEILÃO.** Ver o bloco **"ACHADO — keeper fora do board é jogador
+> leiloável"**, logo abaixo desta spec. Um keeper ausente do board **não é divergência de
+> transcrição**: é **um jogador com contrato vigente prestes a ser arrematado por outro time, ao
+> vivo, sem forma limpa de desfazer**. Isso reclassifica a severidade da classe correspondente do
+> **D5** e transforma a **população completa do board em pré-condição de abertura**, não em
+> preparativo.
+
+- **D1 — Parametrização: `AppConfig` para o `league_id`; `draft_id` DERIVADO.** *(arbitrada)*
+  O identificador da liga fantasma mora em **`AppConfig`**, configurável pelo admin. **Descartadas:**
+  **coluna em `Team`** (é atributo **de liga**, não de time) e **parâmetro por chamada** (molde
+  [[OFF26-3]]) — esta última **por motivo operacional**: a auditoria roda **várias vezes numa janela
+  de 48 h**, e recolar o id a cada execução é **oportunidade recorrente de colar o errado sob
+  pressão de prazo**.
+  - ⛔ **Restrição NÃO-NEGOCIÁVEL (evidência de 02/08): persiste-se APENAS o `league_id`.** O
+    **`draft_id` muda a cada RESET DRAFT** — o valor registrado em 02/08 **morreu no mesmo dia** —
+    e deve ser **derivado do `league_id` a cada uso**. **Nenhuma forma de persistência do
+    `draft_id`** (constante, `AppConfig`, coluna, cache).
+  - ⚠️ **Requisito de robustez decorrente do modo de falha:** a URL de um draft morto **trava em
+    LOADING em vez de dar erro** — a falha é **indistinguível de lentidão**. A derivação precisa de
+    **timeout explícito e mensagem própria**; **não pode ficar pendurada**. (Numa janela de 48 h,
+    uma auditoria que pendura é pior que uma que falha.)
+  - 🔲 **Pendência de terreno que a F2 HERDA:** o caminho **`league_id → draft_id`** existe no
+    código (`/league/{lid}/drafts`, `sync_sleeper.py:762`) mas **NUNCA foi exercitado contra a
+    fantasma** — e o precedente do `draft_import.py` é a derivação **inversa**. **Confirmar antes
+    de construir sobre ele.**
+
+  > **🔧 CORREÇÃO DE PREMISSA (MAN-OFF26-4-REFINE-PT2, 03/08/2026) — os dois sub-bullets acima
+  > ficam preservados como registro do que se acreditava, e são corrigidos aqui:**
+  >
+  > **(1) A "falha silenciosa" NÃO existe pela porta da auditoria.** O probe mediu: um draft morto
+  > responde **404 com corpo nulo em ~0,2 s**. **O travamento em LOADING é comportamento do app
+  > WEB**, não da API. → O **timeout explícito é rebaixado de MITIGAÇÃO DE RISCO a BOA PRÁTICA** —
+  > o modo de falha que o justificava **não existe nesta porta** (e o `_get` do projeto já traz
+  > `timeout=15`).
+  > **(2) A pendência de terreno está FECHADA:** a derivação **funciona**, e por caminho **mais
+  > barato que o previsto** — **o `draft_id` vem no próprio objeto da liga** (`GET /league/{lid}`),
+  > em **uma** requisição, sem precisar de `/drafts`.
+  >
+  > **O ESSENCIAL DO D1 PERMANECE INTACTO: `draft_id` NÃO é persistido.** A correção enfraquece o
+  > *requisito acessório*, não a *restrição*.
+
+- **D2 — Base de comparação de budget: `usable_draft_budget`.** *(**resolvida por evidência**, não
+  arbitrada)* O **§5 da F1** afirmava que a reserva de **$1 por vaga** era regra interna do Manager,
+  inexistente no Sleeper, e concluía pelo **`raw_budget`**. **Refutado por experimento:** o Sleeper
+  aplica **a mesma reserva**, fórmula `teto = 200 − gasto − (vagas_restantes − 1)`, **confirmada nos
+  dois sentidos**. A base correta é **`usable_draft_budget`** — o número que a **keeper sheet já
+  entrega**. (Detalhe do experimento na ATUALIZAÇÃO EMPÍRICA, abaixo.)
+  - ⚠️ **Ressalva que a F2 CARREGA — aritmética, não experimento:** o Sleeper reserva sobre as **22
+    rodadas configuradas na sala**; a regra **8.3.4** conta slots pelo **regulamento**. **Se as
+    contagens divergirem, os limites não coincidem apesar da fórmula idêntica.** **Conferência
+    ainda NÃO FEITA** — não depende de novo acesso à plataforma, depende de conferir o regulamento
+    contra a config da sala.
+  - **📐 Estado da ressalva após o probe (03/08) — METADE FECHADA:**
+    - ✅ **Lado da SALA: medido, são 22 slots** — `roster_positions` = `QB, RB, RB, WR, WR, WR, TE,
+      FLEX, K, DEF` **+ 12 `BN`**. Não é mais suposição.
+    - 🔲 **Lado do REGULAMENTO (8.3.4): SEGUE PENDENTE.**
+    - ⚠️ **E agora com um caso CONCRETO, não hipotético:** a **liga real tem slot de IR** (máx. 2)
+      e **a fantasma não tem nenhum** — ver o bloco **"Divergência de config real × fantasma (IR)"**
+      abaixo. A divergência de contagem entre os dois lados **deixou de ser hipótese**.
+    - **Aritmética adicional a conferir (mesma natureza, não é experimento):** a fantasma comporta
+      **22 keepers por time**. **Confirmar que nenhum time da liga real pode exceder 22 keepers
+      após os cortes.** Improvável dado o cap, **mas não verificado**.
+
+  > **✅ PENDÊNCIA FECHADA (MAN-OFF26-4-LABELS, 03/08/2026) — decisão do D2 INTACTA, só o terreno
+  > mudou de status.** A conferência foi feita contra o regulamento: **8.3.4 conta 22**, a sala
+  > conta **22**, o Manager conta **22** — **as três coincidem**, e a fórmula da reserva é a mesma.
+  > **A ressalva não se concretizou.** Restam duas coisas, ambas registradas em detalhe na seção da
+  > F2 (bloco "D2 — CONFERÊNCIA ARITMÉTICA FEITA"): uma **diferença residual de até $2** para times
+  > com IR (o regulamento tira o IR dos 22, Manager e Sleeper o mantêm dentro — mas **os dois lados
+  > que a auditoria compara concordam entre si**, então **não há falso positivo**), e a
+  > **ambiguidade da 8.3.4 devolvida ao owner**. **A aritmética adicional foi respondida: SIM, um
+  > time pode exceder** — 24 legais (22+2 IR) contra 22 designações, e **há um time em 24 hoje**.
+
+- **D3 — `sleeper_player_id` na ponte de jogador: DELEGADA à F2, com critério.** *(delegada com
+  critério)* A keeper sheet **não expõe** `sleeper_player_id` (§3 da F1). A escolha entre
+  **incluí-lo no payload** ou **re-consultar no Manager** fica com a F2, sob critério do owner:
+  **preferir o caminho que NÃO TOQUE o [[OFF26-2]]**, que segue **⚠️ aguardando smoke de produção**.
+  **Empate em robustez → vence quem não mexe em item pendente de validação.**
+  - **Invariante que nenhuma das duas alternativas pode violar:** resolução de identidade **só por
+    `sleeper_id`**, **nunca por nome** — precedente do incidente **"Brown"**.
+
+- **D4 — Escopo do relatório: os 12 times de uma vez.** *(arbitrada)* A auditoria é gate da **sala
+  inteira**, **não** consulta por time; o relatório cobre **os 12 numa execução**.
+  - **Times ainda NÃO POPULADOS** (bloqueados pelo teto de budget, [[OFF26-10]]) aparecem como
+    **ESTADO PRÓPRIO**, **distinto de "keeper ausente"**. **Não populado por regra não é divergência
+    de transcrição** — confundir os dois produziria alarme falso justamente no cenário que o
+    calendário torna **esperado** (times acima do cap aguardando o late drop de 22/08).
+
+- **D5 — Classes de divergência a reportar.** *(arbitrada)*
+  1. keeper **presente na sheet e ausente do board**;
+  2. **salário divergente**;
+  3. keeper **alocado ao time errado**;
+  4. jogador **no board que não consta da sheet**;
+  5. *(estado separado, não divergência)* **time não populado**.
+  - A **severidade** de cada classe fica com a **F2**.
+
+  > **🔧 AJUSTE DO D5 (MAN-OFF26-4-REFINE-PT2, 03/08/2026) — duas mudanças:**
+  >
+  > **(1) A classe "slot errado" NÃO EXISTE — e não precisa existir.** O probe mediu que
+  > **`pick_no` e `round` não indicam vaga de roster** (as designações ocupam picks sequenciais na
+  > **ordem de criação**). **Alocação de vaga não é auditável** — e **não faz falta**: a atribuição
+  > é **automática por posição**, então não há erro de vaga a cometer. As 4 classes acima **já não
+  > incluíam** essa classe; o registro é para que a F2 **não tente inventá-la**.
+  >
+  > **(2) A classe 1 deixa de ser divergência comum — é a mais grave da lista.** Pelo achado
+  > "keeper fora do board é jogador leiloável" (bloco abaixo), **keeper ausente do board = jogador
+  > com contrato vigente exposto ao leilão**. **A severidade da classe 1 não é decisão livre da
+  > F2:** ela é **bloqueante de abertura**. A F2 decide a severidade **relativa das outras**, não a
+  > desta.
+
+- **D6 — Ponte de owner: `sleeper_owner_id`, com helper compartilhado.** *(arbitrada)* Casamento
+  **só** por **`Team.sleeper_owner_id`** — **`Team.name` é mutado pelo sync** e **não serve de
+  chave** (§4 da F1). **Reaproveitar** o helper de ponte de owner já existente
+  (`_team_by_roster`, `draft_import.py:43`) em vez de recriar; **se a extração para local
+  compartilhado for necessária, ela é da F2**.
+  - ⛔ **Terreno NÃO VERIFICADO — restrição de validação:** a ponte **nunca foi exercitada com
+    owners reais na fantasma**. Os **convites foram disparados em 03/08** e os times **ainda são
+    placeholders**, cujo **`owner_id` é nulo**. Enquanto for assim, **a auditoria não tem como casar
+    coluna e time**. → **A F2 NÃO PODE SER VALIDADA CONTRA BOARD DE PLACEHOLDERS.**
+
+  > **🔧 AJUSTE DO D6 (MAN-OFF26-4-REFINE-PT2, 03/08/2026) — a restrição acima era ampla demais.**
+  > O probe confirmou o fato (**`owner_id` nulo em 11 de 12**), mas **deslocou a consequência**: as
+  > designações **já vêm chaveadas por `roster_id`**, então **casar designação e coluna NÃO exige
+  > owner**. O `owner_id` é necessário **apenas** para a costura `roster_id` ↔ **time do Manager**.
+  >
+  > **Substituir "não validável contra placeholders" por esta distinção:**
+  > - ✅ **CONSTRUÇÃO e validação parcial: LIBERADAS contra placeholders** — leitura de designações,
+  >   soma de budget, comparação de salário e presença, todas as classes do D5 **por `roster_id`**.
+  > - 🔲 **O que espera os aceites dos convites: só a COSTURA FINAL** `roster_id` ↔ time do Manager
+  >   (via `Team.sleeper_owner_id`).
+  >
+  > **A F2 não está bloqueada — está com uma costura pendente.**
+
+  > **✅ COSTURA CONFERIDA COM OWNERS REAIS (MAN-OFF26-4-OWNERCHECK, 03/08/2026) — leitura
+  > read-only, zero escrita dos dois lados.** A "última incógnita do D6" foi **exercitada contra
+  > owners de verdade** pela primeira vez.
+  >
+  > **Resultado: 8 de 8 casaram. Nenhum não-casamento.**
+  >
+  > | roster | `owner_id` | display (fantasma) | Team do Manager |
+  > |---|---|---|---|
+  > | 1 | `1130162144764506112` | MellowBR | #5 Cangaceiros da Colina |
+  > | 2 | `695859519976210432` | rafadgil | #1 Pitbull do Samba |
+  > | 3 | `695859970096328704` | TropadoJarra | #9 Tropa do Bicampeonato 🏆 |
+  > | 4 | `205848303030505472` | icarocosta1 | #4 mongoloides |
+  > | 5 | `1133812910268010496` | rafaelferreirap | #11 rafaelferreirap |
+  > | 6 | `1129822349391470592` | fernandoxmf | #3 Fazenda Pederasta |
+  > | 7 | `1131747074137272320` | murilofborges | #6 Miller Time! |
+  > | 8 | `1133818177651224576` | LeoFBorges1 | #12 ESPN FANTASY LEAGUE |
+  > | 9–12 | *(nulo)* | — | — |
+  >
+  > **⚠️ Divergência com o estado esperado — 8 owners, não 7.** O prompt esperava **7 aceites**
+  > (`MellowBR`, `rafadgil`, `TropadoJarra`, `icarocosta1`, `rafaelferreirap`, `fernandoxmf`,
+  > `murilofborges`). A API expôs **8**: `LeoFBorges1` (roster 8) entrou **depois** da leitura de
+  > tela do owner. **Divergência benigna e na direção boa** (mais aceites, não menos), mas o
+  > registro fica: **a contagem de aceites muda entre uma olhada e a seguinte** — a auditoria da F2
+  > tem de **ler, não assumir**.
+  >
+  > **Robustez do casamento — não depende do banco local.** O conjunto dos 12 `sleeper_owner_id`
+  > do Manager é **idêntico** ao conjunto dos 12 `user_id` da liga real lidos ao vivo da API
+  > (`manager − real = ∅`, `real − manager = ∅`), e os 8 owners da fantasma são **subconjunto**
+  > desse conjunto. Ou seja: o casamento se verifica **contra a API**, não contra o estado do
+  > `dynasty.db` de dev — **eventual defasagem do seed não afeta o resultado**. Confirma a
+  > propriedade que sustenta o D6: **`owner_id` é identidade de CONTA do Sleeper, não de time nem
+  > de liga** — a mesma conta atravessa as duas ligas com o mesmo id.
+  >
+  > **🔲 D6 SEGUE ABERTO — o mecanismo está confirmado, a cobertura não.** Fecham-se a dúvida sobre
+  > *se a chave casa* (casa, 8/8) e a *"última incógnita"* como risco de desenho. Continuam
+  > pendentes: **4 rosters com `owner_id` nulo** (9–12), que **nenhuma leitura resolve** — dependem
+  > de aceite. E há um caso que a F2 vai encontrar e que **não é achado de auditoria**: **coluna sem
+  > owner não é atribuível a time nenhum** — distinto de "time não populado" (D4). Onde isso cai nas
+  > classes do D5 é decisão da F2; aqui só fica registrado que **o caso existe e foi observado**.
+  > Lembrando que, pelo achado "keeper fora do board é jogador leiloável", **os 4 placeholders já
+  > são bloqueantes de abertura por outro motivo** — a costura não é o gargalo.
+
+  > **📌 REFORÇO DA JUSTIFICATIVA (MAN-OFF26-4-OWNERCHECK, 03/08/2026) — não altera a regra.** A
+  > regra "casar **só** por `sleeper_owner_id`, nunca por nome" **permanece exatamente como está**.
+  > O que muda é a força do *porquê*: são **dois motivos independentes**, não um.
+  >
+  > **Motivo 1 (já registrado) — instabilidade no tempo:** `Team.name` é **mutado pelo sync**.
+  > **Evidência nova de campo:** o Manager guarda `#9 Tropa do Bicampeonato 🏆` enquanto a liga real
+  > **hoje** exibe `Tropa do Jarra 🏆`. O nome **já divergiu**, sozinho, sem ninguém tocar no
+  > Manager.
+  >
+  > **Motivo 2 (novo, mais fundamental) — espaços de nome SEPARADOS:** nada vincula o nome que um
+  > owner usa na fantasma ao que ele usa na liga real. O nome pode **nascer diferente e permanecer
+  > diferente para sempre**, sem mutação nenhuma. Não é uma dessincronização a corrigir — **são dois
+  > namespaces**, e casá-los seria erro de categoria, não de atualização.
+  >
+  > **Evidência de campo (medida, não suposta):**
+  > - **`metadata.team_name` é `None` nos 8 owners da fantasma — 8 de 8.** Enquanto ninguém batiza o
+  >   time, as colunas exibem **username** (`rafadgil`, `fernandoxmf`), **não nome de time**.
+  >   Durante boa parte da preparação **não existe nome de time para casar**: um casamento por nome
+  >   não erraria — **não teria com o que trabalhar**.
+  > - **Dois Rafas entre os owners reais:** `rafadgil` e `rafaelferreirap`. Colisão por nome é risco
+  >   **concreto**, não hipotético.
+  > - **`rafaelferreirap` não tem `team_name` nem na liga real** → o Manager guarda o **username**
+  >   como `Team.name` (#11). Ou seja: em pelo menos um caso, "nome do time" no Manager **já é um
+  >   username**, e cruzá-lo com o username da fantasma daria um acerto **por coincidência de
+  >   fallback**, não por identidade — o pior tipo de acerto, porque valida a técnica errada.
+  >
+  > **Para quem ler isto no futuro:** ver nomes coincidentes nas duas telas **não** autoriza
+  > simplificar a regra. A coincidência é acidente do momento; a identidade é o `owner_id`.
+
+- **D7 — Pré-condição de probe (NÃO é passo interno da F2).** *(pré-condição registrada)* Segue
+  pendente a questão empírica do **§2 da F1**: **o que a API expõe pré-draft** sobre **designações de
+  keeper e salário** — **nada no código lê estado pré-draft hoje**. O probe **exige board populado**.
+  - ✅ **Janela ABERTA agora:** o board **está populado** com **Team 3 ($148)**, **Team 4 ($95)** e
+    **Team 5 ($60)** — dados de teste, mas **alvo válido**.
+  - ⏳ **A janela FECHA no próximo RESET DRAFT**, já **pendente antes do uso real** — e o reset
+    **zera o board e troca o `draft_id`** (D1). **Rodar o probe antes.**
+
+**O que esta spec NÃO decide:** severidade das classes do D5 (F2); forma de exposição do
+`sleeper_player_id` (D3, F2); extração do helper de owner (D6, F2); e a conferência aritmética da
+ressalva do D2. **Status do item permanece 🔲** — a spec não é implementação.
+
+> **Ressalva ao parágrafo acima (PT2, 03/08):** "severidade das classes do D5" passa a valer **só
+> para as classes 2-4**. A **severidade da classe 1** (keeper ausente do board) **foi determinada
+> pelo achado abaixo** e é **bloqueante de abertura** — não é escolha da F2.
+
+#### F2 — IMPLEMENTAÇÃO (MAN-OFF26-4, 03/08/2026) — ⚠️ código pronto, **aguardando smoke em prod**
+
+**Status do item: 🔲 → ⚠️.** Validado em localhost (**29/29** testes novos + **48/48** do
+`salary_engine` intactos) e **exercitado contra o board REAL**, mas **não fecha ✅ sem smoke em
+produção** ([[PROC1]]) — e, mais que isso, **sem sheet real, que só existe a partir de 20/08**.
+
+**O que foi construído**
+
+| arquivo | papel |
+|---|---|
+| `keeper_audit.py` | **núcleo puro** `audit(board, sheet)` (sem DB, sem rede — molde `salary_engine`) + camada de leitura `fetch_board` / `build_sheet` / `run_audit` |
+| `keeper_audit_fixtures.py` | **material de teste** congelado (⛔ **não é a sheet real** e nenhum caminho de produção o importa) |
+| `keeper_audit_test.py` | 29 testes do núcleo, sem Flask e sem banco |
+| `templates/keeper_audit.html` | relatório dos 12 de uma vez; veredito no topo |
+| `routes/admin.py` | `/admin/keeper_audit` (página), `/api/admin/keeper_audit` (JSON), `POST /api/admin/phantom_league` (**só** o `league_id`) |
+| `app.py` | seed do `phantom_league_id` no `AppConfig` (D1) |
+
+**Decisões que a spec delegou, agora tomadas:**
+- **D3 (ponte de jogador):** **re-query**, não payload. `build_sheet` consome
+  `_build_keeper_sheet` (fonte única do [[OFF26-2]]) e enriquece com `sleeper_player_id`
+  consultando `Player` — **o [[OFF26-2]] não foi tocado**, como o critério do owner mandava.
+- **D5 (severidade relativa):** classe 1 **bloqueante** (não era escolha); `time_errado` e
+  `salario_divergente` **alta**; `fora_da_sheet` **média**. **A classe "slot errado" não foi
+  criada** — e há teste que falha se alguém a criar.
+- **Ordenação:** pior primeiro. O gate se lê de cima sob prazo.
+
+**Veredito, não lista.** A tela abre com **ABERTURA LIBERADA / BLOQUEADA** e os motivos. Bloqueiam:
+keeper exposto (classe 1), **time não populado**, **time sem coluna**, **coluna órfã** e **keeper
+sem identidade resolvível**. **Zero divergências não libera** — 9 times sem board é o cenário em que
+todos os keepers deles estão expostos.
+
+##### Divergências entre spec e terreno (relatadas, não resolvidas por conta própria)
+
+1. **D6 mandou reusar `_team_by_roster` — e não há o que reusar.** Aquele helper **consulta o
+   banco** por roster; o núcleo puro casa `owner_id` ↔ time **em memória**, com dado que os dois
+   lados já carregam. **Não houve réplica nem extração** (a spec previa que a extração *poderia*
+   ser da F2): `_team_by_roster` segue sendo a porta do importador, intocada. **A invariante do D6
+   — casar só por `sleeper_owner_id` — foi cumprida; o meio previsto é que não se aplicava.**
+2. **A spec previa UM estado ("time não populado"); o terreno tem DOIS.** Um time cujo owner **não
+   está em coluna nenhuma** (convite não aceito) é caso distinto de coluna vazia: **não é
+   auditável nem populável**. Criado o estado **`sem_coluna`** — é a cobertura do D6 aparecendo
+   como estado de relatório, não como bug.
+3. **"Coluna sem owner" (observada e não classificada) recebeu tratamento próprio, e é o inverso
+   do (2).** Vai para um **balde separado** (`orphan_columns`), **nunca** para a conta de
+   divergências de um time: **coluna não atribuível não é divergência de ninguém** — e o que
+   estiver designado nela **não pode ser conferido contra sheet nenhuma**. Bloqueia a abertura.
+   Mesmo balde recebe coluna **com** owner que não corresponda a time do Manager.
+4. **A spec não previu keeper sem `sleeper_player_id`.** O Manager admite jogador sem id do
+   Sleeper; a identidade **não é resolvível** e **cair para nome está proibido** ("Brown"). Não é
+   divergência — é **limite de insumo**: vira aviso, entra na contagem `unresolved_keepers` e
+   **bloqueia a abertura por auditoria incompleta**. Silenciar seria pior que acusar.
+5. **D2 — `usable_draft_budget` é EXIBIDO, não diferenciado.** A base está correta e vem da sheet,
+   mas **budget divergente NÃO virou classe**: qualquer diferença de soma é **consequência** das
+   classes 1–4, e transformá-la em achado próprio produziria exatamente a **quarta divergência**
+   que a fixture B existe para proibir. O relatório mostra `fa_budget`, Σ sheet e Σ board por time;
+   a conferência aritmética do regulamento **segue pendente** (não é código).
+6. **A ressalva das 22 rodadas virou verificação automática.** Se a sheet de um time trouxer mais
+   keepers que `rounds` do draft, sai **aviso** ("não cabem na sala"). Fecha por medição, a cada
+   execução, a aritmética que o D2 deixou pendente do lado da sala — **não** do lado do
+   regulamento.
+7. **D1 — o timeout já existia.** `ss._get` traz `timeout=15`; nada novo foi preciso. Medido de
+   novo hoje: **id morto → erro em 0,21 s**, com mensagem própria citando o RESET DRAFT.
+
+##### Fixtures — o que provam, e o que deliberadamente não provam
+
+- **A (coerente):** board real (24 designações, **$148/$95/$60**, com os **dois DEF de id-sigla**)
+  × sheet que o espelha → **zero divergências**, 3 populados, **9 não populados**. **Uma coerência
+  extra teve de ser imposta na geração:** os 24 do board estavam **espalhados pelos elencos reais**
+  dos outros times (o board veio de lista de teste), e sem removê-los de lá a fixture "coerente"
+  acusava **18 falsos `time_errado`**. **O erro era da fixture, não da auditoria** — e a auditoria
+  estava certa: aquele jogador **estava** em dois times.
+- **B (divergente):** A + **três erros plantados** (salário, keeper removido da sheet, jogador no
+  time errado) → **exatamente três achados, um por classe**. O caso do time errado é o que mais
+  importa: um diff ingênuo o contaria **duas vezes** ("ausente lá" + "sobrando cá") e produziria
+  a quarta divergência.
+- **O que a B NÃO cobre:** os três erros pedidos são das classes **2, 3 e 4** — **a classe 1
+  (bloqueante) não está entre eles**. Foi criada a fixture dirigida **C** para ela; sem isso a
+  classe mais grave ficaria sem teste.
+- Mais duas dirigidas: **coluna sem owner** (terreno real de hoje) e **keeper sem `sleeper_id`**
+  (com dois Brown, exatamente o caso que um fallback por nome estragaria).
+- **Enquadramento ao cap na geração:** artifício de fixture, **não regra de negócio** — e **não
+  precisou disparar**: nenhum time excedia $200. Os cortes reais são declarados no [[OFF26-1]].
+
+##### Validação executada (localhost + leitura real)
+
+- **29/29** testes novos; **48/48** do `salary_engine` **intactos** (linha de base preservada).
+- **Contra o board REAL, ao vivo:** `fetch_board` derivou o `draft_id` do `league_id`, leu **24
+  designações** com `status=pre_draft`, `rounds=22` **lido do draft**, e as **3 colunas sem owner**.
+  Cruzado com a fixture A: **0 divergências, 3 `sem_coluna`, 3 colunas órfãs** — o terreno real
+  atravessando o núcleo inteiro.
+- **Sem sheet real (janela não revelada em localhost): a auditoria diz isso** e devolve **0 times**
+  — não acusa 12 times de keeper ausente por falta de insumo. É o caminho que a tela mostra hoje.
+- **`draft_id` não é persistido em lugar nenhum** (grep): só existe em variável local, URL e tela.
+- **Board intacto, draft não iniciado, nenhuma escrita na plataforma** — só `GET`.
+- `git diff` **não toca** `salary_engine`, schema de cortes, `sync_sleeper` nem a keeper sheet.
+
+##### ⚠️ O que fica pendente
+
+- **Smoke em produção ([[PROC1]])** — o item **não fecha ✅** com localhost.
+- **A auditoria só terá sheet real a partir de 20/08** (revelação da janela de cortes). Até lá
+  **nunca rodou com os dois lados reais** — o lado Manager foi sempre fixture.
+- **Cobertura do D6 segue aberta:** hoje **3 dos 12** times não têm coluna (convite não aceito).
+  **Foram 4 de manhã e 3 à tarde** — `fertorquato` entrou entre as duas leituras da mesma sessão.
+  **Terceira leitura, terceira contagem: a auditoria lê, nunca assume.**
+- **Ressalva aritmética do D2 pelo lado do regulamento (8.3.4)** — segue pendente; o lado da sala
+  agora é verificado a cada execução.
+- **A tela é `@login_required`, não `@admin_required`** — leitura, e a sheet que ela cruza já é
+  visível a todos **pós-revelação**. **Não há vazamento de sigilo**: sem snapshot canônico
+  revelado, a auditoria não roda.
+
+##### SMOKE PARCIAL em produção (03/08/2026, deploy `d83d2f8`) — 3 de 4 pontos, e o 4º virou correção
+
+**⚠️ Antes de tudo, um achado de processo:** os **10 commits do dia ficaram locais**. O deploy vivo
+era o de **02/08** — o smoke só foi possível depois do push. **O auto-deploy dispara no push, e não
+havia push.** Sem tentar o smoke, isso teria sido descoberto **em 20/08**.
+
+**Passaram:** a rota responde e renderiza; o card do `/admin` leva à página; o `phantom_league_id`
+foi **semeado no `AppConfig` de produção** pelo boot e aparece preenchido.
+
+**⛔ O 4º ponto NÃO ERA ALCANÇÁVEL — e era o único que só produção prova.** A auditoria bloqueia por
+ausência de sheet **antes** de qualquer coisa ser exibida, então o bloco de meta (`draft_id`
+derivado, `pre_draft`, rodadas) **não renderizava**. A ordem era coerente; a consequência, não:
+ficava sem prova que **o Render alcança a API do Sleeper** e que a **derivação funciona de lá**.
+
+> **São modos de falha de AMBIENTE — egress bloqueado, DNS, timeout de plano — e nenhum deles
+> aparece em localhost.** Seriam descobertos **em 20/08**: no dia em que a auditoria precisa
+> funcionar. **Um buraco de validação, não um bug.**
+
+##### F2-META (MAN-OFF26-4-META, 03/08/2026) — a leitura da liga não depende mais da sheet
+
+**Mudança de borda e apresentação. Núcleo, veredito e classes intocados** (fixtures A/B/C com o
+mesmo resultado; **34/34** — 29 antigos + 5 novos — e **48/48** do `salary_engine`).
+
+- **A meta da liga é lida e exibida SEMPRE**, inclusive sob bloqueio por falta de sheet. O
+  `run_audit` já lia os dois lados de forma independente — **o que faltava era a meta carregar o
+  suficiente e o template renderizá-la fora do `if report.ok`**.
+- **Campos:** `draft_id` **com selo "derivado"** ao lado (não guardado), status, **rodadas lidas do
+  draft**, **designações no board** e **colunas com dono × sem dono**.
+- **Erro de leitura é ESTADO PRÓPRIO do bloco**, distinto do bloqueio por falta de insumo: o
+  veredito segue dizendo o que falta de insumo e o bloco diz o que houve com a liga. `league_id`
+  inválido → **erro limpo em 0,29 s, HTTP 200**, sem pendurar e sem 500. `run_audit` ganhou guarda
+  contra exceção inesperada da rede/parse — **falha de liga nunca derruba a rota**.
+- **Motivo de produto, independente do smoke:** antes de a sheet existir, o operador precisa
+  conferir que está **apontando para a liga certa**. `league_id` errado no `AppConfig` era **falha
+  silenciosa até 20/08**.
+
+**Estado de referência p/ conferir o smoke completo:** liga `1389725099556372481`, draft
+`pre_draft`, **22 rodadas**, **24 designações**.
+
+##### ✅ SMOKE DE PRODUÇÃO COMPLETO (03/08/2026, deploy `aec8d8f`) — 4 de 4
+
+O ponto que faltava **fechou**: o serviço no Render **alcança a API do Sleeper** e a **derivação do
+`draft_id` funciona de produção** (22 rodadas, 24 designações, 10/12 colunas com dono, `pre_draft`).
+**Os modos de falha de ambiente estão descartados** — não é mais coisa a descobrir em 20/08. **O
+item segue ⚠️**: falta o smoke com **sheet real**.
+
+##### F2-LABELS (MAN-OFF26-4-LABELS, 03/08/2026) — dois cards com o mesmo nome
+
+O smoke expôs **títulos duplicados**: "Liga fantasma" nomeava tanto a **leitura ao vivo** quanto a
+**configuração persistida**. Em 20/08, sob prazo, isso convida a procurar informação no card errado
+ou a **salvar onde não se pretendia**. Renomeados para **"Estado da liga fantasma"** (leitura) e
+**"ID da liga fantasma"** (configuração). **Só rótulo** — ordem, layout, lógica, rota e payload
+intactos; verificado em **5 estados da página** (sem sheet, fixtures A/B/C, erro de liga): nenhum
+título repetido em nenhum deles, ordem veredito → estado → configuração preservada.
+
+##### ✅ D2 — CONFERÊNCIA ARITMÉTICA FEITA: as contagens COINCIDEM (a pendência fecha)
+
+Lido do **regulamento** (`data/Regulamento - Dynasty - SB FANTASY FOOTBALL LEAGUE - 12-08-2025.pdf`,
+item **8.3.4**, verbatim):
+
+> *"Cada owner deverá draftar o número de jogadores necessários para completar as **22 posições do
+> roster**. Para isso deverá ter PELO MENOS $1 disponível no CAP para cada jogador a ser draftado
+> **(22 – número de keepers)**"*
+
+| lado | contagem | origem |
+|---|---|---|
+| **Regulamento 8.3.4** | **22** | texto acima, explícito |
+| **Sala fantasma** | **22** | `roster_positions` = 22 **e** `draft.settings.rounds` = 22 |
+| **Manager** | **22** | `salary_engine.MAX_ROSTER`; `empty_spots = 22 − num_keepers` |
+
+**Resposta: SIM, coincidem — 22 = 22 = 22, e a fórmula da reserva é a mesma nos três.** O medo do
+D2 ("se as contagens divergirem, os limites não coincidem apesar da fórmula idêntica") **não se
+concretiza**. **Metade pendente do D2: FECHADA.**
+
+**⚠️ Mas há uma diferença residual, e ela não é de contagem — é de QUEM ENTRA NA CONTA.** O item
+**1.3** do regulamento diz: *"2 IR (injuried reserves) – **não são considerados no total de 22**"*.
+
+- **Regulamento:** jogador em IR **fica fora** dos 22 → um time com 20 não-IR + 2 IR ainda **deve
+  reservar $2** (faltam 2 para completar as 22).
+- **Manager:** conta o IR **dentro** dos 22 (`cuts._team_fa_budget` passa todos os não-dropados;
+  `draft_budget` filtra só `is_dropped`) → vê roster **cheio** e reserva **$0**.
+- **Sleeper:** o keeper em IR **é designado** e ocupa uma das 22 rodadas → conta **igual ao
+  Manager**.
+
+**Efeito prático sobre a auditoria: NENHUM falso positivo.** Os dois lados que a auditoria compara
+— Manager e Sleeper — **concordam entre si**. A divergência é **de ambos com o regulamento**, e vale
+**até $2** de `usable_draft_budget` a mais para time com IR. Hoje **3 times** têm IR preenchido na
+liga real. **Nenhum cálculo foi alterado** — a conferência era de registro.
+
+**🔲 AMBIGUIDADE DEVOLVIDA AO OWNER (é regra de liga, não decisão de implementação):** a **8.3.4 diz
+"(22 − número de keepers)" sem dizer se keeper em IR entra nessa contagem.** Com o 1.3, a leitura
+natural é que **não entra** — e é justamente essa leitura que produz a diferença de até $2 com o que
+Manager e Sleeper fazem hoje. **Duas leituras possíveis:**
+- **(a) IR conta como keeper** → o que Manager e Sleeper já fazem; nada muda, e o 1.3 vale só para
+  limite de elenco, não para a reserva.
+- **(b) IR não conta como keeper** → o Manager está **até $2 permissivo** e a fórmula precisaria
+  descontar IR do `num_keepers`. **Isso mexeria no `salary_engine`** — fora do escopo desta sessão e
+  **decisão do owner**.
+
+##### ⚠️ ARITMÉTICA ADICIONAL DO D2 — a resposta é SIM, um time PODE exceder o board
+
+O D2 pedia confirmar que "nenhum time da liga real pode exceder 22 keepers". **Pode:** o regulamento
+permite **24** (22 + 2 IR, item 1.3) e o board comporta **22 designações** (22 rodadas).
+
+**E não é hipótese: 1 time está em 24 hoje** (roster 10 — 22 não-IR + 2 IR), medido ao vivo na liga
+real. Se chegar assim em 20/08, **2 keepers não cabem no board** — e pelo achado "keeper fora do
+board é jogador leiloável", **ficam expostos ao leilão**. Os cortes de 20/08 podem resolver, mas
+**nada no regulamento obriga** um time a descer de 24 para 22.
+
+> **Encadeia com [[OFF26-10]] e [[OFF26-5]]:** é uma **segunda causa** de time não populável, ao lado
+> do teto de budget — e esta **não se resolve com o late drop de 22/08** (1 drop não tira 2
+> excedentes). **Registrado como risco, não como solução:** a decisão é do owner.
+
+##### ⛔ PREMISSA REFUTADA — "a fantasma NÃO tem slot de IR" é FALSO (4ª da mesma família)
+
+O probe de 03/08 registrou, como **divergência concreta de config**, que a liga real tem IR e **a
+fantasma não** — lido de `roster_positions` (22 = 10 titulares + 12 BN, sem "IR").
+
+**Medição de hoje, decisiva:** `settings.reserve_slots = **2** nas DUAS ligas`, e o campo `reserve`
+existe nos rosters das duas. **O `roster_positions` da liga REAL também não lista "IR"** — e ela
+tem, com **3 rosters usando** agora. **IR não mora em `roster_positions`; mora em
+`settings.reserve_slots`.** A observação era verdadeira; a **procedência**, errada.
+
+- **A "divergência de config real × fantasma" quanto a IR NÃO EXISTE.** As duas salas são
+  idênticas nesse ponto.
+- **A resolução operacional do owner PERMANECE CORRETA e necessária** — designar o keeper em IR
+  normalmente no board —, mas **por outro motivo**: não é que a sala não tenha IR; é que **slot de
+  IR não é slot de draft**. O draft tem **22 rodadas**, então **22 designações por time**,
+  independentemente dos 2 IR do elenco.
+- **Nada do que foi decidido muda. O que muda é o porquê** — e isso importa para quem for reabrir a
+  decisão depois.
+
+> **Quarta premissa da mesma família, no mesmo arco:** observação verdadeira, **procedência
+> errada** — e de novo **o campo lido não era onde o dado mora**. O teste que a derrubou foi o
+> mesmo das outras três: **ir à superfície certa** (aqui, comparar com a liga real, cujo IR ninguém
+> duvida).
+
+##### Limitação conhecida (fail-safe, registrada e NÃO corrigida nesta sessão)
+
+Um **timeout parcial** — `/league` responde e `/draft/{id}/picks` não — ocorreu de fato durante os
+testes. A leitura degrada para **"0 designações"**, indistinguível de board genuinamente vazio.
+**Falha para o lado seguro:** board vazio deixa todos os times "não populados" e o veredito
+**BLOQUEADO**; a auditoria **nunca libera** por falta de leitura. **Fica registrado como imprecisão
+de rótulo, não risco de gate** — distinguir "0" de "desconhecido" é melhoria, não correção urgente.
+
+**⚠️ E a contagem mudou pela QUARTA vez no mesmo dia:** **7 esperados → 8 → 9 → 10 colunas com
+dono** (2 sem dono agora). Quatro leituras, quatro números. **É exatamente por isso que a contagem é
+campo do relatório e não constante** — e é o que o bloco novo passa a mostrar ao vivo.
+
+##### ⛔ ACHADO — keeper fora do board é JOGADOR LEILOÁVEL (MAN-OFF26-4-REFINE-PT2, 03/08/2026)
+
+> **É o achado de maior peso de todo o arco OFF26 até aqui, e não existia em nenhum registro do
+> pacote.** Emergiu da discussão da divergência de IR com o owner, na sequência do probe.
+
+**O fato.** Um keeper que **não esteja designado no board** é, para o Sleeper, **jogador
+disponível**. Qualquer owner pode **nomeá-lo**, e o leilão **processa o lance normalmente** — a
+plataforma **não tem como saber** que ele já tem contrato vigente. O resultado é **um jogador com
+dono sendo arrematado por outro time, AO VIVO**, e o importador [[OFF26-3]] ingerindo isso depois
+**como aquisição legítima**.
+
+**Por que isso muda a natureza do item:**
+
+> **Não é erro de contabilidade que a auditoria corrige depois. É transação inválida em tempo real,
+> sem forma limpa de desfazer sem interromper o leilão.**
+
+Toda a modelagem anterior do OFF26-4 tratava divergências como **contabilidade a reconciliar** —
+algo que se acha e se conserta. Esta classe **não se conserta**: quando ela se manifesta, o lance
+já foi dado, o jogador já mudou de time na sala, e desfazer significa **parar o leilão com 12
+owners ao vivo**. → **A auditoria deixa de ser conferência de cap e passa a ser GATE DE INTEGRIDADE
+DO LEILÃO.**
+
+**Consequências registradas (não são desenho de solução):**
+1. **Severidade da classe 1 do D5** (keeper ausente do board) **não é decisão livre da F2** — é
+   **bloqueante de abertura**.
+2. **População completa do board é PRÉ-CONDIÇÃO DE ABERTURA do leilão**, não preparativo. **Abrir
+   o leilão com qualquer time não populado expõe os keepers desse time.**
+3. **Isto encadeia com o [[OFF26-10]]** e é onde o risco fica agudo — ver a propagação registrada
+   lá: os times **bloqueados pelo teto** só entram no board **após o late drop (22/08)**, e **até
+   lá seus keepers estão expostos**.
+4. **Isto encadeia com o [[OFF26-5]]** — o runbook passa a registrar que **board incompleto não é
+   estado aceitável** para iniciar o leilão.
+
+**O que este bloco NÃO faz:** não decide *como* a auditoria bloqueia, nem *quem* aperta o botão,
+nem se há override de admin. Isso é F2. Aqui está registrado **o risco e a sua força**.
+
+##### Divergência de config real × fantasma — IR (RESOLVIDA pelo owner, 03/08/2026)
+
+**O problema.** A **liga real tem slot de IR** (máx. 2); a **fantasma não tem nenhum**
+(`roster_positions` = 22 = 10 titulares + 12 BN, medido no probe). Um keeper em IR na liga real
+**não tem slot correspondente na sala** — e o **D5 do [[OFF26-2]]** manda **contar IR normalmente**
+no budget de keeper.
+
+**✅ Resolução (owner):** **designar o keeper em IR normalmente no board.** Os excedentes **caem no
+banco** (12 vagas de `BN`), e a **atribuição de vaga é automática por posição** — não há o que
+escolher. Três efeitos, todos desejáveis:
+- o jogador **sai do pool disponível** → **fecha o risco do achado acima para este caso**;
+- **consome budget corretamente**;
+- **fica visível para a auditoria**.
+
+**❌ Alternativa DESCARTADA:** descontar o valor do keeper em IR do **budget do time** na
+configuração do auction. **Motivo do descarte — dois, e o primeiro é decisivo:**
+1. **Não resolve o risco do achado acima.** **O problema não é o dinheiro, é a disponibilidade do
+   jogador** — descontar budget deixa o keeper **no pool**, leiloável.
+2. Tornaria o desconto **invisível para a auditoria** (o budget por time **não é legível pela API**
+   — P5 do probe; a auditoria **deriva por soma das designações**, e um desconto fora do board não
+   aparece em soma nenhuma).
+
+**Fecha metade da ressalva do D2** (a contagem da sala é **22**); a metade do **regulamento 8.3.4**
+segue pendente — ver o D2.
+
+> **⛔ CORREÇÃO DE PREMISSA (MAN-OFF26-4-LABELS, 03/08/2026) — o texto acima fica preservado, mas
+> "a fantasma não tem nenhum [slot de IR]" é FALSO.** Medido: `settings.reserve_slots = **2** nas
+> duas ligas`. O `roster_positions` da **liga real** também não lista "IR" — e ela tem IR, com 3
+> rosters usando. **IR não mora em `roster_positions`; mora em `settings.reserve_slots`.**
+> → **A divergência de config real × fantasma quanto a IR NÃO EXISTE** — as salas são idênticas.
+> **A resolução do owner (designar o keeper em IR normalmente) PERMANECE CORRETA e necessária**,
+> por outro motivo: **slot de IR não é slot de draft**. O draft tem **22 rodadas** → **22
+> designações por time**, tenha a sala IR ou não. **A decisão não muda; o porquê muda** — e é o
+> porquê que alguém usaria para reabri-la. Detalhe na seção da F2.
+
+##### Armadilhas de implementação para a F2 (medidas no probe)
+
+- **⚠️ `player_id` de DEF é SIGLA, não número** — ex.: `"LAR"` para o L.A. Rams DEF. **Qualquer
+  coerção a inteiro quebra em defesas.**
+- **⚠️ Duas fontes de contagem de rodadas divergem:** a config **da liga** informa um número
+  (`settings.draft_rounds = 3`) e a **do draft** informa outro (`settings.rounds = 22`). **Ler a do
+  DRAFT.**
+
+##### Nota de método — a TERCEIRA premissa da mesma família na mesma sessão
+
+As três caíram pelo **mesmo mecanismo**: **observação verdadeira, procedência errada.**
+
+| # | premissa | observação (verdadeira) | procedência (errada) |
+|---|---|---|---|
+| 1 | "a sigla NFL do Sleeper diverge da sheet" ([[OFF26-5]]) | a sigla **de fato** divergiu | os dados vinham de **lista de teste com temporadas velhas** |
+| 2 | "a reserva de $1/vaga é regra só do Manager" (§5 da F1) | a regra **de fato** existe no Manager | concluiu-se sobre o **Sleeper** sem tocar o Sleeper |
+| 3 | "a URL de draft morto trava em LOADING" (D1) | o travamento **de fato** ocorre | é comportamento do **app web**, generalizado para a **API** |
+
+> **Padrão a vigiar: comportamento observado numa superfície NÃO vale como propriedade de outra.**
+> Web ≠ API; lista de teste ≠ dado de produção; regra do Manager ≠ regra da plataforma. Nos três
+> casos a evidência era real e a **inferência de escopo** é que falhou — e nos três a correção veio
+> de **tocar a superfície certa**. Quarta família registrada do [[MAN-METH-REG]].
+
+---
+
+
+#### Diagnose F1 (MAN-OFF26-4-F1, 18/06/2026 — read-only, Opus) — terreno confirmado contra o código
+
+**1. Como apontar para a liga fantasma (league ID).**
+- Hoje o league ID é **constante hard-coded**: `models.py:15` `LEAGUE_ID = "1316547584378048512"` (+ `MY_OWNER_ID`, `MY_TEAM_NAME`, `CURRENT_SEASON`). `sync_sleeper.run_sync()` importa e usa `LEAGUE_ID` direto em **todas** as chamadas (`sync_sleeper.py:101,108,123,294,307`). **Assume uma só liga = a real.** Não é parametrizável e não há `AppConfig` de league.
+- **Precedente já existente para ler outra liga:** `routes/draft_import.py` (OFF26-3) **não** usa `LEAGUE_ID` — recebe um **`draft_id`** do admin, lê `ss._get(.../draft/{draft_id})` e **deriva** `league_id = draft.get("league_id")` (`draft_import.py:36,101,106`). Ou seja, o caminho mais limpo já é codificado: **parâmetro de chamada (draft_id/league_id passado pelo admin), não constante global.** `ss._get(url)` (`sync_sleeper.py:35`) é o primitivo read-only que aceita URL arbitrária.
+- **Opções de terreno (sem decidir — provável REFINE):** (a) parâmetro de chamada (admin cola o `league_id` ou `draft_id` da fantasma, molde OFF26-3); (b) `AppConfig` novo `phantom_league_id` (estado persistido, reusável ano a ano); (c) coluna em Team. Recomendação de terreno: (a)/(b) — a fantasma é **permanente** (OFF26-6), então (b) tem apelo de reuso anual.
+
+**2. Leitura pré-draft da liga fantasma via API.**
+- Já reusável: `ss._get` (URL arbitrária), `_team_by_roster(league_id)` (`draft_import.py:43` — lê `/league/{lid}/rosters`, casa por `sleeper_owner_id`), `/league/{lid}/drafts` + `/draft/{did}/picks` (`sync_sleeper.py:762,769`).
+- **GAP crítico (designações de keeper pré-draft):** **todo** consumo de `/draft/{id}/picks` no código hoje exige `status == "complete"` (`draft_import.py:94-96`; `_classify_draft` em `sync_sleeper.py:733`). **Nada lê o estado PRÉ-draft.** As designações de keeper de board (SET KEEPERS, achado do OFF26-6) **não são lidas em lugar nenhum** — o código só conhece picks de draft completo. Se a API expõe keepers pré-draft (ex.: `is_keeper`/`metadata.amount` em `/draft/{id}/picks` antes de `complete`, ou no objeto `/draft/{id}`) é **questão empírica** — exige **probe na F2** contra a fantasma real; **não é assertável a partir do código** e não deve ser assumido. Este é o maior gap.
+- **GAP de salário do keeper:** no código atual o salário/`amount` vem de `pk.metadata.amount` apenas em picks completos. Para o pré-draft, mesmo gap acima.
+
+**3. Ponte de identidade de jogador — `/api/cuts/keeper_sheet` expõe id canônico? → NÃO.**
+- `_build_keeper_sheet` (`routes/cuts.py:420-423`) emite por keeper apenas `{id (Player.id local), name, position, salary}`. **Grep confirma:** `sleeper_player_id` **não aparece** em `routes/cuts.py`. A sheet **não** expõe o id do Sleeper.
+- **Caminho de resolução disponível:** `Player.sleeper_player_id` existe e é populado pelo sync (`sync_sleeper.py:238,263` — link por sleeper_id ou nome normalizado). A ponte canônica é `player_lookup.find_player_by_sleeper_id(sid)` (`player_lookup.py:53`, Brown-safe). A auditoria resolve via `Player.query.get(keeper["id"]).sleeper_player_id` ou re-derivando a sheet com o campo incluído. (Decisão de F2: incluir `sleeper_player_id` no payload da sheet vs. re-query.)
+
+**4. Ponte de identidade de owner/time — `sleeper_owner_id` resolve? → SIM.**
+- `Team.sleeper_owner_id` (`models.py:84`) é populado **a cada sync** (`sync_sleeper.py:157,167` — sempre setado de `roster.owner_id`, em update e create). O precedente de casamento já existe: `_team_by_roster` faz `Team.query.filter_by(sleeper_owner_id=oid)` (`draft_import.py:48`). Consumível diretamente para casar time do Manager ↔ time da fantasma.
+- **Ressalva (nome mutável como chave):** o sync **ainda muta `Team.name`** de fontes do Sleeper (`sync_sleeper.py:148-156`, cascateando `Player.fantasy_team`). O nome **não** é usado como chave de identidade (a chave é `sleeper_owner_id`/`sleeper_roster_id`), mas a keeper sheet **exibe e ordena por `team_name`** (`cuts.py:405`) e a fantasma é uma sala separada — o `team_name` na fantasma **pode divergir** do real. A auditoria deve casar por `sleeper_owner_id`, **nunca** por nome.
+
+**5. Origem do budget no diff — auditoria CALCULA os dois lados? → SIM, confirmado.**
+- Lado Manager: a sheet **já entrega** `fa_budget` por time (`cuts.py:418`), fonte canônica `_team_fa_budget → salary_engine.draft_budget(roster)["usable_draft_budget"]` (`cuts.py:387-392`; `salary_engine.py:216-236`). `$200` = `SALARY_CAP` (`salary_engine.py:39`). Não há número pronto no Sleeper pré-draft (achado OFF26-6 confirmado: nada no código lê budget restante da API).
+- **REFUTAÇÃO IMPORTANTE (descasamento de fórmula):** o `fa_budget` da sheet é `usable_draft_budget` = `$200 − Σ keeper_salaries − (slots_vazios × $1)` (`salary_engine.py:221-224,233`). O budget de auction que o Sleeper mostraria é `raw_budget` = `$200 − Σ keeper_salaries` (`salary_engine.py:223`), **sem** o desconto `$1/slot vazio` (regra interna do Manager, inexistente no Sleeper). **A auditoria NÃO pode comparar `fa_budget` da sheet contra o budget do Sleeper como like-for-like** — tem de comparar `raw_budget` × budget Sleeper, ou comparar **Σ salários de keeper** dos dois lados (mais robusto). Decisão de produto p/ F2/REFINE.
+
+**6. RÉPLICA (consumo — diff/identidade/budget já replicados?).**
+- **Aritmética de budget:** porta única `salary_engine.draft_budget` — consumida por `cuts._team_fa_budget` (`cuts.py:392`), `draft_import._budget_alerts` (`draft_import.py:77`), `salary.py:186`. **Nenhuma réplica client-side:** `keeper_sheet.html` só renderiza `t.fa_budget` server-side (`:39,52`); sem JS de budget. Invariante F10 respeitada — a auditoria **reusa** `draft_budget`, não recria.
+- **Ponte de owner:** `_team_by_roster` (`draft_import.py:43`) é o padrão a reusar/extrair — risco de a auditoria **recriar** essa função em vez de fatorar. Recomendo extrair para helper compartilhado em F2.
+- **Identidade de jogador:** porta única `player_lookup.find_player_by_sleeper_id`. Sem réplica.
+- **Diff/comparação Manager × Sleeper:** **não existe em lugar nenhum** (grep `diff/divergen/audit` em templates só acha o lottery_audit, não-relacionado). Greenfield — nada a recriar por engano aqui.
+
+**7. REFUTAÇÃO DE PREMISSAS (MAN-METH-REG).**
+- *(a-falsa)* "o Manager conhece o league ID da liga real" — **verdade**, mas é **constante única hard-coded** (`models.py:15`), não config; ler outra liga é parâmetro novo, não toggle. → **premissa parcialmente falsa / gap de design**.
+- *(a-falsa)* premissa implícita "ler a config = ler o roster" — **falsa**: o código só lê picks de draft **completo**; pré-draft (designações de keeper) **não é lido em lugar nenhum**. → **perda não-intencional / gap maior**.
+- *(b-ausente)* a sheet **não expõe `sleeper_player_id`** apesar de o Player tê-lo — ausência no enquadramento da ponte de jogador. → **perda não-intencional** (corrigível em F2).
+- *(b-ausente)* `fa_budget` (`usable_draft_budget`) ≠ budget de auction do Sleeper (`raw_budget`) — o enquadramento "budget = `$200 − Σ keepers`" bate com `raw_budget`, **não** com o que a sheet entrega. → **deslocamento** (a sheet entrega outro número; auditoria precisa escolher a base de comparação).
+- *(b-ausente)* `Team.name` ainda é mutado pelo sync e exibido/ordenado na sheet — risco se a fantasma tiver nomes diferentes. → **premissa de robustez**: casar só por `sleeper_owner_id`.
+- *(intencional)* "keeper" removido do vocabulário de aquisição (F6) mas vivo no `draft_budget` como "roster ativo pré-FA" — **remoção intencional**, sem impacto na auditoria.
+
+**Resumo dos gaps p/ F2:** (1) como parametrizar o league/draft id da fantasma (REFINE provável); (2) **probe empírico** do que a API expõe pré-draft (designações + salário de keeper) — bloqueador; (3) incluir `sleeper_player_id` na sheet ou re-query; (4) escolher a base de comparação de budget (`raw_budget`/Σ salários, **não** `fa_budget`); (5) extrair helper de ponte de owner em vez de recriar.
+
+**Modelo recomendado p/ próxima fase: Opus, modo REFINE** — a diagnose revela ≥2 decisões de produto pendentes (parametrização do league id + base de comparação do budget) e 1 bloqueador empírico (o que a API expõe pré-draft) que precisa de probe antes de F2 de implementação.
+
+#### ATUALIZAÇÃO EMPÍRICA (02/08/2026 — MAN-OFF26-10-11-REG): §5 da F1 acima está REFUTADO
+
+> A F1 de 18/06 **permanece preservada verbatim acima** como registro histórico (precedente de
+> correção de premissa do [[DP1]]). O que segue **não a reescreve** — corrige-a com evidência
+> obtida por **experimento manual na liga fantasma real**, criada em 02/08/2026.
+
+**A premissa refutada.** O §5 afirma que a reserva de **$1 por slot vazio** é "regra interna do
+Manager, **inexistente no Sleeper**", e conclui, em negrito, que a auditoria **NÃO** pode comparar
+`fa_budget` e deve usar `raw_budget` ou Σ salários. **Falso: o Sleeper aplica a mesma reserva.**
+
+**Fórmula do teto de lance, CONFIRMADA por experimento:**
+
+```
+teto = 200 − gasto − (vagas_restantes − 1)
+```
+
+Verificação (time com **$150 gastos** e **21 vagas livres** → teto **$29**):
+
+| tentativa | resultado |
+|---|---|
+| $40 | **rejeitado** — *"The specified slot does not have enough budget."* |
+| $33 | **rejeitado** — mesma mensagem |
+| $32 | **rejeitado** — mesma mensagem |
+| **$29** | **aceito** |
+
+Confirmado **no sentido oposto** (ausência de falso positivo): outro time recebeu **10 keepers
+somando $140** (folga de $49) **sem nenhum aviso**.
+
+**Consequência para a auditoria: a base de comparação correta é `usable_draft_budget`** — o
+`fa_budget` que a keeper sheet **já entrega** (`cuts.py`, via
+`salary_engine.draft_budget(...)["usable_draft_budget"]`), e **não** `raw_budget`. A **decisão de
+produto 2** listada no "Resumo dos gaps" ("escolher a base de comparação de budget") passa a
+**RESOLVIDA POR EVIDÊNCIA**, não por arbitragem — não há o que decidir: as duas plataformas usam a
+mesma fórmula.
+
+**⚠️ Ressalva registrada (conferência aritmética PENDENTE, não é experimento):** o Sleeper reserva
+sobre as **22 rodadas do draft** configuradas na sala; a regra **8.3.4** conta slots pelo
+**regulamento da liga**. **Se as contagens divergirem, os limites não coincidem apesar de a fórmula
+ser idêntica.** Isso é conferência de aritmética contra o regulamento — não precisa de novo
+experimento, mas **não foi feita**.
+
+**O que NÃO mudou da F1:** o gap de leitura pré-draft (§2 — nada no código lê o estado pré-draft)
+segue de pé, e é o **mesmo probe** que o [[OFF26-11]] aguarda. As pontes de owner (§4) e de jogador
+(§3) seguem como descritas.
+
+**Terreno novo para a auditoria (achado do [[OFF26-10]]):** times **acima do teto não conseguem ser
+populados no board** — a designação é recusada. Logo a auditoria não é só um diff pós-população:
+o Manager pode **calcular antecipadamente quais times ficarão bloqueados**, antes de o Cowork
+tentar.
+
+#### Identificadores da liga fantasma (MAN-OFF26-IDS-REG, 02/08/2026) — o gap §1 da F1 tem os dados
+
+O §1 acima levantou "como apontar para a liga fantasma" e listou 3 opções de terreno **sem
+decidir**. Os **valores** agora existem — a decisão de **como parametrizá-los**, não:
+
+| campo | valor | estabilidade |
+|---|---|---|
+| **`league_id`** | `1389725099556372481` | **estável** |
+| **`draft_id`** (atual) | `1389755381567213568` | ⚠️ **muda a cada reset** |
+| ~~`draft_id` (anterior)~~ | ~~`1389725100684611584`~~ | ☠️ **morto** |
+
+- Liga **Dynasty SB FA Auction** (permanente, Redraft, 12 times, Auction, $200, 22 rodadas, 3 WR).
+- **Os dois são distintos e NÃO deriváveis um do outro por inspeção** — lidos das URLs da página da
+  liga e do draft board. Reforça o precedente do `draft_import.py` citado no §1: passa-se o
+  **`draft_id`** e **deriva-se** o `league_id` do objeto do draft; o caminho inverso não é
+  inspecionável.
+- **Registrados como DADO, deliberadamente NÃO persistidos** em constante, `AppConfig` ou coluna.
+  As **opções (a)/(b)/(c) do §1 seguem abertas** — ter o número não escolhe onde ele mora.
+
+##### ⛔ RESTRIÇÃO DE DESENHO sobre a decisão 1 (MAN-OFF26-RUNBOOK-REG-PT2, 02/08/2026)
+
+**O `draft_id` NÃO é estável — evidência direta.** O **RESET DRAFT de 02/08/2026 gerou um draft
+novo, com id novo**: o `draft_id` registrado poucas horas antes (`1389725100684611584`) **morreu no
+mesmo dia**, e a URL correspondente **trava indefinidamente em LOADING** — **falha silenciosa**,
+não erro. Id atual: **`1389755381567213568`**. Presumivelmente muda também **a cada virada de
+season**.
+
+**A decisão 1 permanece EM ABERTO — mas o espaço de opções encolheu.** Não estou arbitrando entre
+(a) parâmetro por chamada, (b) `AppConfig`, (c) coluna em Team. O que a evidência elimina é um
+**atributo transversal a elas**:
+
+> **Qualquer alternativa que PERSISTA `draft_id` está descartada por evidência.** O que se persiste
+> (se algo for persistido) é o **`league_id`**, que é estável. O `draft_id` tem de ser **derivado
+> do `league_id` a cada uso**.
+
+**Consequência técnica a confirmar na F2/probe:** o precedente do `draft_import.py` é a derivação
+no sentido **inverso** (recebe `draft_id` → deriva `league_id`). Aqui é preciso o caminho
+`league_id → draft_id`, presumivelmente via `/league/{lid}/drafts` — endpoint **já usado no
+código** (`sync_sleeper.py:762`), mas **nunca exercitado contra a fantasma**. **Confirmar
+disponibilidade; não assumir.**
+
+**Por que isso é grave além do OFF26-4:** um `draft_id` persistido que morre em silêncio produz
+exatamente o pior modo de falha — a auditoria não erra, ela **pendura**. E o momento em que isso
+aconteceria é o pior possível: logo após um reset, ou seja, **na virada da intertemporada**.
+
+> ✅ **PRÉ-CONDIÇÃO DO PROBE — atualizada: a janela está ABERTA, mas fecha no próximo reset.** O
+> board **está populado** (Team 3/4/5, dados de teste), então o probe bloqueador do §2 — *o que a
+> API expõe **pré-draft** (designações + salário de keeper)* — **tem o que ler agora**. Rodar
+> **antes do próximo RESET DRAFT**, que já está pendente. A confirmação **pós-draft** do
+> `is_keeper:false` ([[OFF26-11]]) continua exigindo **rodar um draft de teste**, o que o board
+> populado agora torna possível.
+
+
+#### PROBE read-only do estado pré-draft (MAN-OFF26-4-PROBE, 03/08/2026) — ✅ o bloqueador do §2 CAIU
+
+> **Probe empírico contra a liga fantasma real** (`Dynasty SB FA Auction`), executado por leitura da
+> **API pública read-only** já usada pelo projeto (`api.sleeper.app/v1`, mesmo `BASE_URL` de
+> `sync_sleeper._get`). **Zero escrita**; **draft NÃO iniciado**; **nenhum reset**; **board intacto**
+> ao fim. Scripts transitórios no scratchpad, **não commitados**.
+>
+> **Resultado de uma frase: o §2 da F1 — "nada lê o estado pré-draft, e o que a API expõe é questão
+> empírica" — está RESOLVIDO. A API expõe TUDO o que a auditoria precisa, com valor.**
+
+**P1 — Derivação `league_id → draft_id`: ✅ FUNCIONA, e por DOIS caminhos.**
+- **`GET /league/{lid}` já traz `draft_id` direto** (campo de topo): `"1389755381567213568"` —
+  **igual ao vigente**. É **1 request**, não 2.
+- **`GET /league/{lid}/drafts`** → lista com **exatamente 1 draft**, o vigente (`status:
+  "pre_draft"`, `type: "auction"`, `season: "2026"`, `settings.rounds: 22`, `budget: 200`).
+- **O draft morto NÃO aparece na lista** — a pergunta "como distinguir o vigente se vier mais de
+  um" **não se coloca hoje**. Se um dia vier, os discriminadores disponíveis são `status` e
+  `created`. **Não garantido por contrato** — tratar como `len==1` esperado, não assumido.
+- **Pendência herdada do D1: FECHADA.** O caminho existe e responde contra esta liga.
+
+**⛔ P1c — REFUTAÇÃO DE PREMISSA (relevante para o D1): o draft morto NÃO trava na API.**
+`GET /draft/1389725100684611584` → **HTTP 404, corpo `null`, em 0,2 s**. Idem `/picks`.
+**O "trava em LOADING" é comportamento do app WEB, não da API.** Pela API a distinção morto × vivo
+é **limpa e imediata**. → O requisito do D1 de *"timeout explícito e mensagem própria"* **continua
+sendo boa prática** (o `_get` do projeto já tem `timeout=15`), mas **não é o mitigador de um modo de
+falha silenciosa** — pela porta que a auditoria vai usar, **esse modo de falha não existe**. O que
+sobra do D1 é o essencial e **inalterado**: não persistir `draft_id`.
+
+**P2 — Designações pré-draft: ✅ EXPOSTAS.**
+- **Superfície:** `GET /draft/{did}/picks` — **a mesma** já usada pelo projeto, **com o draft em
+  `status: "pre_draft"`**. Retornou **24 registros** = exatamente as 24 designações do board.
+- **Não é preciso endpoint novo nem superfície exótica** — o que impedia era o **gate
+  `status == "complete"`** nos consumidores (ver P6), não a API.
+- **Shape da pick:** `draft_id`, `draft_slot`, `is_keeper`, `metadata{}`, `pick_no`, `picked_by`,
+  `player_id`, `reactions`, `roster_id`, `round`.
+- **`metadata`:** `amount`, `first_name`, `last_name`, `player_id`, `position`, `slot`, `sport`,
+  `status`, `team`, `number`, `years_exp`, `injury_status`, `news_updated`, `team_abbr`,
+  `team_changed_at`.
+
+**P3 — Salário: ✅ LEGÍVEL pré-draft, em `metadata.amount` (STRING).**
+**A auditoria pode comparar salário, não só presença.** `amount` vem como **string** (`"40"`) —
+coerção é responsabilidade do leitor.
+
+**✅ Caso concreto de verificação — os três totais RECONSTRUÍDOS do payload, exatos:**
+
+| `roster_id` | designações | Σ `amount` | esperado | confere |
+|---|---|---|---|---|
+| 3 | 10 | **$148** | 10 / $148 | ✅ |
+| 4 | 8 | **$95** | 8 / $95 | ✅ |
+| 5 | 6 | **$60** | 6 / $60 | ✅ |
+
+Conferência nominal do Team 3 bate 10/10 (L. Jackson QB BAL $40 · B. Robinson RB ATL $35 ·
+K. Williams RB LAR $12 · J. Chase WR CIN $30 · D. London WR ATL $14 · **J. Waddle WR DEN $8** ·
+B. Bowers TE LV $5 · C. Brown RB CIN $2 · B. Aubrey K DAL $1 · L. Rams DEF LAR $1).
+*(O "Waddle = DEN" que a 2ª execução do Cowork estranhou vem **do próprio Sleeper** — reforça o
+diagnóstico de que a divergência era **da lista de teste**, não da plataforma; ver [[OFF26-5]].)*
+
+**P4 — Pontes de identidade.**
+- **Jogador = `player_id`**, e **casa com `sleeper_player_id`** (ex.: Lamar Jackson `4881`, Bijan
+  `9509`). Duplicado em `metadata.player_id`.
+- **⚠️ Achado não previsto: DEF tem id NÃO-NUMÉRICO** — `L. Rams` vem com `player_id: "LAR"` (sigla
+  do time). Qualquer coerção a `int` **quebra em DEF**. Vale para o D3 e para a F2.
+- **Time = `roster_id`** (inteiro, 1-12), redundante em `draft_slot` e `metadata.slot`.
+  **`picked_by` vem VAZIO (`""`) em todas as 24** — não serve de ponte.
+- **⛔ `owner_id` NULO em 11 dos 12 rosters** — só o `roster_id=1` tem dono
+  (`1130162144764506112`, `MellowBR`, o comissário). `/league/{lid}/users` retorna **1 usuário**.
+  → **O D6 está CONFIRMADO na prática: a ponte de owner não é exercitável hoje**, e a F2 segue
+  **não validável contra placeholders**. **Mas isto NÃO bloqueia a auditoria por `roster_id`** — a
+  designação já vem chaveada por roster, e o `roster_id` é estável na liga permanente.
+
+**P5 — Budget por time: ❌ NÃO EXISTE campo na API.**
+- `draft.settings.budget = 200` é **global**, não por time.
+- `roster.settings` traz só `fpts/wins/losses/ties/total_moves/waiver_budget_used/waiver_position`
+  — **nenhum campo de budget de auction**. `roster.players`, `roster.keepers` e `roster.metadata`
+  vêm **vazios/nulos** (confirma o achado do [[OFF26-6]]: designação **não** popula roster).
+- → **O budget é derivável APENAS por soma das designações** — exatamente o que o §5 da F1 e o D2
+  já mandavam. **A UI mostra um campo por time que a API não expõe.**
+
+**P6 — Réplica: SIM, existe, e é dupla.**
+- **Dois consumidores** de `/draft/{did}/picks`: `routes/draft_import.py:39` (OFF26-3) e
+  `sync_sleeper.py:872` (rebuild do [[F8]]a).
+- **A leitura de `metadata.amount` está REPLICADA** nos dois, **com coerções diferentes**:
+  `draft_import.py:146` faz `float(amount)`; `sync_sleeper.py:888` faz `int(amount_raw)`. Ambos
+  tratam `None`/`""`, mas por caminhos próprios.
+- **Ambos gateiam em `status == "complete"`** (`draft_import.py:94`, `sync_sleeper.py:836`) — **é
+  ESTE o motivo de "nada ler pré-draft"**, não uma limitação da API. **Confirma o §2 da F1 na
+  causa, e o corrige no efeito.**
+- **Sem réplica em template/JS:** `draft_import.html:89` só renderiza o que o servidor mandou.
+- → **Recomendação de terreno para a F2 (não é desenho):** a auditoria é o **3º** leitor de picks.
+  Se ela criar a própria coerção de `amount`, vira a **3ª réplica** — candidato natural a helper
+  único, no espírito da invariante do [[F10]].
+
+##### Refutação de premissas (DEV_METHODOLOGY)
+
+**(a) Premissas deste prompt / da spec contraditas pelo observado:**
+1. *"a URL de um draft morto trava em LOADING em vez de dar erro — modo de falha silenciosa"* →
+   **premissa falsa PARA A API**: `404` + `null` em 0,2 s. Verdadeira só para o app web.
+2. *"o caminho `league_id → draft_id` precisa ser confirmado como disponível"* → **disponível, e
+   por dois caminhos** — inclusive um mais barato (`league.draft_id`, 1 request) que o previsto
+   (`/drafts`).
+3. *"a ponte de owner determina se a auditoria pode casar coluna e time"* → **deslocamento**: a
+   auditoria **não precisa** de `owner_id` para casar — a designação **já vem com `roster_id`**. O
+   `owner_id` é necessário para casar **`roster_id` ↔ time do Manager**, que é outra coisa (e é
+   isso que o D6 trava).
+
+**(b) Presentes e não previstos por este prompt:**
+4. **`is_keeper: false` em TODAS as 24 designações** — o indício do [[OFF26-11]] **agora tem
+   evidência de payload**, na superfície **pré-draft**. **Continua NÃO sendo a confirmação
+   definitiva** (que é pós-draft, fora do escopo deste probe), mas o campo **está lá e vale
+   `false`**.
+5. **`player_id` de DEF é string de sigla (`"LAR"`)**, não numérico (item 4 do P4).
+6. **`pick_no`/`round` NÃO indicam vaga de roster.** As 24 designações ocupam `pick_no` 1..24
+   sequencialmente (rounds 1 e 2), na **ordem em que foram criadas** — as 10 do Team 3 são
+   `pick_no` 1-10, todas `round=1`, apesar de o draft ter 12 times. **Não há informação de qual
+   vaga (QB/RB/FLEX/BN) a designação ocupa** — só a **posição do jogador** (`metadata.position`).
+   → **Consequência para o D5: não existe classe "slot errado" auditável.** A auditoria pode
+   verificar **presença, valor e time**; **não** pode verificar alocação de vaga.
+7. **`roster_positions` da fantasma tem 22 entradas:** `QB, RB, RB, WR, WR, WR, TE, FLEX, K, DEF`
+   + **12× `BN`**. → **Insumo direto para a ressalva aritmética do D2**: o lado Sleeper da conta é
+   **22 slots = 10 titulares + 12 banco**. **A ressalva NÃO está resolvida** — falta o outro lado
+   (contagem pelo regulamento 8.3.4) —, mas o número do Sleeper agora está medido, não suposto.
+8. **⚠️ A fantasma NÃO tem slot de IR**, enquanto a liga real tem (máx. 2). O runbook manda
+   espelhar a liga real e o **D5 do [[OFF26-2]]** diz que **IR conta normalmente** no budget. Se a
+   sheet contar IR e a sala não tiver a vaga, **as contagens de slot divergem** — **entra na mesma
+   ressalva aritmética do D2**, e é um caso concreto de divergência, não hipotético.
+9. **`league.settings.draft_rounds = 3`** enquanto **`draft.settings.rounds = 22`** — dois campos
+   homônimos com valores diferentes em níveis diferentes. **A F2 deve ler `rounds` do objeto do
+   DRAFT**, não `draft_rounds` da liga.
+10. **`league.metadata.copy_from_league_id = "1316547584378048512"`** — a fantasma foi **criada por
+    cópia da liga REAL**. Corrobora "config espelha a real" ([[OFF26-6]]) e explica o 3 WR.
+11. `league.status = "pre_draft"`, `previous_league_id = null`, `keeper_deadline = "2"`.
+
+##### O que este probe FECHA e o que segue ABERTO na spec D1–D7
+
+| pendência | estado após o probe |
+|---|---|
+| **D7** — probe exige board populado | ✅ **EXECUTADO** na janela aberta; designações + valores lidos |
+| **D1** — `league_id → draft_id` nunca exercitado | ✅ **FECHADA** — funciona, dois caminhos |
+| **D1** — modo de falha "trava em LOADING" | ✅ **REFUTADO para a API** (404 limpo) |
+| **§2 da F1** — o que a API expõe pré-draft | ✅ **RESOLVIDO** — designação, valor, jogador e roster |
+| **D5** — classes de divergência | ⚠️ **AJUSTAR**: presença/valor/time auditáveis; **vaga NÃO** |
+| **D2** — ressalva aritmética 22 × 8.3.4 | 🔲 **ABERTA** — lado Sleeper medido (22 = 10+12 BN, **sem IR**); falta o lado do regulamento |
+| **D6** — ponte de owner | 🔲 **ABERTA e confirmada como bloqueio de validação** (11/12 `owner_id` nulos) |
+| **D3** — `sleeper_player_id` na sheet | 🔲 **ABERTA** (decisão da F2) — mas o probe entrega o dado: id casa, **exceto DEF, que é sigla** |
+| **[[OFF26-11]]** — `is_keeper` como discriminador | ⚠️ `false` **confirmado no payload pré-draft**; confirmação **pós-draft** segue pendente |
+
+**Estado ao fim do probe:** board **intacto** (24 designações, 3 times), draft **não iniciado**
+(`status: pre_draft`), **nenhuma escrita**, nenhum reset. **A janela do D7 continua aberta** — e
+continua fechando no próximo RESET DRAFT.
+
+**Modelo recomendado p/ a próxima fase:** a F2 do OFF26-4 está **desbloqueada do lado da leitura**.
+O que ainda a limita é **validação** (D6, placeholders), não **construção**.
+
+---
+
+### OFF26-7 — Dry run end-to-end da intertemporada
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Decisão do owner em 16/12/2026: fecha como **cumprido pela execução real** — a cadeia da intertemporada de 2026 rodou inteira em produção (rollover 17/08, cortes 20/08, urna 22/08, leilão 24/08 e imports). ⚠️ **O ensaio encadeado em si, objeto do item, não foi rodado.** Seção movida verbatim (regra O3).
+✅ **Registrado 16/06/2026** — MAN-OFF26-6-7-REG — Prioridade **Alta** — **ensaio geral
+operacional (não-código)**
+
+**Descrição:** ensaio geral do **processo inteiro encadeado** em ambiente de teste,
+exercitando a cadeia completa: **rookie draft de teste → import (OFF26-3) → ESPN
+parcial+definitivo (E4-a) → janela selada (OFF26-1) → late drop pós-lock (OFF26-10) →
+keeper sheet (OFF26-2) → Cowork popula a liga fantasma permanente (OFF26-6) → auditoria
+(OFF26-4) → FA auction de teste → import do resultado, separando keeper de arremate
+(OFF26-3 + OFF26-11)**.
+
+> **Emenda (02/08/2026 — MAN-OFF26-10-11-REG), dois ajustes na cadeia acima:**
+> (1) **o rookie draft roda na liga real, não em liga fantasma** — a sala separada existe só
+> para a **FA auction** (ver bloco EMENDA no registro do pacote); "Cowork monta a liga
+> fantasma" virou "**popula**", porque a liga fantasma é **permanente** ([[OFF26-6]]) e o
+> trabalho anual é só o board de keepers.
+> (2) **duas etapas novas entraram na cadeia** — [[OFF26-10]] (late drop de 22/08, entre o lock
+> e a sheet definitiva) e [[OFF26-11]] (importador separando keeper de arremate no import do
+> resultado do auction). Ambas são **costuras**, exatamente o objeto deste dry run.
+
+**Motivação:** cada item OFF26 tem validação própria, mas as **COSTURAS** entre eles nunca
+foram exercitadas juntas: a keeper sheet sai num formato que o Cowork transcreve? a liga
+montada bate com o que a auditoria espera ler? o import reconhece times/jogadores da liga de
+teste? O ensaio valida o **formato de handoff entre etapas**, não a lógica interna de cada
+peça (já coberta item a item).
+
+**Escopo resumido:** exercitar a cadeia inteira em ambiente de teste com foco nas **interfaces
+de handoff** entre módulos; registrar onde uma etapa produz algo que a seguinte não consome
+como esperado.
+
+**Relação OFF26-6 ⊂ OFF26-7:** OFF26-6 (Cowork monta) é **uma etapa** dentro do ensaio maior;
+pode ser validada **antes e isolada**, mas também é exercitada **dentro** do dry run completo.
+
+**Dependências:** só pode rodar **de verdade** depois que **OFF26-1, OFF26-2 e OFF26-4
+existirem** (não se ensaia cadeia cujas peças centrais não foram construídas). OFF26-3 já está
+✅; E4-a já existe.
+
+**DECISÃO EM ABERTO (pendente do owner — não arbitrada):** OFF26-7 é um **gate único final**
+antes da intertemporada real, **ou** roda **por etapas** conforme as peças (OFF26-1/2/4) ficam
+prontas? Registrar a decisão antes de iniciar a F1 do item.
+
+> **Nota registrada (06/08/2026, MAN-OFF26-10-SPEC) — transferência dos arremates para a liga
+> real é MANUAL, por cada owner.** Os keepers **já estão** nos rosters reais; movem-se só as
+> **adições novas** do leilão (~30–50 na liga toda — rotina de waiver). Linha no checklist
+> pós-leilão da cadeia: **"cada owner adiciona seus arremates antes da semana 1; admin confere
+> contra o import do Manager"**. Sem item novo — é passo operacional deste dry run/checklist.
+
+---
+
+### OFF26-8 — Cowork aplica os cortes no roster real do Sleeper
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Confirmação do owner em 16/12/2026: os drops revelados pela urna de 22/08/2026 foram executados no Sleeper como planejado. Seção movida verbatim (regra O3).
+✅ **Registrado 16/06/2026; ESVAZIADO PELO REDESENHO DE 06/08/2026 (MAN-OFF26-1-ETAPA2) —
+Prioridade Média → BAIXA** — MAN-OFF26-8-REG — **capability operacional (NÃO é código do
+Manager)**
+
+> **Emenda (06–07/08/2026): este item perdeu quase todo o objeto.** Os cortes de 20/08 passam a
+> ser feitos **pelos próprios owners, direto no Sleeper** — não existe mais "lista de cortes
+> revelada pelo Manager" para o Cowork aplicar. **Sobra um resíduo, e ele é MANUAL por decisão
+> do owner:** a **execução dos drops revelados pela urna** em 22/08 (U7 do [[OFF26-10]]) —
+> poucos drops (**no máximo 1 por time**), feitos pelo owner/admin, com **conferência do admin**
+> de que sumiram dos rosters antes do sync final. **Não há automação a construir aqui**; se
+> algum dia voltar, é sobre a lista da urna, não sobre a janela grande.
+
+**Descrição:** a partir da **lista de cortes** revelada pelo OFF26-1 (janela selada),
+um agente **Cowork + Claude in Chrome** dirige a UI do Sleeper para **dropar os jogadores
+cortados** do roster real de cada time. O OFF26-1 produz a lista auditável de cortes mas
+**não os executa em lugar nenhum**; esta é a peça que efetiva esses cortes no Sleeper.
+
+**Motivação:** a API do Sleeper é **read-only** — o Manager nunca escreve lá. Mexer no
+roster real (dropar jogadores) só é possível **dirigindo a UI pelo navegador**, mesma
+natureza operacional de OFF26-5 (runbook) e OFF26-6 (PoC) — itens `(op)` fora do código
+do Manager. Sem esta capability, os cortes revelados pela janela selada ficariam órfãos
+entre "decidido no Manager" e "aplicado no Sleeper".
+
+**Escopo resumido:** a partir da lista de cortes do OFF26-1, roteiro operacional do
+agente Cowork para dropar cada jogador cortado do roster real do time correspondente na
+UI do Sleeper. Registro apenas — sem implementação.
+
+**Dependências:** depende do **OFF26-1** (fonte da lista de cortes selada/revelada).
+Conceitualmente próximo de **OFF26-5/OFF26-6** (mesmo procedimento Cowork supervisionado
+pelo navegador).
+
+**Relação OFF26-8 ⊂ OFF26-7:** é um **subconjunto operacional** do dry run E2E — entra como
+a etapa "aplicar cortes no Sleeper" da cadeia. **Irmão de OFF26-6** (mesma natureza:
+validação/procedimento operacional não-código que dirige a UI do Sleeper).
+
+---
+
+### OFF26-25 — O rollover não tem gate mecânico de tabela ESPN definitiva
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Confirmação do owner em 16/12/2026: o painel **recusou** o rollover enquanto a tabela ESPN era provisória. O caminho de aceite já estava provado pelo rollover de 17/08/2026, depois do import final. Seção movida verbatim (regra O3).
+✅ **IMPLEMENTADO 14/08/2026 (MAN-OFF26-25) — ✅ condicionado ao ciclo real** (recusa observada
+no preflight de domingo + aceite na segunda, após o import final) — Registrado no mesmo dia
+(MAN-DP-PREFLIGHT-1808, auditoria read-only de prontidão) — Prioridade **Alta (18/08)**
+
+**O achado, numa linha:** o único gate do passo 4 é uma **flag manual que não sabe qual tabela
+ESPN está no banco**.
+
+```python
+# routes/offseason.py:197
+{"num": 4, "name": "Season Rollover", "key": "rollover_done",
+ "done": rollover_done, "locked": not (lottery_locked and espn_updated)}
+# routes/offseason.py:180
+espn_updated = get_config("espn_values_updated", "false") == "true"
+```
+
+`espn_values_updated` é escrita **em um único lugar** — `confirm_espn`
+([offseason.py:653](routes/offseason.py#L653)), o botão *"✅ Confirmar ESPN Atualizado"* do passo
+3. O import ESPN **não a escreve** (zero ocorrências em `routes/admin.py`). ⇒ a flag pode estar
+`true` desde um import **provisório** de junho, e o passo 4 aparece destravado.
+
+**Por que dói justamente em 18/08:**
+1. O rollover lê `player.espn_ref_value` ([salary_engine.py:204](salary_engine.py#L204)) — o que
+   estiver na coluna. Com a provisória (≈1.0) a valorização degrada para
+   `MAX(prev, floor(0.5×1)) = prev` e o waiver ano 2 vira `floor(0.8×1) = $1`: **roda sem erro e
+   produz a folha inteira errada**.
+2. É **once-only** (`if step4["done"]` → 400). A definitiva chegando depois **não reprocessa
+   nada** — `rollover_done` já é `"true"`.
+3. ⇒ o dano é **irreversível pelo app**. A única saída é restaurar o backup.
+
+**A defesa que existe hoje é disciplina, não mecanismo:** dois `window.confirm()` em
+[offseason.html:735-736](templates/offseason.html#L735-L736) — o primeiro pergunta literalmente
+*"A tabela ESPN esta atualizada?"* e o segundo lembra do backup. É exatamente a classe que a
+diretriz do owner no [[OFF26-23]] rejeita: **ponto de não-retorno não se protege com runbook**.
+
+⛔ **A diagnose já existia e não é achado novo:** o [[OFF26-9]] (✅ 17/06/2026, archive) mediu isso
+com todas as letras — *"o rollover **pode rodar sobre ESPN preliminar**… o gate do rollover é
+satisfeito por um **checkbox do admin**, agnóstico a qual import (preliminar ou definitivo)
+rodou"*. O que ele fez foi **corrigir a redação** (separar timing × qualidade de dado na D8 e no
+microcopy). **O poka-yoke nunca foi construído** — e o [[OFF26-23]], que instituiu o princípio,
+cercou os três pontos do *import do draft*, não este.
+
+**Fix candidato (uma linha de condição, não um mecanismo novo):** o passo 4 passa a exigir
+`ESPNImportLog.query.filter_by(season=current+1, status="final").first()` — **a mesma verdade que
+a `/league` já consulta** para decidir o selo PROV ([league.py:138](routes/league.py#L138)). Sem
+segunda definição de "definitiva"; o `espn_values_updated` pode continuar existindo como
+confirmação humana **somada** ao dado.
+⚠️ Decisões que são do owner e **não** foram tomadas aqui: se o gate é recusa dura ou 409 com
+`force` explícito (molde do passo 5 do OFF26-23), e o que fazer com uma season sem tabela
+definitiva.
+
+**Por que NÃO é bloqueador de 18/08** (avaliado, não assumido): o roteiro do dia já põe o import
+antes do rollover; o `--check` equivalente existe (**preview** do rollover em
+[admin.py:177](routes/admin.py#L177), read-only, mostra `new_salary` de todos); e o **backup
+manual** torna o pior caso reversível. O item é o que sobra **se as três falharem juntas**.
+
+**Cross-refs:** [[OFF26-9]] (a diagnose, archive), [[OFF26-23]] (o princípio + os 3 poka-yokes do
+import), [[MAN-METH-REG]] (candidato a baseline: *ponto de não-retorno recusa a inversão*).
+
+---
+
+#### FIX (MAN-OFF26-25, 14/08/2026) — a trava construída, e o furo que o parecer pegou antes
+
+**Decisões do owner sobre o parecer pré-execução**, todas incorporadas: predicado sobre o import
+**mais recente**, **helper único** nos 4 sítios (com o [[UX19]] de carona), **recusa dura** sem
+`force`, flag manual **mantida** como dupla condição, runbook liberado.
+
+⭐ **O ajuste que mudou a correção, não o estilo — predicado "mais recente" × "existe algum
+final":** o enunciado original (*"existe no espn_import_log um import FINAL cuja season é a
+alvo"*) tem um furo. `set_espn_value` sobrescreve `player.espn_ref_value` em **toda** importação
+([models.py](models.py#L690)); reimportar uma **provisória** depois da definitiva — cenário real,
+é o que se faz para corrigir um match na tela de review — devolve o banco ao estado provisório
+**enquanto a linha `final` antiga continua no log**. Com o predicado do enunciado, o gate daria
+**falso OK**: uma trava que mente é pior que trava nenhuma. Custo do ajuste: um `order_by`.
+Coberto por `test_provisoria_DEPOIS_de_final_NAO_qualifica`.
+
+⚠️ **Limite residual, declarado no docstring do helper e NÃO resolvido:** o predicado prova um
+**EVENTO** (o import desta season), não o **ESTADO** da coluna que o rollover lê — um import
+posterior para *outra* season sobrescreveria `espn_ref_value` sem tocar o predicado. Prova de
+estado exigiria varrer `EspnValueStore`/`ESPNValue` da season alvo; decisão do owner foi ficar no
+evento. O caso comum (reimport da mesma season) está coberto.
+
+**O que nasceu:**
+- **`models.espn_final_import(season)`** (+ `latest_espn_import`, a leitura que o preview usa
+  para exibir o candidato mesmo quando ele **não** qualifica). ⛔ Fonte única: a consulta era
+  **réplica inline em 2 sítios** da `/league` e teria virado 3ª e 4ª cópias; hoje **5
+  consumidores** leem o helper (gate, `do_rollover`, preview, `/league`, `/team/<id>`) — mais o
+  `/cap_projector`, cuja consulta inline era byte a byte a mesma leitura.
+- **Dupla condição no passo 4** (`_get_step_statuses`): `lottery_locked and espn_updated and
+  espn_final`. A flag manual segue sendo o passo 3 do painel, intacta.
+- **`espn_gate_message(target_season, log)`** — núcleo **puro** (molde do `rollover_order_gate`),
+  traduzindo a recusa em mensagem acionável: o que falta, o status e a data do que **viu**, e o
+  caminho (*reimportar com o checkbox marcado*). ⚠️ **`UTC` explícito na data** — achado do
+  próprio smoke: o servidor compõe a string e o preview formata o mesmo carimbo no fuso do
+  device (M18), e perto da meia-noite as duas telas mostravam **dias diferentes** (28/07 UTC ×
+  27/07 21:30 local).
+- **Recusa DURA server-side**: 409 `blocked_by="espn_nao_definitiva"`, sem `force` — não há
+  cenário legítimo de rodar sobre provisória (se a definitiva atrasa, adia-se o dia). O
+  **once-only vem primeiro** na ordem das checagens: rollover já executado recusa por *"já
+  executado"*, nunca pela condição nova (pós-rollover a season alvo vira a seguinte, que nunca
+  tem definitiva — sem essa ordem a mensagem passaria a mentir).
+- **Preview do `/admin`** exibe a tabela candidata (season · DEFINITIVA/PROVISÓRIA · data) e o
+  veredito do gate — o último ponto de detecção antes do irreversível.
+
+**Testes — `espn_gate_test.py` (33):** núcleo puro (6), predicado (6, incl. o furo acima e a
+fronteira *final de OUTRA season não qualifica*), matriz de 4 células do destravamento (5),
+endpoint (6, incl. *recusa não muta nada* e *não existe escape por force*), preview (4), guardas
+estáticas (6: season literal por **AST** — não por texto, que dava falso positivo nas docstrings
+—, anti-réplica da consulta, fiação do gate no POST, flag preservada, varredura do rollover
+intocada). ⚠️ **`late_drop_test` teve a fixture ajustada** (+1 `ESPNImportLog` final): 3 testes
+da urna passariam a recusar pelo gate novo e provariam o item errado.
+
+⭐ **Smoke em NAVEGADOR REAL, bidirecional** (condição de push do owner; precedente 10/08, em que
+DOM headless não pegou o JS quebrado). App servindo em localhost sobre **cópia** do banco, sessão
+injetada por cookie assinado (sem OAuth, sem tocar código):
+- **17/17 recusando** — as 3 funções de onclick definidas, zero erro de console, ⭐ **passo 4
+  bloqueado COM a flag `true`** (a célula exata do item — o smoke clica o passo 3 **antes** de
+  julgar, senão o "Bloqueado" poderia vir da flag velha), POST direto 409 com o payload certo,
+  passos 3 e 5 respondendo, preview em PROVISÓRIA.
+- **6/6 aceitando** — com a definitiva no log: passo 4 *Pendente*, botão de executar presente,
+  preview **verde** com DEFINITIVA e sem menção a bloqueio. ⛔ O botão **não** foi clicado (a
+  mutação é coberta pelo teste de endpoint).
+
+**588 testes verdes.** Gate do [[O7]] exercido (o diff toca `admin.html`): **exit 0**.
+**Runbook atualizado** (`runbook_urna_late_drop.md`, seção 17→18/08): o checkbox vira passo
+explícito e a nota de que **não há tela para promover um import a final** — se esquecer, é
+reimportar.
+
+⚠️ **Consequência operacional consciente:** esquecer o checkbox deixou de produzir *folha errada
+em silêncio* e passou a produzir *bloqueio duro com instrução*. É a troca desejada — e é por isso
+que a mensagem carrega o caminho da solução.
+
+**PROC1 — limitação declarada:** o diff é **Python + template autenticado + docs**; **nenhum
+arquivo público mudou**, então a prova por artefato servido **não está disponível** (mesmo caso
+da MAN-UX-BID0-F2 que motivou a repriorização do [[PROC2]]). A confirmação do deploy fica em
+evidência circunstancial de restart até o [[PROC2]] existir.
+
+---
+
+### UX13 — Timeline exibe `event_type` cru `contract_year_correction`
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Captura de tela de produção de 16/12/2026, página do **Caleb Williams**: o evento aparece com o selo **"CORREÇÃO DE ANO DE CONTRATO"** (texto: contract_year 3 -> 2), e não como `contract_year_correction`. Seção movida verbatim (regra O3).
+✅ **CORRIGIDO DE CARONA 18/08/2026 (MAN-OFF26-32-F2, commit `96a2c46`) — aguardando
+conferência em produção.** Registrado em 08/08/2026 (MAN-O2-B1-DONE) — Prioridade **Baixa** —
+**display de 1 linha, causa evidente, sem diagnose; candidato a carona** em qualquer sessão que
+toque os templates — e foi assim que fechou: a correção do [[OFF26-32]] grava esse `event_type`
+~20 vezes, o que tornou o rótulo cru visível o bastante para pegar carona no mesmo diff.
+
+#### Correção (18/08/2026, dentro da MAN-OFF26-32-F2)
+
+Os **dois** dicionários (réplica declarada) ganharam a chave, em `EVENT_LABELS` **e** em
+`EVENT_BADGES`: `contract_year_correction` → *"Correção de ano de contrato"* (`tag-review`).
+**De carona da carona**, entrou também `review_approved` (escrito pelo approve do [[M2]],
+[admin.py:1163](routes/admin.py#L1163)) → *"Revisão aprovada"* — era o **outro** `event_type` que
+o código escreve e a timeline exibia cru; nenhum outro ficou de fora (varredura dos
+`event_type=` do código contra as chaves dos dicionários).
+
+**Verificação além do unit test:** a página do jogador foi **renderizada de verdade** (app servido
+contra a cópia do ensaio, sessão injetada no molde da sonda [[O7]], Chromium) — a timeline do
+Caleb Williams exibe o badge **"CORREÇÃO DE ANO DE CONTRATO"** no lugar da string crua. Gate
+visual [[O7]] **exit 0**.
+
+⛔ **A réplica continua sendo réplica** — unificar os dicionários segue sendo outro item. O que
+mudou é que agora existe **teste que falha se os dois divergirem** (`off26_32_fix_test.py`,
+`TestRotulosDaTimelineUX13`), incluindo a guarda de que `EVENT_LABELS` e `EVENT_BADGES` cobrem o
+mesmo conjunto de chaves.
+
+**Sintoma (visto pelo owner no smoke do Batch 1 do [[O2]]):** na Timeline do perfil do jogador,
+eventos de correção de `contract_year` aparecem com a string crua `contract_year_correction`,
+enquanto todos os demais eventos têm label PT-BR + badge.
+
+**Causa (evidente — por isso sem F1):** o `event_type` é escrito por
+`contract_year_correction.py` (porta canônica do OFF26-20-FIX, `EVENT_TYPE =
+"contract_year_correction"`), e a chave **não existe** nos dicionários `EVENT_LABELS`/
+`EVENT_BADGES` dos templates — o render cai no fallback `EVENT_LABELS[e.event_type] ||
+e.event_type`.
+
+**Superfície do fix (2 sítios, réplica declarada):** `templates/player_detail.html` e
+`templates/salary_history.html` — o dicionário do primeiro é **cópia declarada** do segundo
+("Labels e badges — copiados do salary_history", comentário no próprio template). O fix de uma
+linha entra **nos dois**; se um dia os dicionários forem unificados, é outra conversa (e outro
+item — não este).
+
+**Cross-refs:** [[O2]] (onde o sintoma apareceu), OFF26-20-FIX (quem escreve o evento).
+
+---
+
+### MAN-AUTH1 — Login OAuth não oferece seletor de contas Google (usuário com sessão Google não-cadastrada cai em 403 sem saída)
+> ✅ **FECHADO 16/12/2026 (MAN-CLOSE-LOTE-1612-B):** Resposta do owner em 16/12/2026, com a ressalva literal: **o owner não sabe se o seletor de contas foi visto, mas o acesso do usuário afetado funcionou.** Seção movida verbatim (regra O3).
+✅ **F2 implementada 17/08/2026 (MAN-AUTH1-F2, direção A+C do owner) — validada em localhost;
+smoke de produção PENDENTE** (gate [[PROC1]]; o smoke real é o próprio Murilo, no PC do trabalho,
+vendo o seletor). Registrado 17/08/2026 (MAN-AUTH1-REG) · F1 17/08 (MAN-AUTH1-F1, read-only) —
+Prioridade **Média** — categoria **UX/auth**
+
+> **Leitura desta seção:** o texto abaixo é o **registro original**, preservado como estava (a
+> descrição do sintoma, que continua correta). O que a **F1 mediu** e o que a **F2 construiu** vêm
+> **depois dele**, nas duas seções ao final — inclusive as premissas que a medição **refutou**.
+
+**Sintoma (relato do owner da liga — Murilo, por WhatsApp, 17/08/2026):** no PC do trabalho, o
+clique em login **não exibe o seletor de contas do Google**. O Google autentica **automaticamente**
+com a conta ativa naquele navegador — o email **corporativo**, que não está cadastrado na liga — e
+o app responde **403**. O usuário **nunca chega a escolher** a conta certa.
+
+**O beco sem saída:** o `/logout` do app **não altera o comportamento** — ele encerra a **sessão
+Flask**, não a **sessão Google do navegador**. Reentrar no login reautentica **a mesma conta
+errada**, e o ciclo se repete. Não há, na tela do 403, caminho oferecido para trocar de conta.
+
+**Workaround em uso hoje:** **aba anônima** (navegador sem sessão Google ativa ⇒ o Google volta a
+pedir a conta). Funciona, é do usuário e não do app — não é solução.
+
+**Natureza:** **bug de UX de autenticação**, não de permissão nem de cadastro. A conta correta
+**existe** na tabela `users` e o `@login_required`/403 está fazendo exatamente o que deve fazer
+com uma identidade desconhecida — o defeito é que o fluxo **não dá ao usuário a chance de se
+identificar com a conta certa**, e depois **não oferece saída**. Fluxo afetado: autorização Google
+OAuth (OpenID Connect via `authlib`), a camada do [[X1b]].
+
+**⛔ Nada aqui foi conferido contra o código — é o trabalho da F1, que é obrigatória antes de
+qualquer F2.** Perguntas que a F1 deve responder **medindo**, no espírito do [[MAN-METH-REG]]:
+
+1. **Como o pedido de autorização é montado hoje** e o que ele diz (ou não diz) ao Google sobre
+   escolha de conta — o comportamento observado é consistente com "o Google reusa a sessão única",
+   mas a causa precisa ser lida no código, não suposta.
+2. **O que a tela do 403 oferece** ao usuário não-cadastrado: existe alguma ação a partir dali, ou
+   é folha morta? (O relato indica que é folha morta.)
+3. **Qual é o alcance real do `/logout`** e se há algo que o app possa legitimamente fazer para
+   encerrar/renegociar a sessão do provedor — separando o que é do app do que é do navegador.
+4. **Réplica:** o login tem **um** ponto de entrada ou mais de um caminho chega ao provedor?
+5. **Fronteira:** o remédio pertence ao pedido de autorização, à página de erro, ou aos dois? São
+   consertos de custos e riscos diferentes, e a escolha é **do owner**.
+
+**Relações:**
+
+- **[[X1b]]** ✅ — a camada onde o fluxo vive (Google OAuth + Flask-Login).
+- **[[X1c]]** / **[[M12]]** — cadastro email↔time: é o que torna a conta corporativa "desconhecida",
+  e ⛔ **não é o defeito** (cadastrar o email do trabalho seria contornar, não corrigir).
+- **[[F4]]** ✅ — precedente de mexida no fluxo OAuth (callback local); registro de evidência no
+  `improvements_archive.md`.
+
+#### F1 — 17/08/2026 (MAN-AUTH1-F1, read-only): o que a medição respondeu
+
+**1. Construção do redirect** — sítio único, [auth.py:58-61](routes/auth.py#L58-L61). O registro do
+cliente não passa `authorize_params`, e a chamada não passa kwargs; em authlib 1.6.9
+`create_authorization_url` mescla **só esses dois**. Reproduzindo a chamada da linha 61 sem rede, a
+URL sai com `client_id · nonce · redirect_uri · response_type=code · scope · state` — **`prompt`
+ausente, `login_hint` ausente**. ⇒ hipótese do prompt **confirmada por medição**.
+
+**2. Pontos de entrada** — o redirect é construído em **um** lugar, **zero réplicas**: o único link
+do app é [login.html:8](templates/login.html#L8); a URL direta `/login/google` existe sem link; e
+todo anônimo é funilado a `/login` pelo `unauthorized_handler` ([auth.py:36](routes/auth.py#L36)).
+Nenhum JS inline monta a URL.
+
+**3. O que o 403 exibia** — medido renderizando o template no contexto real: **nenhum email na
+página**, **sem link de logout ou de login** (a navbar esconde o menu de usuário para anônimo —
+[base.html:94](templates/base.html#L94), [base.html:115](templates/base.html#L115)), e **um** botão:
+*"← Voltar ao Início"*. ⭐ **Ciclo de 3 saltos, medido:** 403 → `/` → 302 `/login` → botão →
+reautenticação silenciosa → 403. ⚠️ **Achado além da hipótese:** a única frase acionável —
+*"fale com o administrador"* — **aponta o remédio errado**, porque a conta do usuário **está**
+cadastrada; ele autenticou com outra.
+
+**4. O `/logout`** — `logout_user()` limpa a sessão Flask e marca o `remember_token`; **nada além**.
+⭐ Para o rejeitado é **inerte por três motivos independentes**: (a) ele **nunca foi logado** — o
+403 retorna antes do `login_user` ([auth.py:76-87](routes/auth.py#L76-L87)); (b) mesmo logado, não
+tocaria a sessão Google; (c) **o link nem aparece** para anônimo.
+
+**5. Premissas** — ⛔ **"os 11 owners entram hoje com 1 clique" está DESLOCADA:** `remember=True`
+([auth.py:87](routes/auth.py#L87)) + `REMEMBER_COOKIE_DURATION` **default de 365 dias** (nenhum
+override em `app.py`) ⇒ o caminho diário do owner recorrente é **zero clique no fluxo OAuth** — ele
+entra pelo cookie e **não passa** por `/login/google`. Forçar o seletor só custa no caminho **frio**
+(dispositivo novo, cookies limpos, pós-logout, pós-365 dias). ⛔ **Armadilha registrada:** não
+encaminhar ao logout do Google — desconectaria **todos** os serviços Google daquela máquina; num PC
+de trabalho é dano colateral fora da alçada do app. **A sessão do navegador não é nossa para
+encerrar; o que está ao alcance é pedir a escolha.**
+
+#### F2 — 17/08/2026 (MAN-AUTH1-F2): direção A+C do owner, construída
+
+**(A) O pedido de autorização passa a forçar a escolha** — [auth.py:58-66](routes/auth.py#L58-L66),
+o sítio único: `authorize_redirect(redirect_uri, prompt="select_account")`.
+
+**(C) O 403 passou a ter nome e saída** — template **próprio** `templates/login_denied.html`
+(⛔ o `error.html` genérico **não foi tocado**: segue servindo 404/500 e o `admin_required`). A tela
+**nomeia o email rejeitado**, explica em 2 frases que a causa provável é a conta já logada no
+navegador, oferece **"Entrar com outra conta"** — que reentra no fluxo e, pela metade A, **abre o
+seletor** — e rebaixa o *"fale com o administrador"* ao **caso residual correto** (o email é mesmo o
+seu e ainda não foi cadastrado), em nota discreta ao pé.
+
+⛔ **Fora do escopo, por restrição do owner:** contratos de permissão, `unauthorized_handler`,
+cookie/duração de sessão, seed de users, qualquer coisa que toque a sessão Google do navegador, e o
+[[MAN-AUTH2]] (`next`/deep link — item separado).
+
+**Verificação (localhost, cópia do banco, sem rede — só o que fala com o Google é substituído):**
+
+- **(A)** `GET /login/google` → `302` com **`prompt=select_account`** na query, pela **rota real**.
+- **(C)** callback com email não cadastrado → **403** exibindo o email, a explicação e o botão para
+  `/login/google`; **nenhuma sessão criada** para o rejeitado; **nenhum** link para logout do Google
+  nem para o `/logout` do app (que seria inerte).
+- **Caminho feliz intacto:** callback com email cadastrado → `302` para `/`, sessão criada,
+  **`remember_token` emitido como antes**; `GET /` autenticado → 200. `404` segue no `error.html`.
+- `salary_engine_test` **62/62** ⚠️ (o prompt dizia 48 — a suíte está em 62 desde o [[UX18]]);
+  `template_js_test` 3/3; **gate do [[O7]] exit 0** (22s, 4 páginas × 4 larguras).
+- ⭐ **A tela nova o gate NÃO alcança** (não há rota que a renderize sem OAuth), então ela foi
+  medida **ad-hoc com o mesmo instrumento** (`core.JS_OVERFLOW`, 4 larguras canônicas) — e a medição
+  **pegou um defeito**: email corporativo longo **transbordava o documento a 390px** (culpado
+  `strong`). Fechado no nascimento (`overflow-wrap:anywhere`); 8/8 medições limpas depois, e as duas
+  capturas (390px e 1024px) conferidas a olho.
 
 ---

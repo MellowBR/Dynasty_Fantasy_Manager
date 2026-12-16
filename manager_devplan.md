@@ -6651,3 +6651,27 @@ alterado.
   [[OFF26-33]]. Nenhum outro status mudou.
 - **Contagens:** abertos 93 → 87 (69 🔲 e 18 ⚠️); seções ativas 93 → 87; Status Rápido 202 rows.
 - **Pendente:** segundo lote com as respostas do owner às 18 perguntas do planejamento.
+
+### MAN-CLOSE-LOTE-1612-B (16/12/2026) — fechamento por confirmação do owner (docs-only)
+
+- **Origem:** respostas do owner às perguntas B do MAN-CLOSE-LOTE-F1 e duas capturas de produção
+  de 16/12 (roster próprio e página do Caleb Williams).
+- **Fechados ✅ 16/12/2026, seções migradas ao archive (O3):** [[F8]] (F8a/b/c ✅); [[OFF26-7]]
+  (cumprido pela execução real da intertemporada; o ensaio encadeado não foi rodado); [[M17]]
+  (owner cai no próprio time); [[UX13]] (selo "CORREÇÃO DE ANO DE CONTRATO" na captura); [[IR-CLEANUP]]
+  (sem controle manual de IR nas capturas); [[OFF26-4]] (abertura liberada em 24/08); [[OFF26-25]]
+  (recusa com tabela provisória); [[DP1]] (board usado em prod); [[MAN-AUTH1]] (ressalva: o owner
+  não sabe se o seletor de contas foi visto, mas o acesso do usuário afetado funcionou); [[OFF26-8]]
+  (drops da urna de 22/08 executados).
+  - F8, IR-CLEANUP e OFF26-14 já tinham seção ✅ no archive; o stub do ativo foi retirado e copiado
+    verbatim na nota de fechamento de lá.
+- **Condicionais:** [[OFF26-14]] **fechado** por absorção — o que a seção deixou pendente está
+  coberto por [[OFF26-16]], [[OFF26-15]] e [[OFF26-17]], todos ✅. [[OFF26-20]] **mantido ⚠️** — o
+  critério de smoke pede valores de PROJ de 2026, o enum no preview do rollover e a contagem 5/32;
+  a captura (PROJ 2027 preenchida) não prova nenhum deles.
+- **Mantidos com anotação:** [[OFF26-22]], [[E5]], [[UX19]] (owner não lembra) e [[F9]] (ninguém usou
+  o cadastro em lote), cada um com o evento de reteste; SEA26-1 a 5 abertos para 2027 (nada
+  implementado em 2026), com [[L2]] absorvido pelo SEA26-1; [[M20]] desbloqueado.
+- **Observações de campo:** [[OFF26-34]] (Harrison Jr. e Lloyd como "Startup Auction") e
+  [[OFF26-46]] (segundo caso de timeline fora de ordem, Caleb Williams).
+- **Contagens:** abertos 87 → 76 (67 🔲 e 9 ⚠️); seções ativas 87 → 76.
