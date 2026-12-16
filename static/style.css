@@ -2858,6 +2858,9 @@ a.player-name:hover {
 .cf-slot-nome { display: block; font-weight: 700; font-size: .75rem; }
 .cf-marca { color: var(--green); font-size: .8rem; }
 .cf-totais td { font-weight: 700; border-top: 2px solid var(--border); }
+/* Linhas alternadas (owner, 16/12): o tom vai na LINHA; as células com fundo próprio
+   (coluna de posição, reserva que supera titular) pintam por cima e seguem iguais. */
+.cf-tabela tbody tr.cf-linha:nth-child(even) { background: rgba(255,255,255,.035); }
 .cf-reservas-titulo td { color: var(--text-dim); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 1rem; }
 .cf-linha-reserva td { opacity: .85; }
 .cf-linha-reserva td.cf-supera { opacity: 1; box-shadow: inset 3px 0 0 var(--yellow); background: rgba(245,158,11,.07); }

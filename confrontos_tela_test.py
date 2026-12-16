@@ -370,6 +370,25 @@ class TestAjusteOwner(_Base):
         html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
         self.assertIn("≥ Marvin Harrison · WR", destaques_reservas(html))  # Ted Hurst 25.5
 
+    def test_banco_exibido_por_posicao(self):
+        ordem = ["QB", "RB", "WR", "TE", "K", "DEF"]
+        html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
+        corpo = html.split('<tbody class="cf-reservas">')[1]
+        linhas = re.findall(r'<tr class="cf-linha cf-linha-reserva">(.*?)</tr>', corpo, re.S)
+        for lado in (0, 1):                            # antes e depois da coluna central
+            pos = [p for l in linhas for p in re.findall(
+                r'pos-badge pos-(\w*)"', l.split('<td class="cf-slot">')[lado])]
+            self.assertEqual(pos, sorted(pos, key=lambda p: ordem.index(p) if p in ordem else 6))
+            self.assertGreater(len(pos), 5)
+        nomes = [_texto(x) for x in re.findall(r'<span class="cf-nome">(.*?)</span>', corpo)]
+        self.assertLess(nomes.index("Ted Hurst"), nomes.index("Germie Bernard"))
+        self.assertLess(nomes.index("Drake Maye"), nomes.index("Tank Bigsby"))
+
+    def test_template_nao_ordena(self):
+        src = (ROOT / "templates" / "confrontos.html").read_text(encoding="utf-8")
+        self.assertNotIn("|sort", src.replace(" ", ""))
+        self.assertNotIn("sort(", src)
+
     def test_template_nao_compara(self):
         src = (ROOT / "templates" / "confrontos.html").read_text(encoding="utf-8")
         trecho = src[src.index("macro jogador_celula"):src.index("endmacro", src.index("macro jogador_celula"))]

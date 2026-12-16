@@ -6750,3 +6750,17 @@ alterado.
 - **Divergência:** a captura dava 113.52 projetado para o Cangaceiros na semana 14; fixture e API
   dão 113.53 (soma exata dos exibidos).
 - **Suítes:** 42 arquivos, 1187 testes; gate visual 0 achados. [[SEA26-3]] segue 🔲.
+
+### MAN-SEA26-3-F2B-AJUSTE2 (16/12/2026) — linhas alternadas e banco ordenado por posição
+
+- **Owner confirmou:** reserva e titular ambos em zero não geram destaque.
+- **Linhas alternadas:** tom sutil na linha (`tr.cf-linha:nth-child(even)`) nas duas tabelas; as
+  células com fundo próprio (posição, reserva que supera) pintam por cima. Só CSS.
+- **Banco por posição:** a ordem ficava em `confrontos._lado` (só projeção). Passa a ser
+  `confrontos.ordenar_reservas`: QB, RB, WR, TE, K, DEF, desconhecida no fim; maior
+  `numero_comparado` primeiro; sem número depois; nome no desempate. Template só exibe.
+- **Banco real (semana 14, Cangaceiros, pontos reais):** QB Maye 0 · RB Bigsby 0.5, Johnson 0,
+  Lloyd 0 · WR Hurst 25.5 (destacado), Bernard 5.6, Stribling 0, Harris 0, Worthy 0 · TE
+  Spann-Ford 0, Raridon 0, Ferguson 0 · K Smack 5.3.
+- **Destaques:** mesmos jogadores (40 na semana 14, 14 na 15). Suítes: 42 arquivos, 1197 testes;
+  gate visual 0 achados. [[SEA26-3]] segue 🔲.

@@ -528,6 +528,81 @@ class TestReservaSupera(unittest.TestCase):
         self.assertEqual(c.vantagem_exibida(l, True), "b")
 
 
+# ── ordem do banco (MAN-SEA26-3-F2B-AJUSTE2) ─────────────────────────────────
+
+class TestOrdemDoBanco(unittest.TestCase):
+    def ordem(self, reservas, iniciada=False):
+        return [j["nome"] for j in c.ordenar_reservas(reservas, iniciada)]
+
+    def test_sequencia_de_posicoes(self):
+        rs = [_j("d", "DEF", 9), _j("k", "K", 9), _j("t", "TE", 9), _j("w", "WR", 9),
+              _j("r", "RB", 9), _j("q", "QB", 9)]
+        self.assertEqual(self.ordem(rs), ["q", "r", "w", "t", "k", "d"])
+
+    def test_dentro_da_posicao_maior_numero_primeiro(self):
+        rs = [_j("w1", "WR", 3.0), _j("w2", "WR", 12.5), _j("w3", "WR", 7.0)]
+        self.assertEqual(self.ordem(rs), ["w2", "w3", "w1"])
+
+    def test_semana_jogada_ordena_pelo_real(self):
+        rs = [_j("a", "RB", proj=15.0, real=2.0), _j("b", "RB", proj=4.0, real=20.0)]
+        self.assertEqual(self.ordem(rs, iniciada=False), ["a", "b"])
+        self.assertEqual(self.ordem(rs, iniciada=True), ["b", "a"])
+
+    def test_sem_posicao_no_fim(self):
+        rs = [_j("x", None, 50.0), _j("y", "LB", 40.0), _j("d", "DEF", 1.0)]
+        self.assertEqual(self.ordem(rs), ["d", "x", "y"])
+
+    def test_sem_numero_depois_dos_que_tem_na_mesma_posicao(self):
+        rs = [_j("s", "TE", None), _j("z", "TE", 0.0), _j("n", "TE", -1.0)]
+        self.assertEqual(self.ordem(rs), ["z", "n", "s"])
+        self.assertEqual(self.ordem([_j("s", "QB", None), _j("w", "WR", 1.0)]), ["s", "w"])
+
+    def test_banco_real_semana14_cangaceiros(self):
+        r = montar(14)
+        x = next(x for x in r["confrontos"] if 5 in [t["roster_id"] for t in x["times"]])
+        i = [t["roster_id"] for t in x["times"]].index(5)
+        banco = [(j["posicao"], j["nome"], j["pontos_reais"]) for j in x["reservas"][i]]
+        self.assertEqual(banco, [
+            ("QB", "Drake Maye", 0.0),
+            ("RB", "Tank Bigsby", 0.5), ("RB", "Kaleb Johnson", 0.0),
+            ("RB", "MarShawn Lloyd", 0.0),
+            ("WR", "Ted Hurst", 25.5), ("WR", "Germie Bernard", 5.6),
+            ("WR", "De'Zhaun Stribling", 0.0), ("WR", "Tre' Harris", 0.0),
+            ("WR", "Xavier Worthy", 0.0),
+            ("TE", "Brevyn Spann-Ford", 0.0), ("TE", "Eli Raridon", 0.0),
+            ("TE", "Terrance Ferguson", 0.0),
+            ("K", "Trey Smack", 5.3)])
+
+    def test_toda_semana_real_segue_a_ordem(self):
+        for w in (14, 15):
+            r = montar(w)
+            for x in r["confrontos"]:
+                for res in x["reservas"]:
+                    chaves = [(c.ORDEM_POSICAO_BANCO.index(j["posicao"])
+                               if j["posicao"] in c.ORDEM_POSICAO_BANCO else 6,
+                               -(c.numero_comparado(j, r["semana_iniciada"]) or 0))
+                              for j in res]
+                    self.assertEqual(chaves, sorted(chaves))
+
+    def test_destaques_nos_mesmos_jogadores(self):
+        """A ordem não muda quem é destacado: o destaque é por reserva, independente da
+        posição dele na lista."""
+        for w, esperado in ((14, 40), (15, 14)):
+            r = montar(w)
+            pelo_banco, recalculado = set(), set()
+            for x in r["confrontos"]:
+                for i, res in enumerate(x["reservas"]):
+                    lado = "ab"[i]
+                    tit = [l[lado] for l in x["linhas"]]
+                    for j in res:
+                        if j["supera"]:
+                            pelo_banco.add(j["sleeper_id"])
+                        if c.titular_superado(j, tit, r["slots"], r["semana_iniciada"]):
+                            recalculado.add(j["sleeper_id"])
+            self.assertEqual(len(pelo_banco), esperado)
+            self.assertEqual(pelo_banco, recalculado)
+
+
 # ── guardas ──────────────────────────────────────────────────────────────────
 
 class TestGuardas(unittest.TestCase):

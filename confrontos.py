@@ -286,6 +286,22 @@ def titular_superado(reserva, titulares, slots, semana_iniciada):
     return melhor
 
 
+ORDEM_POSICAO_BANCO = ("QB", "RB", "WR", "TE", "K", "DEF")
+
+
+def ordenar_reservas(reservas, semana_iniciada):
+    """Banco na ordem da tela (owner, 16/12/2026): posição QB, RB, WR, TE, K, DEF, sem
+    posição conhecida no fim; dentro da posição, do maior para o menor número comparado
+    (`numero_comparado`), sem número depois dos que têm; desempate pelo nome."""
+    def chave(j):
+        pos = j.get("posicao")
+        ordem = (ORDEM_POSICAO_BANCO.index(pos) if pos in ORDEM_POSICAO_BANCO
+                 else len(ORDEM_POSICAO_BANCO))
+        n = numero_comparado(j, semana_iniciada)
+        return (ordem, n is None, -(n or 0), j.get("nome") or "")
+    return sorted(reservas, key=chave)
+
+
 def _lado(m, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok):
     starters = list(m.get("starters") or [])
     starters += [SLOT_VAZIO] * (len(slots) - len(starters))
@@ -295,7 +311,7 @@ def _lado(m, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok):
     em_campo = {s for s in starters if s not in (None, SLOT_VAZIO, "")}
     reservas = [_jogador(sid, pts, semana_iniciada, proj_por_id, regras, pool, temp)
                 for sid in (m.get("players") or []) if sid not in em_campo]
-    reservas.sort(key=lambda j: (-(j["projecao"] or 0), j["nome"]))
+    reservas = ordenar_reservas(reservas, semana_iniciada)
     for j in reservas:
         j["supera"] = titular_superado(j, titulares, slots, semana_iniciada)
     total_proj = None
