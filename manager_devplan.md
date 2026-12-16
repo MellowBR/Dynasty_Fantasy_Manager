@@ -6631,3 +6631,23 @@ alterado.
   órfão; não limpar os objetos soltos locais (1418 cópias da sobra e o `a161bdf` no reflog), que
   ficam como resíduo local conhecido.
 - **Fatia de proteção encerrada;** [[OPS1]] segue 🔲 (Baixa) para as pendências restantes.
+
+### MAN-CLOSE-LOTE-1612 (16/12/2026) — fechamento por evidência de seis itens (docs-only)
+
+- **Origem:** levantamento MAN-CLOSE-LOTE-F1 (16/12, read-only; os 21 ⚠️ e 14 🔲 vencidos em A/B/C)
+  e consulta à cópia local do banco de produção (estado de 18/09/2026, só leitura).
+- **Fechados ✅ 16/12/2026, seções migradas verbatim ao archive (O3):**
+  - [[OFF26-11]]: import do FA auction 2026 pela `/draft_import` em 25/08 02:05 UTC, 212 keepers
+    excluídos pela lista congelada, 212 + 52 = 264 (F1 do [[OFF26-34]]);
+  - [[OFF26-24]]: população real em **21/08** (não 22/08), 12/12 times, 218 designados, 0 falhas;
+    validações de 22/08 e 24/08 com a sheet definitiva (212 casados; 0 divergências em 24/08);
+  - [[OFF26-41]]: `CLAUDE.md` com 62 testes desde `8169237` (11/12); a suíte roda 62;
+  - [[OFF26-32]]: 19 eventos `fix:off26-32` em 25/08 14:14:46, os 19 alvos da F1B. **Correção:** o
+    "nunca executado" da F1B era de antes da execução, que ficou sem registro até hoje;
+  - [[E2]]: rookies 2026 com ano 1 = valor ESPN guardado (Tate $12, Love $54); 33 em ano 1, 28 a $1;
+  - [[E3]]: 5 imports ESPN de 2026 por upload de PDF, inclusive o final de 17/08 21:24; nenhum
+    campo de URL nas telas nem em `routes/admin.py`.
+- **Ajustes factuais no ativo:** status de E2 e E3 na seção do [[E5]]; data do runner na seção do
+  [[OFF26-33]]. Nenhum outro status mudou.
+- **Contagens:** abertos 93 → 87 (69 🔲 e 18 ⚠️); seções ativas 93 → 87; Status Rápido 202 rows.
+- **Pendente:** segundo lote com as respostas do owner às 18 perguntas do planejamento.
