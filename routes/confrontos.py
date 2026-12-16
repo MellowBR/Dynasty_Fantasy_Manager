@@ -37,10 +37,18 @@ def _sigla_lesao(status):
 
 
 def _vantagem_exibida(linha, iniciada):
-    """Depois que a semana começou, a vantagem segue os pontos reais; antes, a projeção."""
-    if iniciada and linha.get("vantagem_real") is not None:
-        return linha["vantagem_real"]
-    return linha.get("vantagem_projecao")
+    """Depois que a semana começou, a vantagem segue os pontos reais; antes, a projeção
+    (regra no núcleo: `confrontos.vantagem_exibida`)."""
+    return confrontos.vantagem_exibida(linha, iniciada)
+
+
+def _texto_supera(s):
+    """Texto do destaque do reserva; a decisão vem pronta do núcleo."""
+    if not s:
+        return None
+    if s["vazia"]:
+        return f"vaga {s['vaga']} vazia"
+    return f"≥ {s['titular']} · {s['vaga']}"
 
 
 def _rotulo(confronto):
@@ -54,7 +62,8 @@ def _rotulo(confronto):
 def _com_lesao(j):
     if j is None:
         return None
-    return dict(j, lesao_sigla=_sigla_lesao(j.get("lesao")))
+    return dict(j, lesao_sigla=_sigla_lesao(j.get("lesao")),
+                supera_texto=_texto_supera(j.get("supera")))
 
 
 def montar_tela(resultado, m=None):

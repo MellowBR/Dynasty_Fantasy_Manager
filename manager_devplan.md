@@ -6734,3 +6734,19 @@ alterado.
 - **Premissa corrigida:** o roster 12 (sem K e sem DEF) está de folga na semana 15, e folga não
   mostra escalação; a posição vazia é testada pareada.
 - **Suítes:** 42 arquivos, 1169 testes, todos verdes. [[SEA26-3]] segue 🔲 até o smoke do owner.
+
+### MAN-SEA26-3-F2B-AJUSTE (16/12/2026) — smoke aprovado; cabeçalho fixo e reservas que superam titulares
+
+- **Smoke do owner em produção ✅ 16/12/2026** sobre `eb9a4c9` (faixa, três projeções conferidas
+  com o app do Sleeper, reais da semana 14, "a tela ficou ótima").
+- **Cabeçalho:** total real em destaque (traço antes dos jogos) e projetado sempre embaixo; só
+  template e CSS.
+- **Reservas:** `confrontos.titular_superado` no núcleo, com `ELEGIVEIS_POR_VAGA` (dono único da
+  elegibilidade, que não existia) e `numero_comparado` / `vantagem_exibida` (a escolha real ×
+  projeção sai da rota e vai para o núcleo, sem mudança de comportamento). A rota só compõe o
+  texto "≥ titular · vaga"; o template só exibe. Igualdade em zero não conta; titular sem número
+  não é comparável.
+- **Medido:** 40/163 reservas destacados na semana 14, 14/108 na 15.
+- **Divergência:** a captura dava 113.52 projetado para o Cangaceiros na semana 14; fixture e API
+  dão 113.53 (soma exata dos exibidos).
+- **Suítes:** 42 arquivos, 1187 testes; gate visual 0 achados. [[SEA26-3]] segue 🔲.

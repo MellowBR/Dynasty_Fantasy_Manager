@@ -13,13 +13,14 @@
 <span class="cf-nome">{{ j.nome }}</span>
 {%- if j.lesao_sigla %} <span class="tag tag-ir cf-lesao" title="{{ j.lesao }}">{{ j.lesao_sigla }}</span>{% endif %}
 <span class="cf-meta">{{ j.time_nfl or 'FA' }} · <span class="pos-badge pos-{{ j.posicao or '' }}">{{ j.posicao or '?' }}</span></span>
+{%- if j.supera_texto %}<span class="cf-supera-txt" title="Reserva com número maior ou igual ao deste titular, numa vaga em que é elegível">{{ j.supera_texto }}</span>{% endif %}
 {%- else -%}
 <span class="cf-vazio">Vazio</span>
 {%- endif -%}
 {%- endmacro %}
 
 {% macro lado_a(j, vant) -%}
-<td class="cf-jog">{{ jogador_celula(j) }}</td>
+<td class="cf-jog{% if j and j.supera_texto %} cf-supera{% endif %}">{{ jogador_celula(j) }}</td>
 <td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
 <td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
 <td class="cf-num">{{ media(j.media if j else none) }}</td>
@@ -33,7 +34,7 @@
 <td class="cf-num">{{ media(j.media if j else none) }}</td>
 <td class="cf-num">{{ num(j.rank_posicao if j else none) }}</td>
 <td class="cf-num cf-adv">{{ j.adversario if j and j.adversario else '—' }}</td>
-<td class="cf-jog cf-jog-b">{{ jogador_celula(j) }}</td>
+<td class="cf-jog cf-jog-b{% if j and j.supera_texto %} cf-supera{% endif %}">{{ jogador_celula(j) }}</td>
 {%- endmacro %}
 
 {% macro marca(v) -%}
@@ -112,10 +113,11 @@
         <div class="cf-time-nome">{{ t.nome }}</div>
         <div class="cf-time-campanha">{{ t.campanha }}</div>
       </div>
+      {#- Cada informação sempre no mesmo lugar (owner, 16/12): real em destaque (traço
+          antes dos jogos), projetado sempre na posição menor. -#}
       <div class="cf-time-pts">
-        <div class="cf-total-proj" title="Total projetado dos titulares">{{ pts(t.pontos_projetados) }}</div>
-        <div class="cf-total-rotulo">projetado{% if not t.projecao_completa and t.pontos_projetados is not none %} (parcial){% endif %}</div>
-        {% if t.pontos_reais is not none %}<div class="cf-total-real">Real {{ pts(t.pontos_reais) }}</div>{% endif %}
+        <div class="cf-total-real" title="Total real dos titulares">{{ pts(t.pontos_reais) }}</div>
+        <div class="cf-total-proj" title="Total projetado dos titulares">projetado {{ pts(t.pontos_projetados) }}{% if not t.projecao_completa and t.pontos_projetados is not none %} (parcial){% endif %}</div>
       </div>
     </div>
     {% if loop.first %}<div class="cf-vs">{{ confronto.rotulo }}<br>{{ marca(confronto.vantagem) }}</div>{% endif %}
@@ -161,7 +163,7 @@
       {% endif %}
     </table>
   </div>
-  <p class="cf-nota">Projeção da plataforma (Sleeper) pontuada pela regra da liga · PRK e Méd: temporada até aqui, pela regra da liga · ◀ ▶ marcam quem tem o maior número na linha ({% if iniciada %}pontos reais{% else %}projeção{% endif %}).</p>
+  <p class="cf-nota">Projeção da plataforma (Sleeper) pontuada pela regra da liga · PRK e Méd: temporada até aqui, pela regra da liga · ◀ ▶ marcam quem tem o maior número na linha ({% if iniciada %}pontos reais{% else %}projeção{% endif %}) · reserva destacado: número maior ou igual ao de um titular que ele poderia substituir.</p>
 </section>
 {% elif not avisos %}
 <div class="alert alert-info">Nenhum confronto nesta semana.</div>

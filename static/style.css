@@ -2837,9 +2837,8 @@ a.player-name:hover {
 .cf-time-nome { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cf-time-campanha { color: var(--text-dim); font-size: .82rem; }
 .cf-time-pts { flex-shrink: 0; }
-.cf-total-proj { font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.cf-total-rotulo { color: var(--text-dim); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
-.cf-total-real { color: var(--green); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.cf-total-real { font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cf-total-proj { color: var(--text-dim); font-size: .78rem; font-variant-numeric: tabular-nums; }
 .cf-vs { text-align: center; color: var(--text-dim); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
 .cf-tabela-wrap { overflow-x: auto; }
 .cf-tabela { width: 100%; border-collapse: collapse; font-size: .84rem; }
@@ -2861,10 +2860,13 @@ a.player-name:hover {
 .cf-totais td { font-weight: 700; border-top: 2px solid var(--border); }
 .cf-reservas-titulo td { color: var(--text-dim); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 1rem; }
 .cf-linha-reserva td { opacity: .85; }
+.cf-linha-reserva td.cf-supera { opacity: 1; box-shadow: inset 3px 0 0 var(--yellow); background: rgba(245,158,11,.07); }
+.cf-linha-reserva td.cf-jog-b.cf-supera { box-shadow: inset -3px 0 0 var(--yellow); }
+.cf-supera-txt { display: block; color: var(--yellow); font-size: .72rem; font-weight: 600; }
 .cf-nota { color: var(--text-dim); font-size: .75rem; margin-top: .8rem; }
 @media (max-width: 720px) {
   .cf-cabecalho { grid-template-columns: 1fr; }
   .cf-time-2 { flex-direction: row; text-align: left; }
-  .cf-total-proj { font-size: 1.4rem; }
+  .cf-total-real { font-size: 1.4rem; }
   .cf-vs .cf-marca { display: none; }   /* times empilhados: seta lateral enganaria */
 }

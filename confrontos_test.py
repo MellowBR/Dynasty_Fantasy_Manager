@@ -430,6 +430,104 @@ class TestAdversarioMediaRanking(unittest.TestCase):
         self.assertEqual(jogador(self.r, e["player_id"])["lesao"], e["player"]["injury_status"])
 
 
+# ── reservas que superam titulares (MAN-SEA26-3-F2B-AJUSTE) ─────────────────
+
+def _j(nome, pos, proj=None, real=None):
+    return {"nome": nome, "posicao": pos, "projecao": proj, "pontos_reais": real}
+
+
+def _escalacao(**por_vaga):
+    """10 titulares na ordem da liga; por padrão todos com 10.0 de projeção e real."""
+    tit = []
+    for i, vaga in enumerate(SLOTS):
+        chave = f"{vaga}{i}"
+        tit.append(por_vaga.get(chave, _j(f"T{i}", "RB" if vaga == "FLEX" else vaga, 10.0, 10.0)))
+    return tit
+
+
+class TestReservaSupera(unittest.TestCase):
+    def sup(self, reserva, titulares=None, iniciada=False):
+        return c.titular_superado(reserva, titulares or _escalacao(), SLOTS, iniciada)
+
+    def test_igual_ao_titular_da_mesma_posicao_e_destacado(self):
+        s = self.sup(_j("R", "TE", 10.0))
+        self.assertEqual((s["vaga"], s["titular"], s["vazia"]), ("TE", "T6", False))
+
+    def test_abaixo_de_todos_os_comparaveis_nao(self):
+        self.assertIsNone(self.sup(_j("R", "WR", 9.99)))
+
+    def test_supera_o_titular_da_flex_e_cita_a_vaga(self):
+        tit = _escalacao(FLEX7=_j("Flexivel", "WR", 4.0, 4.0))
+        s = self.sup(_j("R", "TE", 6.0), tit)          # TE titular tem 10: só a FLEX cede
+        self.assertEqual((s["vaga"], s["titular"], s["indice"]), ("FLEX", "Flexivel", 7))
+
+    def test_escolhe_o_titular_de_menor_numero(self):
+        tit = _escalacao(WR3=_j("W1", "WR", 9.0), WR4=_j("W2", "WR", 5.0),
+                         FLEX7=_j("F", "RB", 7.0))
+        s = self.sup(_j("R", "WR", 9.5), tit)
+        self.assertEqual((s["titular"], s["vaga"]), ("W2", "WR"))
+
+    def test_vaga_vazia_com_numero_positivo(self):
+        tit = _escalacao(K8=None)
+        s = self.sup(_j("R", "K", 0.5), tit)
+        self.assertEqual((s["vaga"], s["titular"], s["vazia"]), ("K", None, True))
+        self.assertIsNone(self.sup(_j("R", "K", 0.0), tit))       # zero não supera vazio
+
+    def test_vaga_vazia_tem_preferencia(self):
+        tit = _escalacao(RB1=None, FLEX7=_j("F", "WR", 1.0))
+        s = self.sup(_j("R", "RB", 5.0), tit)
+        self.assertTrue(s["vazia"])
+        self.assertEqual(s["vaga"], "RB")
+
+    def test_sem_numero_nao(self):
+        self.assertIsNone(self.sup(_j("R", "WR", None)))
+        self.assertIsNone(self.sup(_j("R", "WR", 50.0, None), iniciada=True))
+        self.assertIsNone(self.sup(None))
+
+    def test_titular_sem_numero_nao_e_comparavel(self):
+        tit = _escalacao(QB0=_j("Q", "QB", None))
+        self.assertIsNone(self.sup(_j("R", "QB", 30.0), tit))
+
+    def test_kicker_e_defesa_so_na_propria_vaga(self):
+        tit = _escalacao(FLEX7=_j("F", "RB", 0.5), K8=_j("K", "K", 20.0),
+                         DEF9=_j("D", "DEF", 20.0))
+        self.assertIsNone(self.sup(_j("RK", "K", 15.0), tit))
+        self.assertIsNone(self.sup(_j("RD", "DEF", 15.0), tit))
+        self.assertFalse(c.elegivel("K", "FLEX"))
+        self.assertFalse(c.elegivel("DEF", "FLEX"))
+        self.assertFalse(c.elegivel("QB", "FLEX"))
+        self.assertTrue(c.elegivel("QB", "SUPER_FLEX"))
+        self.assertTrue(all(c.elegivel(p, "FLEX") for p in ("RB", "WR", "TE")))
+
+    def test_semana_jogada_usa_o_real(self):
+        tit = _escalacao(WR3=_j("W", "WR", 20.0, 3.0))
+        r = _j("R", "WR", 1.0, 12.0)
+        self.assertEqual(self.sup(r, tit, iniciada=True)["titular"], "W")
+        self.assertIsNone(self.sup(r, tit, iniciada=False))       # pela projeção, 1 < 10
+
+    def test_igualdade_em_zero_nao_conta(self):
+        tit = _escalacao(DEF9=_j("D", "DEF", 0.0, 0.0))
+        self.assertIsNone(self.sup(_j("R", "DEF", 0.0, 0.0), tit, iniciada=True))
+        neg = _escalacao(DEF9=_j("D", "DEF", -2.0, -2.0))
+        self.assertEqual(self.sup(_j("R", "DEF", 0.0, 0.0), neg, iniciada=True)["titular"], "D")
+
+    def test_montagem_marca_os_reservas(self):
+        r = montar(15)
+        for x in r["confrontos"]:
+            for res in x["reservas"]:
+                for j in res:
+                    self.assertIn("supera", j)
+        n14 = sum(1 for x in montar(14)["confrontos"] for res in x["reservas"]
+                  for j in res if j["supera"])
+        n15 = sum(1 for x in r["confrontos"] for res in x["reservas"] for j in res if j["supera"])
+        self.assertEqual((n14, n15), (40, 14))
+
+    def test_vantagem_exibida_no_nucleo(self):
+        l = {"vantagem_projecao": "a", "vantagem_real": "b"}
+        self.assertEqual(c.vantagem_exibida(l, False), "a")
+        self.assertEqual(c.vantagem_exibida(l, True), "b")
+
+
 # ── guardas ──────────────────────────────────────────────────────────────────
 
 class TestGuardas(unittest.TestCase):

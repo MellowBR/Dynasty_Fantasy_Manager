@@ -102,6 +102,22 @@ def celulas(linha, classe):
         r'<td class="cf-num %s[^"]*">(.*?)</td>' % classe, linha, re.S)]
 
 
+def destaques(html):
+    """Número em destaque do cabeçalho (o total real), na ordem dos times."""
+    return [_texto(x) for x in re.findall(r'<div class="cf-total-real"[^>]*>(.*?)</div>', html)]
+
+
+def projetados(html):
+    """Total projetado na posição menor do cabeçalho, na ordem dos times."""
+    return [re.sub(r"^projetado\s+|\s*\(parcial\)$", "", _texto(x)) for x in
+            re.findall(r'<div class="cf-total-proj"[^>]*>(.*?)</div>', html, re.S)]
+
+
+def destaques_reservas(html):
+    corpo = html.split('<tbody class="cf-reservas">')[1] if 'cf-reservas"' in html else ""
+    return [_texto(x) for x in re.findall(r'<span class="cf-supera-txt"[^>]*>(.*?)</span>', corpo)]
+
+
 def _f(x):
     return None if x == "—" else float(x)
 
@@ -242,9 +258,9 @@ class TestSemana15(_Base):
         linhas = linhas_titulares(html)
         self.assertEqual([_texto(re.search(r'cf-slot-nome">(.*?)</span>', l).group(1))
                           for l in linhas], SLOTS)
-        self.assertTrue(re.search(r'cf-total-proj"[^>]*>127\.29<', html))
-        self.assertTrue(re.search(r'cf-total-proj"[^>]*>146\.16<', html))
-        self.assertNotIn("cf-total-real", html)        # antes dos jogos: sem total real
+        # Ajuste do owner: real em destaque (traço antes dos jogos), projetado embaixo.
+        self.assertEqual(destaques(html), ["—", "—"])
+        self.assertEqual(projetados(html), ["127.29", "146.16"])
 
     def test_alternar_confronto(self):
         ms = FIX["semanas"]["15"]["matchups"]
@@ -310,11 +326,55 @@ class TestSemana14(_Base):
         ms = FIX["semanas"]["14"]["matchups"]
         mid = next(m["matchup_id"] for m in ms if m["roster_id"] == 1)
         html = self.abrir(f"?semana=14&m={mid}")
-        reais = re.findall(r'cf-total-real">Real (.*?)</div>', html)
-        self.assertEqual(sorted(reais), ["152.34", "179.88"])
+        self.assertEqual(sorted(destaques(html)), ["152.34", "179.88"])
         TestSemana15._confere_coerencia(self, html, real=True)
         for mid in sorted({m["matchup_id"] for m in ms}):
             TestSemana15._confere_coerencia(self, self.abrir(f"?semana=14&m={mid}"), real=True)
+
+
+class TestAjusteOwner(_Base):
+    """MAN-SEA26-3-F2B-AJUSTE: cabeçalho fixo (real em destaque, projetado embaixo) e
+    reservas que superam titulares — a decisão vem do núcleo, o template só exibe."""
+
+    def _mid(self, semana, roster_id):
+        return next(m["matchup_id"] for m in FIX["semanas"][str(semana)]["matchups"]
+                    if m["roster_id"] == roster_id)
+
+    def test_semana14_cangaceiros_trust(self):
+        html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
+        nomes = re.findall(r'cf-time-nome">(.*?)</div>', html)
+        self.assertEqual(nomes, ["Cangaceiros da Colina", "Trust The Process"])
+        self.assertEqual(destaques(html), ["120.04", "146.84"])
+        # a captura do owner (produção) mostrava 113.52; a fixture e a API hoje dão 113.53,
+        # que é a soma exata das dez projeções exibidas.
+        self.assertEqual(projetados(html), ["113.53", "132.62"])
+
+    def test_mesmo_lugar_em_qualquer_semana(self):
+        for qs in ("?semana=14", "?semana=15"):
+            html = self.abrir(qs)
+            self.assertEqual(len(destaques(html)), 2)
+            self.assertEqual(len(projetados(html)), 2)
+            self.assertNotIn("Real ", _texto(html.split('class="cf-cabecalho"')[1]
+                                             .split('class="cf-tabela-wrap"')[0]))
+
+    def test_reserva_destacado_nomeia_titular_e_vaga(self):
+        html = self.abrir(f"?semana=15&m={self._mid(15, 9)}")
+        txt = destaques_reservas(html)
+        self.assertIn("≥ Tre Tucker · FLEX", txt)                 # Woody Marks (RB)
+        self.assertIn("≥ Philadelphia Eagles · DEF", txt)         # Kansas City
+        self.assertIn("≥ Adonai Mitchell · WR", txt)              # Caleb Douglas
+        self.assertEqual(len(txt), 3)
+        self.assertEqual(html.count('cf-supera"'), 3)
+
+    def test_semana_jogada_compara_pelo_real(self):
+        html = self.abrir(f"?semana=14&m={self._mid(14, 5)}")
+        self.assertIn("≥ Marvin Harrison · WR", destaques_reservas(html))  # Ted Hurst 25.5
+
+    def test_template_nao_compara(self):
+        src = (ROOT / "templates" / "confrontos.html").read_text(encoding="utf-8")
+        trecho = src[src.index("macro jogador_celula"):src.index("endmacro", src.index("macro jogador_celula"))]
+        for op in (">=", "<=", " > ", " < "):
+            self.assertNotIn(op, trecho.replace("≥", ""))
 
 
 # ── degradação ───────────────────────────────────────────────────────────────
@@ -361,7 +421,7 @@ class TestDegradacao(_Base):
         html = self.abrir()
         self.assertIn(cl.AVISO_PROJECAO, html)
         self.assertEqual(len(linhas_titulares(html)), 10)
-        self.assertTrue(re.search(r'cf-total-proj"[^>]*>—<', html))
+        self.assertEqual(projetados(html), ["—", "—"])
 
     def test_temporada_e_chave_indisponiveis(self):
         import confrontos_leitura as cl

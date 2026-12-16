@@ -29,6 +29,15 @@ SLOT_VAZIO = "0"
 # Posições que entram no ranking por posição.
 POSICOES_RANKING = ("QB", "RB", "WR", "TE", "K", "DEF")
 
+# Elegibilidade de vaga (SEA26-3, MAN-SEA26-3-F2B-AJUSTE): dono ÚNICO. Vagas flexíveis do
+# Sleeper; vaga fora do mapa aceita só a própria posição (K e DEF, por exemplo).
+ELEGIVEIS_POR_VAGA = {
+    "FLEX": ("RB", "WR", "TE"),
+    "SUPER_FLEX": ("QB", "RB", "WR", "TE"),
+    "REC_FLEX": ("WR", "TE"),
+    "WRRB_FLEX": ("RB", "WR"),
+}
+
 _AVATAR_CDN = "https://sleepercdn.com/avatars/thumbs/"
 
 
@@ -224,6 +233,59 @@ def _vantagem(x, y):
     return "empate"
 
 
+def elegivel(posicao, vaga) -> bool:
+    """O jogador da `posicao` pode ocupar a `vaga` da escalação."""
+    if not posicao or not vaga:
+        return False
+    return posicao in ELEGIVEIS_POR_VAGA.get(vaga, (vaga,))
+
+
+def numero_comparado(jogador, semana_iniciada):
+    """O número que compara jogadores: pontos reais depois que a semana começou,
+    projeção antes. Dono único da escolha (vantagem por posição e reservas)."""
+    if jogador is None:
+        return None
+    return jogador.get("pontos_reais") if semana_iniciada else jogador.get("projecao")
+
+
+def vantagem_exibida(linha, semana_iniciada):
+    """Vantagem de uma linha pelo número comparado; sem o real, a da projeção."""
+    if semana_iniciada and linha.get("vantagem_real") is not None:
+        return linha["vantagem_real"]
+    return linha.get("vantagem_projecao")
+
+
+def titular_superado(reserva, titulares, slots, semana_iniciada):
+    """O titular (ou a vaga vazia) que o reserva poderia substituir com número maior ou
+    igual — ou None.
+
+    Comparáveis: as vagas em que a posição do reserva é elegível. Vaga vazia conta se o
+    reserva tem número maior que zero (e é a preferida); entre titulares, o de menor
+    número. Reserva sem número, ou titular sem número, não entra. Igualdade em zero não
+    conta (os dois sem pontos não é "superar"). Devolve {vaga, indice, titular,
+    numero_titular, numero_reserva, vazia}.
+    """
+    r = numero_comparado(reserva, semana_iniciada)
+    if r is None or reserva is None:
+        return None
+    melhor = None
+    for i, (vaga, t) in enumerate(zip(slots, titulares)):
+        if not elegivel(reserva.get("posicao"), vaga):
+            continue
+        if t is None:
+            if r > 0:
+                return {"vaga": vaga, "indice": i, "titular": None,
+                        "numero_titular": None, "numero_reserva": r, "vazia": True}
+            continue
+        n = numero_comparado(t, semana_iniciada)
+        if n is None or not (r > n or (r == n and r != 0)):
+            continue
+        if melhor is None or n < melhor["numero_titular"]:
+            melhor = {"vaga": vaga, "indice": i, "titular": t["nome"],
+                      "numero_titular": n, "numero_reserva": r, "vazia": False}
+    return melhor
+
+
 def _lado(m, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok):
     starters = list(m.get("starters") or [])
     starters += [SLOT_VAZIO] * (len(slots) - len(starters))
@@ -234,6 +296,8 @@ def _lado(m, slots, semana_iniciada, proj_por_id, regras, pool, temp, proj_ok):
     reservas = [_jogador(sid, pts, semana_iniciada, proj_por_id, regras, pool, temp)
                 for sid in (m.get("players") or []) if sid not in em_campo]
     reservas.sort(key=lambda j: (-(j["projecao"] or 0), j["nome"]))
+    for j in reservas:
+        j["supera"] = titular_superado(j, titulares, slots, semana_iniciada)
     total_proj = None
     completa = False
     if proj_ok:
