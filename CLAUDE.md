@@ -134,7 +134,7 @@ python tools/production_collect.py --db <abs> [--max-weeks 3]
 python tools/production_collect.py --status --db <abs>
 
 # Demais suítes do repo (MAN-C2-F2A, 11/12/2026: esta lista não as nomeava, e o UX30 rodou só
-# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 40 arquivos, 1100 testes:
+# 19 de 34). ⛔ O fechamento de sessão roda TODOS os `*_test.py` — 41 arquivos, 1137 testes:
 #   for f in *_test.py; do python "$f"; done
 python contract_year_correction_test.py   # OFF26-20-FIX: porta de correção de contract_year (20)
 python espn_prov_badge_test.py            # UX26: badge PROV por jogador no projector (6)
@@ -146,6 +146,7 @@ python pick_consumed_test.py              # OFF26-29: pick consumida some da lei
 python picks_inventory_test.py            # UX22: inventário de picks sem ordem (5)
 python planning_target_test.py            # season-alvo do planejador, regra do C2 fase 1 (12)
 python roster_excess_test.py              # UX25: excesso de roster no card do Hub (9)
+python confrontos_test.py                 # SEA26-3 fatia 1: núcleo da tela de confrontos (37)
 python sync_freeze_test.py                # OPS2: freeze administrativo do sync (6)
 python sync_stub_season_test.py           # stub do sync lê a season canônica (6)
 python trilha_fa_proj_test.py             # OFF26-20-CLOSE: fa_waiver + coluna PROJ (17)

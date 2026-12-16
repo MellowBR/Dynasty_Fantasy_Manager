@@ -1,11 +1,11 @@
 ﻿# improvements.md — Fantasy Manager
 
 > Backlog vivo de melhorias, bugs e features pendentes.
+> Atualizado em: 16/12/2026-pt25 (sessão **MAN-SEA26-3-F2A**, **código + fixture + docs — zero rota, template, JS, CSS, schema e banco**). Fatia 1 do **[[SEA26-3]]** (segue 🔲): núcleo puro `confrontos.py` monta os confrontos da semana (chave principal × consolação × folga, titulares por slot com projeção pela regra da liga, vantagem por posição, totais, reservas), com fixture congelada das semanas 14 e 15 e 37 testes. Adversário e média entram; PRK é calculado (a fonte só tem o PPR, diferente em 22/118). Premissa da F1 corrigida: projeção × `pts_ppr` difere até 0,06 (fumble) e até 0,99 no kicker. Suítes: 41 arquivos, 1137 testes.
 > Atualizado em: 16/12/2026-pt24 (sessão **MAN-SEA26-3-REFINE**, **docs-only — zero código, schema, banco e ignore**). Recorte da tela de confrontos registrado no **[[SEA26-3]]** a partir da MAN-SEA26-3-F1: entregue **antes** do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper com cache curto, projeção pela fonte medida, acesso para logados; duas exceções declaradas (página que faz rede; liga fixa pela constante), cada uma com a condição que a desfaz; primeira e segunda versão e três fatias; **meta: smoke em prod até 22/12/2026** para a gravação de 23/12 (semana 16). SEA26-1 e o bloco da campanha registram a mudança de ordem. **[[OPS2]]** ✅ 16/12/2026 (freeze funcionou em 18/08). Abertos: 76 → 75.
 > Atualizado em: 16/12/2026-pt23 (sessão **MAN-CLOSE-LOTE-1612-B**, **docs-only — zero código, schema, banco e ignore**). Segundo lote do fechamento, pelas respostas do owner e duas capturas de produção: **[[F8]], [[OFF26-7]], [[M17]], [[UX13]], [[IR-CLEANUP]], [[OFF26-4]], [[OFF26-25]], [[DP1]], [[MAN-AUTH1]], [[OFF26-8]]** e, por absorção conferida, **[[OFF26-14]]** ✅ 16/12/2026. [[OFF26-20]] mantido ⚠️ (a captura não satisfaz o critério de smoke). [[OFF26-22]], [[E5]], [[UX19]] e [[F9]] seguem ⚠️ com reteste anotado; SEA26-1 a 5 seguem 🔲 para 2027; [[M20]] desbloqueado. Abertos: 87 → 76 (67 🔲 e 9 ⚠️).
 > Atualizado em: 16/12/2026-pt22 (sessão **MAN-CLOSE-LOTE-1612**, **docs-only — zero código, schema, banco e ignore**). Fechamento por evidência de seis itens, depois do levantamento MAN-CLOSE-LOTE-F1 e da consulta à cópia local do banco de produção (estado de 18/09): **[[OFF26-11]]**, **[[OFF26-24]]**, **[[OFF26-41]]**, **[[OFF26-32]]**, **[[E2]]** e **[[E3]]** ✅ 16/12/2026, seções migradas ao archive. Correções registradas: a população do board foi em 21/08 (não 22/08); o runner do OFF26-32 rodou em 25/08 às 14:14, depois do texto "nunca executado". Abertos: 93 → 87 (69 🔲 e 18 ⚠️). As demais respostas do owner ficam para um segundo lote.
 > Atualizado em: 15/12/2026-pt21 (sessão **MAN-OPS1-REG**, **docs-only — zero código, template, CSS, schema, banco, ignore e objetos do git**). Fatia de proteção do **[[OPS1]]** encerrada (item segue 🔲). Correção do MAN-OPS1-PARECER: o perfil da ferramenta entrou no commit `a161bdf` (incidente de 11/08, force-push), que segue acessível no GitHub pelo hash. Medição do planejamento: 0 logins, 16 cookies cifrados (13 do Sleeper, nenhum de sessão), 1 token de notificações expirado em 18/08/2026. Owner: sem troca de senha, sem pedido ao GitHub, sem limpeza dos objetos soltos locais.
-> Atualizado em: 15/12/2026-pt20 (sessão **MAN-OPS1-F2A**, **`.gitignore` + docs — zero código, template, CSS, schema e banco**). Fatia destacada do **[[OPS1]]** (segue 🔲): `.phantom_board_profile/` ignorado em qualquer profundidade; sobra do perfil na raiz (11/08, 135 MB) apagada; pasta viva de `tools/phantom_board/` intocada. Limpeza dos objetos soltos do `.git` **parada para decisão do owner**: há um stash descartado de 10/08 (`a7cdb5a`) e blobs que não são do perfil.
 > 📁 Entradas anteriores em **`improvements_sessions.md`** (133 fechamentos, movidos verbatim — MAN-UX10-UX11-REG, MAN-UX12-REG/F1/REFINE, MAN-O2-F2-B1/B1-DONE, MAN-M10-F2).
 > Registro durável de decisões: log do `manager_devplan.md` + `git log`.
 > Convenções: 🔲 pendente | ⚠️ parcial | ✅ concluído
@@ -215,7 +215,7 @@
 | OFF26-47 | **Verificação: 8 jogadores com aquisição `unknown` (18/11) × 0 em revisão pendente no painel (19/11)** — sids 12634, 12491, 13297, 13333, 7562, 12961, 5119, 11593; a consulta só de leitura para o owner está na seção. Só registro, sem diagnose — MAN-OFF26-42-CLOSE | Baixa | 🔲 |
 | SEA26-1 | **Cadastro de ligas/participantes + ingestão de confrontos via Sleeper** — base da campanha [[SEA26]]: ligas configuráveis (id, plataforma, tipo **confrontos × guilhotina**, semanas de playoff e formato da chave), **mapa usuário↔time POR LIGA** (⚠️ os participantes diferem entre ligas, e o `User.team_id` de hoje é **um** time só — [[M12]]/[[M17]]), leitura de matchups por semana + resultado (quem venceu; quem foi eliminado). **Só Sleeper** (Dynasty e Chopp); ESPN entra pelo gate do [[SEA26-4]]. Tabelas **aditivas** — ⛔ zero efeito em cap/contrato/salário e no `dynasty.db` que o Optimizer lê. **Absorve [[L2]]** — MAN-SEA26-REG | Alta | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-2 | **Pick'em semanal (as 3 ligas)** — regras **fechadas pelo owner em 09/09/2026** e transcritas na seção: palpite no vencedor de cada confronto (6/semana; playoffs 15–17 só chave de cima, 2+2+1) e, no Chopp, no **eliminado** (semanas 1–12); 1 ponto por confronto; Chopp vale nº de sobreviventes com **mínimo 3**; tetos **89/89/81**. ⭐ **Aritmética conferida nesta sessão — fecha, e DERIVA dois fatos que o enunciado não declarava**: temporada regular = **semanas 1–14** (único valor que dá 89) e **Chopp não tem palpite de confronto** (81 = só eliminações). Lock único no **kickoff do 1º jogo da semana** (molde da urna [[OFF26-10]]: lock por horário, sem revelação antes do lock); ranking por liga + geral (soma das 3, teto **259**, só quem joga as três, sem prêmio); desempate: acertos em playoffs → acertos na semana mais recente; backfill manual da semana 1 marcado como backfill. Depende do [[SEA26-1]] — MAN-SEA26-REG | Alta | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
-| SEA26-3 | **Tela de confrontos para o podcast** — escalações lado a lado por confronto, pontos reais e **projeção da própria plataforma** (Sleeper), legível em desktop; a MESMA tela alimenta o palpite do [[SEA26-2]] (uma superfície, dois usos). Depende do [[SEA26-1]] — MAN-SEA26-REG **16/12 (MAN-SEA26-3-REFINE):** entregue antes do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper; meta de smoke em prod 22/12/2026 | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
+| SEA26-3 | **Tela de confrontos para o podcast** — escalações lado a lado por confronto, pontos reais e **projeção da própria plataforma** (Sleeper), legível em desktop; a MESMA tela alimenta o palpite do [[SEA26-2]] (uma superfície, dois usos). Depende do [[SEA26-1]] — MAN-SEA26-REG **16/12 (MAN-SEA26-3-REFINE):** entregue antes do [[SEA26-1]], só Dynasty, leitura ao vivo do Sleeper; meta de smoke em prod 22/12/2026 | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve · **16/12 (MAN-SEA26-3-F2A):** fatia 1 entregue — núcleo puro `confrontos.py` + 37 testes; adversário, média e PRK (calculado) entram |
 | SEA26-4 | **Probe ESPN (op, read-only)** — a API de fantasy da ESPN responde **a partir do Render**? Via biblioteca `espn-api` (cwendt94), cookies **SWID/ESPN_S2** de liga privada em **variável de ambiente, ⛔ nunca no repo**. Veredito esperado: viável no servidor × exige coleta local + rota de ingestão. ⚠️ **[[E3]] é evidência ADJACENTE, não o mesmo caso**: lá o bloqueio é do **site/PDF** da ESPN ao IP de datacenter; aqui é **outro host e outra autenticação** — precedente de risco, não conclusão. **GATE** da inclusão da liga ESPN em [[SEA26-1]]/[[SEA26-2]]/[[SEA26-3]] — MAN-SEA26-REG | Média | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 | SEA26-5 | **Cruzamento de fontes de projeção** (Sleeper × ESPN × externa) na tela do [[SEA26-3]] — ⛔ **explicitamente FORA do caminho crítico do pick'em**. Depende do [[SEA26-3]] e do [[SEA26-4]] — MAN-SEA26-REG | Baixa | 🔲 · **16/12:** nada implementado em 2026; segue aberto para 2027, owner quer retomar o desenho em breve |
 
@@ -7625,7 +7625,8 @@ cadastradas por ele. Isto substitui, para este item, a anotação de 16/12 acima
 - Projeção: **disponível por caminho público sem autenticação**
   (`api.sleeper.app/projections/nfl/<season>/<semana>?season_type=regular&position[]=…`, fonte
   rotowire servida pelo Sleeper), cobertura de 283/283 jogadores da liga na semana 15; pontuada
-  por `league_scoring.score`, bate com o `pts_ppr` do endpoint até 0,05. **Endpoint não
+  por `league_scoring.score`, bate com o `pts_ppr` do endpoint até 0,05 (**corrigido na F2A:** até
+  0,06 fora do kicker e até 0,99 no kicker — ver a fatia 1 abaixo). **Endpoint não
   documentado**, a mesma condição do `/v1/stats` da coleta do [[C3]].
 - Réplicas: nenhum leitor de matchups hoje; a leitura do Sleeper já está replicada (GET em 5
   módulos, URL base definida 5 vezes, `LEAGUE_ID` em `models.py` e em 4 runners) — a tela não deve
@@ -7682,6 +7683,51 @@ Sleeper depois do fim da rodada anterior; a projeção ainda não foi conferida 
 do Sleeper (o owner compara três jogadores no smoke).
 
 ⛔ O pick'em ([[SEA26-2]]) não é desenhado aqui; entra só como consumidor futuro do mesmo dado.
+
+#### Fatia 1 entregue — núcleo puro (16/12/2026, MAN-SEA26-3-F2A)
+
+- **`confrontos.py`** (núcleo puro: importa só `league_scoring`; sem rede, sem banco, sem Flask —
+  guarda AST na suíte). `montar_semana(semana, league, users, rosters, matchups, winners, losers,
+  projecoes, pool, temporada)` devolve a semana inteira: confrontos ordenados (principal →
+  regular → consolação → indefinida, depois colocação e `matchup_id`), folgas com a chave, e por
+  confronto os dois times (nome, avatar, campanha, real, projetado, `projecao_completa`), uma linha
+  por slot titular com jogador A, jogador B e vantagem (projeção e real), e os reservas ordenados
+  pela projeção. **Dono único da classificação de chave:** `classificar_confronto`/
+  `classificar_time` (procura o par na rodada do bracket; se a rodada seguinte ainda não foi
+  preenchida, classifica pela participação). Pontuação **só** por `league_scoring.score` e
+  `rules_from_league` (não havia outro dono a reusar; `routes/offseason._find_champion_runner_up`
+  só acha campeão e vice).
+- **Fixture congelada:** `sea26_confrontos_fixtures_2026.json` (440 KB) — liga, usuários,
+  rosters, os dois brackets, matchups e projeções das semanas 14 e 15 de 2026 (a 15 capturada
+  **antes dos jogos**), totais da temporada (2180 jogadores com jogo) e o pool reduzido.
+  Capturada por script fora do repo, para não criar mais um leitor do Sleeper.
+- **`confrontos_test.py` (37):** chaves e folgas da semana 15; os seis totais reais da semana 14;
+  10 slots na ordem; posição vazia (caso **real**: o roster 12 entrou na semana 15 sem K e sem
+  DEF); projeção = `league_scoring`; totais e vantagens coerentes; chave da rodada seguinte
+  incompleta; brackets ausentes; colocação; projeção ausente (toda ou de um jogador); jogador fora
+  do pool; time sem dono; regras ausentes; os três itens abaixo; guardas.
+- **Vereditos dos itens a medir:**
+  - **Adversário:** entra. Vem do `opponent` da projeção (118/118 titulares da semana 15); sem
+    projeção o campo fica vazio.
+  - **Média na regra da liga:** entra, como insumo opcional (`temporada`): pontos da temporada
+    pontuados por `league_scoring`, divididos por `gp` (Goff: 19,24 em 13 jogos).
+  - **Ranking na posição (PRK):** **calculado**. A fonte só traz `pos_rank_ppr`, que difere do
+    ranking na regra da liga em 22 dos 118 titulares (ex.: Jefferson WR 11 × 10 no PPR; kickers,
+    pela pontuação por jarda). Universo: todos os jogadores da NFL com jogo na temporada e posição
+    conhecida, ranqueados dentro da posição, desempate por `sleeper_id`; sem posição = sem rank.
+- **Premissa corrigida da F1:** a projeção pela regra da liga **não** bate com o `pts_ppr` da fonte
+  "até 0,05". Fora do kicker a diferença chega a **0,06** (o `pts_ppr` da fonte não desconta o
+  fumble perdido, a liga desconta −2; caso 12534: 8,16 × 8,22); no kicker chega a **0,99** (a liga
+  pontua field goal por jarda). O número certo é o da liga.
+- **A fatia 2 vai precisar:** (1) **um ponto único de leitura do Sleeper** — hoje o GET está em 5
+  módulos e a URL base em 5 lugares; a rota não deve criar a sexta; (2) cache curto no servidor e
+  timeout por chamada (são 6 a 8 GETs por abertura: liga, usuários, rosters, matchups, 2 brackets,
+  projeções e temporada); (3) **decidir a fonte da temporada** para média e PRK: o
+  `/v1/stats/nfl/regular/<season>` (1,2 MB, ~0,6 s, não documentado) ou a tabela
+  `player_week_production` do C3 (já na regra da liga, mas só com a coleta ligada); (4) o pool pelo
+  cache do F13 (`nfl_context`); (5) rótulos de texto (chave, colocação "final"/"3º lugar", lesão);
+  (6) o gate visual (template novo). A folga não traz escalação; se a tela mostrar o elenco de quem
+  folga, o núcleo precisa de uma extensão.
 
 **Cross-refs:** [[SEA26-1]] (convergência, não mais dependência técnica — ver o recorte acima), [[SEA26-2]] (o palpite que ela alimenta), [[SEA26-5]]
 (o cruzamento de projeções que ela receberia depois), [[L1]]/[[L3]] (precedentes de tela de liga).

@@ -6695,3 +6695,23 @@ alterado.
 - **[[OPS2]] ✅ 16/12/2026:** o owner confirmou que o freeze do sync funcionou no uso real de
   18/08/2026, na montagem manual dos rookies no Sleeper. Seção migrada ao archive.
 - **Contagens:** abertos 76 → 75; Status Rápido 202 rows.
+
+### MAN-SEA26-3-F2A (16/12/2026) — fatia 1 da tela de confrontos: núcleo puro
+
+- **Entrega:** `confrontos.py` (núcleo puro; só `league_scoring`), `confrontos_test.py` (37) e a
+  fixture congelada `sea26_confrontos_fixtures_2026.json` (semanas 14 e 15 de 2026, brackets,
+  temporada, pool reduzido). Nenhuma rota, template, JS, CSS, schema, tabela ou banco.
+- **Donos únicos:** pontuação continua só em `league_scoring` (reusada, guarda AST); a
+  classificação de chave não tinha dono (`_find_champion_runner_up` só acha campeão e vice) e
+  passa a ter um: `confrontos.classificar_confronto`/`classificar_time`.
+- **Validação contra o dado real:** semana 15 com as duas chaves e as quatro folgas esperadas;
+  semana 14 com os seis totais reais; 10 slots na ordem; posição vazia real (roster 12 sem K e sem
+  DEF na semana 15); chave seguinte incompleta e projeção ausente sem quebrar a estrutura.
+- **Vereditos:** adversário entra (da projeção); média na regra da liga entra (insumo opcional da
+  temporada); PRK calculado (o `pos_rank_ppr` da fonte difere em 22/118 titulares).
+- **Premissa corrigida da F1:** a projeção pela regra da liga difere do `pts_ppr` da fonte até
+  0,06 fora do kicker (fumble perdido) e até 0,99 no kicker (field goal por jarda), não "até 0,05".
+- **Para a fatia 2:** ponto único de leitura do Sleeper (não criar a sexta URL base), cache curto e
+  timeout, decisão da fonte da temporada (`/v1/stats` × `player_week_production`), pool pelo F13,
+  rótulos de texto, gate visual.
+- **Suítes:** 41 arquivos, 1137 testes, todos verdes. [[SEA26-3]] segue 🔲.
